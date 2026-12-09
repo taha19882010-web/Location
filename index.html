@@ -432,9 +432,9 @@ render();
  try{
   db=await claude.use("db");assets=await claude.use("assets");dl=await claude.use("downloads");
   if(!db){msg("سجّل دخول عشان تشوف البيانات وتعدلها.");return}
-  db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();render();renderEmps();if($("dashView").style.display!=="none")loadDash()});
+  db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
   watch();
- }catch(e){msg("مش قادر أتصل بالتخزين.")}
+ }catch(e){console.error("App startup error:",e);msg("خطأ تشغيل النظام: "+(e.message||e.status||e.code||"راجع Console"))}
 })();
 </script>
 </body>
