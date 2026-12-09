@@ -182,7 +182,7 @@ nav{transition:background .3s,color .3s,border-color .3s}
  function apply(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   walk(document.body);
-  const b=document.getElementById("langBtn");if(b){b.textContent=lang==="ar"?"English":"العربية";b.title=lang==="ar"?"Switch to English":"التبديل إلى العربية";}
+  const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"English":"العربية";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
  }
  document.addEventListener("DOMContentLoaded",()=>{
   const b=document.getElementById("langBtn");
