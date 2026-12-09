@@ -33,7 +33,7 @@ button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(
 .c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
 .c b{font-size:1.6rem;display:block}.c span{color:var(--mu);font-size:.85rem}
 .row{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:10px;border-inline-start:5px solid var(--bd)}
-.row.office{border-inline-start-color:var(--o)}.row.faculty{border-inline-start-color:var(--f)}.row.off{border-inline-start-color:var(--t)}
+.row.office{border-inline-start-color:var(--o)}.row.faculty{border-inline-start-color:var(--f)}.row.off{border-inline-start-color:var(--t)}.row.home{border-inline-start-color:#0d9488}
 .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .nm{font-weight:600}.mt{color:var(--mu);font-size:.8rem}
 .fac{margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -98,7 +98,7 @@ nav button.p{background:rgba(79,70,229,.2);color:#22d3ee;border-color:rgba(99,10
 .hero button{grid-column:2;grid-row:1/3;background:#22d3ee;border-color:#22d3ee;color:#0f172a;font-weight:700;border-radius:12px;padding:11px 22px}
 .k{position:relative;border-top:0;border-radius:16px;padding:18px 20px;padding-inline-end:84px}
 .k::after{content:"👥";position:absolute;inset-inline-end:18px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;background:rgba(99,102,241,.14)}
-.k.o::after{content:"🏢";background:rgba(34,211,238,.14)}.k.f::after{content:"🎓";background:rgba(52,211,153,.14)}.k.t::after{content:"🌴";background:rgba(167,139,250,.14)}
+.k.o::after{content:"🏢";background:rgba(34,211,238,.14)}.k.f::after{content:"🎓";background:rgba(52,211,153,.14)}.k.t::after{content:"🌴";background:rgba(167,139,250,.14)}.k.home::after{content:"🏠";background:rgba(13,148,136,.14)}
 .card{border-radius:16px}.row{border-radius:14px}
 nav{transition:background .3s,color .3s,border-color .3s}
 :root[data-theme="light"] nav{background:#fff;color:#475569;border-inline-start-color:#e2e8f0}
@@ -184,7 +184,7 @@ nav button{line-height:1.6}
 
 <section id="dashView">
 <div class="hero"><h2>لوحة القيادة الموحدة</h2><p>متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.</p><button class="p" id="goDay">الدخول للتسجيل اليومي</button></div>
-<div class="kpi"><div class="k"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k t"><span>إجازة اليوم</span><b id="k-t">0</b></div></div>
+<div class="kpi"><div class="k"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k home"><span>At home اليوم</span><b id="k-h">0</b></div><div class="k t"><span>إجازة اليوم</span><b id="k-t">0</b></div></div>
 <div class="grid2"><div class="card"><h3>توزيع الحالات هذا الشهر</h3><div id="sbar" class="sbar"></div><div id="slg" class="lg"></div></div><div class="card"><h3>الكليات الأكثر زيارة هذا الشهر</h3><div id="topf"></div></div></div>
 </section>
 <div id="dayView">
@@ -192,6 +192,7 @@ nav button{line-height:1.6}
 <div class="cnt">
 <div class="c"><b id="n-o">0</b><span>في المكتب</span></div>
 <div class="c"><b id="n-f">0</b><span>في الكلية</span></div>
+<div class="c"><b id="n-h">0</b><span>At home</span></div>
 <div class="c"><b id="n-t">0</b><span>إجازة</span></div>
 </div>
 <div id="list"></div>
@@ -214,9 +215,9 @@ nav button{line-height:1.6}
  "نظرة شاملة على تواجد الفريق والكليات.":"Overview of team attendance and faculty visits.",
  "لوحة القيادة الموحدة":"Unified Dashboard","متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.":"Track employee attendance and faculty visits easily.",
  "الدخول للتسجيل اليومي":"Open Daily Entry","إجمالي الموظفين":"Total Employees","في المكتب اليوم":"In Office Today",
- "في الكلية اليوم":"At Faculty Today","إجازة اليوم":"On Leave Today","توزيع الحالات هذا الشهر":"Status Distribution This Month",
+ "في الكلية اليوم":"At Faculty Today","At home اليوم":"At home Today","في المنزل":"At home","At home":"في المنزل","إجازة اليوم":"On Leave Today","توزيع الحالات هذا الشهر":"Status Distribution This Month",
  "الكليات الأكثر زيارة هذا الشهر":"Most Visited Faculties This Month","التاريخ:":"Date:","اليوم":"Today",
- "في المكتب":"In Office","في الكلية":"At Faculty","إجازة":"On Leave","اسم موظف جديد":"New employee name",
+ "في المكتب":"In Office","في الكلية":"At Faculty","في المنزل":"At home","At home":"في المنزل","إجازة":"On Leave","اسم موظف جديد":"New employee name",
  "إضافة موظف":"Add Employee","من":"From","إلى":"To","كل الموظفين":"All Employees","عرض التقرير":"Run Report",
  "تصدير CSV":"Export CSV","جميع الحقوق محفوظة":"All rights reserved","اختار":"Select",
  "ابحث واختار كليات…":"Search and select faculties…","تم — المحدد:":"Done — selected:",
@@ -302,7 +303,7 @@ nav button{line-height:1.6}
 })();
 </script>
 <script>
-const ST={office:"في المكتب",faculty:"في الكلية",off:"إجازة"};
+const ST={office:"في المكتب",faculty:"في الكلية",home:"في المنزل",off:"إجازة"};
 const $=id=>document.getElementById(id);
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
 let db=null,assets=null,dl=null,emps=[],recs={},day=iso(new Date()),unsub=null,busy=false;
@@ -370,7 +371,7 @@ async function delFile(empId,r){try{if(assets&&r.fileId)await assets.delete(r.fi
 
 function render(){
  const L=$("list");L.textContent="";
- const n={office:0,faculty:0,off:0};
+ const n={office:0,faculty:0,home:0,off:0};
  emps.forEach(e=>{
   const r=recs[e.id]||{};const s=r.status||"";if(n[s]!==undefined)n[s]++;
   const sel=h("select",{onchange:ev=>{const v=ev.target.value;save(e.id,{status:v})}},
@@ -398,7 +399,7 @@ function render(){
   L.append(row);
  });
  if(!emps.length)L.append(h("div",{class:"mt"},["مفيش موظفين لسه. ضيفهم من شاشة «الموظفون وكلياتهم»."]));
- $("n-o").textContent=n.office;$("n-f").textContent=n.faculty;$("n-t").textContent=n.off;
+ $("n-o").textContent=n.office;$("n-f").textContent=n.faculty;$("n-h").textContent=n.home;$("n-t").textContent=n.off;
 }
 
 async function save(empId,patch){
@@ -450,12 +451,12 @@ async function runReport(){
 function drawReport(){
  const out=$("rout");out.textContent="";if(!rep)return;
  const ids=rep.only?[rep.only]:[...new Set([...emps.map(e=>e.id),...rep.rows.map(x=>x.emp)])];
- const A={},FC={};ids.forEach(id=>A[id]={o:0,f:0,t:0,files:0,fac:{}});
- rep.rows.forEach(x=>{const a=A[x.emp];if(!a)return;a[x.status==="office"?"o":x.status==="faculty"?"f":"t"]++;if(x.fileUrl)a.files++;
+ const A={},FC={};ids.forEach(id=>A[id]={o:0,f:0,h:0,t:0,files:0,fac:{}});
+ rep.rows.forEach(x=>{const a=A[x.emp];if(!a)return;a[x.status==="office"?"o":x.status==="faculty"?"f":x.status==="home"?"h":"t"]++;if(x.fileUrl)a.files++;
   plc(x).forEach(p=>{a.fac[p]=(a.fac[p]||0)+1;const c=FC[p]=FC[p]||{n:0,s:new Set()};c.n++;c.s.add(x.emp)})});
- const T={o:0,f:0,t:0};Object.values(A).forEach(a=>{T.o+=a.o;T.f+=a.f;T.t+=a.t});
- out.append(h("div",{class:"cnt"},[["في المكتب",T.o],["في الكلية",T.f],["إجازة",T.t]].map(([l,n])=>h("div",{class:"c"},[h("b",{},[String(n)]),h("span",{},[l+" (أيام)"])]))));
- out.append(tbl(["الموظف","مكتب","كلية","إجازة","ملفات","الكليات"],ids.map(id=>{const a=A[id];return[empName(id),a.o,a.f,a.t,a.files,Object.entries(a.fac).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+" ("+v+")").join("، ")||"—"]})));
+ const T={o:0,f:0,h:0,t:0};Object.values(A).forEach(a=>{T.o+=a.o;T.f+=a.f;T.h+=a.h;T.t+=a.t});
+ out.append(h("div",{class:"cnt"},[["في المكتب",T.o],["في الكلية",T.f],["في المنزل",T.h],["إجازة",T.t]].map(([l,n])=>h("div",{class:"c"},[h("b",{},[String(n)]),h("span",{},[l+" (أيام)"])]))));
+ out.append(tbl(["الموظف","مكتب","كلية","في المنزل","إجازة","ملفات","الكليات"],ids.map(id=>{const a=A[id];return[empName(id),a.o,a.f,a.h,a.t,a.files,Object.entries(a.fac).sort((x,y)=>y[1]-x[1]).map(([k,v])=>k+" ("+v+")").join("، ")||"—"]})));
  const fr=Object.entries(FC).sort((x,y)=>y[1].n-x[1].n);
  if(fr.length){out.append(h("h2",{},["إحصائيات الكليات"]),tbl(["الكلية","عدد الزيارات","عدد الموظفين"],fr.map(([k,v])=>[k,v.n,v.s.size])))}
  if(rep.only){out.append(h("h2",{},["التفاصيل اليومية"]),tbl(["التاريخ","الحالة","الكليات","الملف"],rep.rows.slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>[x.date,ST[x.status]||"",plc(x).join("، "),x.fileName||""])))}
@@ -475,11 +476,11 @@ async function loadDash(){
  const n=new Date(),t=iso(n),f=iso(new Date(n.getFullYear(),n.getMonth(),1));
  try{const s=await db.collection("records").where("date",">=",f).where("date","<=",t).get();
   const R=s.docs.map(d=>d.data()).filter(x=>ST[x.status]);
-  const c={office:0,faculty:0,off:0},m={office:0,faculty:0,off:0},FC={};
+  const c={office:0,faculty:0,home:0,off:0},m={office:0,faculty:0,home:0,off:0},FC={};
   R.forEach(x=>{m[x.status]++;if(x.date===t)c[x.status]++;plc(x).forEach(p=>FC[p]=(FC[p]||0)+1)});
-  $("k-o").textContent=c.office;$("k-f").textContent=c.faculty;$("k-t").textContent=c.off;
+  $("k-o").textContent=c.office;$("k-f").textContent=c.faculty;$("k-h").textContent=c.home;$("k-t").textContent=c.off;
   const tot=m.office+m.faculty+m.off,sb=$("sbar"),lg=$("slg");sb.textContent="";lg.textContent="";
-  const L3=[["office","في المكتب","var(--o)"],["faculty","في الكلية","var(--f)"],["off","إجازة","var(--t)"]];
+  const L3=[["office","في المكتب","var(--o)"],["faculty","في الكلية","var(--f)"],["home","في المنزل","#0d9488"],["off","إجازة","var(--t)"]];
   if(!tot)sb.append(h("div",{class:"seg",style:"width:100%;background:var(--bd);color:var(--mu)"},["لا توجد بيانات"]));
   L3.forEach(([k,l,col])=>{const p=tot?Math.round(m[k]*100/tot):0;if(tot&&m[k])sb.append(h("div",{class:"seg",style:"width:"+(m[k]*100/tot)+"%;background:"+col},[p>8?p+"%":""]));lg.append(h("span",{},[h("i",{style:"background:"+col}),l+": "+m[k]+" يوم"]))});
   const top=Object.entries(FC).sort((a,b)=>b[1]-a[1]).slice(0,8),tf=$("topf");tf.textContent="";
