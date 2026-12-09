@@ -7,6 +7,10 @@
 <meta name="theme-color" content="#12305c">
 <meta name="description" content="نظام متابعة تواجد الموظفين وزيارات الكليات">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -106,6 +110,69 @@ nav{transition:background .3s,color .3s,border-color .3s}
 :root[data-theme="light"] nav button:hover{background:#f1f5f9;color:#0f172a}
 :root[data-theme="light"] nav button.p{background:rgba(79,70,229,.1);color:#4f46e5;border-color:rgba(79,70,229,.25)}
 @media (max-width:700px){.hero{grid-template-columns:1fr}.hero button{grid-column:1;grid-row:auto;margin-top:12px}nav .brand{display:flex;padding:10px}nav .grp{display:none}nav button{margin:0}nav{padding:6px}}
+
+/* Typography and layout refinement */
+:root{font-family:"Cairo","Inter","Segoe UI",Tahoma,Arial,sans-serif}
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:"Cairo","Inter","Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.85;letter-spacing:0}
+body:lang(en),html[lang="en"] body{font-family:"Inter","Cairo","Segoe UI",Arial,sans-serif;line-height:1.65}
+button,input,select,textarea{font:inherit;line-height:1.5}
+button{font-weight:600;min-height:40px}
+input,select,textarea{min-height:42px;padding:8px 12px}
+input::placeholder{color:var(--mu);opacity:.85}
+label{font-weight:600}
+h1,h2,h3,.hero h2{line-height:1.45;letter-spacing:0;font-weight:800}
+h1{font-size:clamp(1.25rem,2vw,1.55rem);margin-bottom:6px}
+h2{font-size:1.18rem}
+h3{font-size:1.05rem}
+.sub,.mt,.c span,.k span,.chip2,.lg,.ft{line-height:1.75}
+main{padding:24px 20px 44px}
+.tb{gap:14px;padding-bottom:16px;margin-bottom:20px}
+.bar{gap:10px 12px;margin-bottom:16px}
+.cnt,.kpi{gap:14px;margin-bottom:18px}
+.c,.k,.card,.row{padding:16px 18px}
+.c b{font-size:1.7rem;line-height:1.35}
+.k b{font-size:2rem;line-height:1.35}
+.c span,.k span{font-size:.9rem}
+.row{line-height:1.8}
+.nm{font-size:1rem;font-weight:700}
+.mt{font-size:.86rem}
+.chip,.chip2{font-size:.9rem}
+.dd li{padding:9px 12px;line-height:1.65}
+table{font-size:.92rem;line-height:1.7}
+th,td{padding:10px 12px}
+th{font-weight:700}
+.tabs{gap:10px;flex-wrap:wrap}
+.tabs button,nav button{font-weight:600}
+nav button{line-height:1.6}
+.hero{padding:28px 30px}
+.hero h2{font-size:clamp(1.3rem,2.3vw,1.65rem)}
+.hero p{line-height:1.9}
+.ft{line-height:1.8}
+#msg,#rmsg{line-height:1.8}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:2px}
+@media(max-width:700px){
+ html{font-size:15px}
+ main{padding:16px 12px 30px}
+ .tb{align-items:flex-start}
+ .tbr{width:100%;flex-wrap:wrap}
+ .hero{padding:22px 18px}
+ .kpi{gap:9px}
+ .k{padding:14px 12px;padding-inline-end:68px}
+ .k::after{inset-inline-end:10px;width:42px;height:42px}
+ .card,.row,.c{padding:13px 14px}
+ .bar>*{max-width:100%}
+ .bar label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ input[type=date]{max-width:100%;min-width:0}
+ .tw{border-radius:10px}
+ table{min-width:560px}
+ nav button{padding:10px 12px;font-size:.9rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ button,.card,.row,.k,.c{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+ button:hover{filter:brightness(.98)}
+}
+
 </style>
 </head>
 <body>
