@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <title>متابعة مكان الفريق</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12305c">
+<meta name="description" content="نظام متابعة تواجد الموظفين وزيارات الكليات">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="متابعة الفريق">
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--tx:#1d2420;--mu:#68716b;--bd:#dcdad2;--ac:#1d4a8a;--gd:#c9a227;--hd:#12305c;--o:#1f7a55;--f:#b4631f;--t:#6b5fb5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141816;--card:#1d2420;--tx:#eceee9;--mu:#98a39b;--bd:#323b35;--ac:#4cb89d;--o:#4cb89d;--f:#e39a5c;--t:#a99ee6;color-scheme:dark}}
@@ -441,6 +449,15 @@ render();
   watch();
  }catch(e){console.error("App startup error:",e);msg("خطأ تشغيل النظام: "+(e.message||e.status||e.code||"راجع Console"))}
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(error => {
+      console.warn("App installation support could not be enabled:", error);
+    });
+  });
+}
 </script>
 </body>
 </html>
