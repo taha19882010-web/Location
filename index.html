@@ -104,7 +104,7 @@ nav{transition:background .3s,color .3s,border-color .3s}
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b>منظومة متابعة الفريق</b><small>نظام متابعة تواجد الموظفين</small></div></div><div class="grp">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button></nav>
 <main>
 <div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
-<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2" id="hdate"></div><button id="themeBtn" title="تبديل المظهر">☀️</button></div></div>
+<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2" id="hdate"></div><button id="langBtn" type="button" title="تغيير اللغة" style="border-radius:12px;padding:8px 12px;background:var(--card)">English</button><button id="themeBtn" title="تبديل المظهر">☀️</button></div></div>
 <div id="msg"></div>
 
 <section id="dashView">
@@ -129,6 +129,69 @@ nav{transition:background .3s,color .3s,border-color .3s}
 <footer class="ft">© 2026 منظومة متابعة الفريق — جميع الحقوق محفوظة</footer>
 </main></div>
 <script src="shim.js"></script>
+<script>
+(function(){
+ const dict = {
+ "منظومة متابعة الفريق":"Team Tracking System","نظام متابعة تواجد الموظفين":"Employee Attendance Tracking",
+ "القائمة الرئيسية":"Main Menu","لوحة القيادة":"Dashboard","التسجيل اليومي":"Daily Entry",
+ "الموظفون وكلياتهم":"Employees & Faculties","التقارير والإحصائيات":"Reports & Statistics",
+ "تبديل المظهر":"Toggle Theme","تغيير اللغة":"Change Language","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose each employee's status. If at a faculty, you can upload a Word file.",
+ "نظرة شاملة على تواجد الفريق والكليات.":"Overview of team attendance and faculty visits.",
+ "لوحة القيادة الموحدة":"Unified Dashboard","متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.":"Track employee attendance and faculty visits easily.",
+ "الدخول للتسجيل اليومي":"Open Daily Entry","إجمالي الموظفين":"Total Employees","في المكتب اليوم":"In Office Today",
+ "في الكلية اليوم":"At Faculty Today","إجازة اليوم":"On Leave Today","توزيع الحالات هذا الشهر":"Status Distribution This Month",
+ "الكليات الأكثر زيارة هذا الشهر":"Most Visited Faculties This Month","التاريخ:":"Date:","النهاردة":"Today",
+ "في المكتب":"In Office","في الكلية":"At Faculty","إجازة":"On Leave","اسم موظف جديد":"New employee name",
+ "إضافة موظف":"Add Employee","من":"From","إلى":"To","كل الموظفين":"All Employees","عرض التقرير":"Run Report",
+ "تصدير CSV":"Export CSV","جميع الحقوق محفوظة":"All rights reserved","اختار":"Select",
+ "ابحث واختار كليات…":"Search and select faculties…","تم — المحدد:":"Done — selected:",
+ "الكليات التي يتابعها / يزورها":"Faculties followed / visited","حذف":"Delete","استبدال الملف":"Replace file",
+ "رفع ملف وورد":"Upload Word file","إضافة كل كلياته":"Add all assigned faculties","الملف":"File",
+ "مفيش موظفين لسه. ضيفهم من شاشة «الموظفون وكلياتهم».":"No employees yet. Add them from Employees & Faculties.",
+ "لازم تسجل دخول عشان تحفظ.":"Please sign in to save.","مقدرتش أحفظ:":"Could not save:",
+ "الملف لازم يكون وورد بصيغة .docx (لو عندك .doc افتحه واحفظه كـ docx)":"The file must be a .docx Word document.",
+ "رفع الملفات مش متاح لك دلوقتي.":"File uploads are currently unavailable.","جاري الرفع…":"Uploading…",
+ "فشل الرفع:":"Upload failed:","مشكلة في التحميل":"Loading error","كل الموظفين":"All employees",
+ "سجّل دخول عشان تشوف التقرير.":"Sign in to view the report.","اختار فترة صحيحة (من قبل إلى).":"Choose a valid date range.",
+ "جاري التحميل…":"Loading…","مقدرتش أحمّل التقرير:":"Could not load report:",
+ "الموظف":"Employee","مكتب":"Office","كلية":"Faculty","ملفات":"Files","الكليات":"Faculties",
+ "إحصائيات الكليات":"Faculty Statistics","عدد الزيارات":"Visits","عدد الموظفين":"Employees",
+ "التفاصيل اليومية":"Daily Details","الحالة":"Status","الملف":"File","مفيش سجلات في الفترة دي.":"No records in this period.",
+ "اعرض التقرير الأول.":"Run the report first.","التصدير مش متاح هنا.":"Export is unavailable.",
+ "فشل التصدير":"Export failed","لا توجد بيانات":"No data","لا توجد زيارات مسجلة هذا الشهر.":"No faculty visits recorded this month.",
+ "لا توجد بيانات":"No data","أيام":"days","يوم":"days","موظف محذوف":"Deleted employee",
+ "متابعة الفريق":"Team Tracking","الكليات التي يتابعها / يزورها":"Faculties followed / visited",
+ "إضافة موظفين":"Add employees","عدّل أسماءهم وحدد الكليات التي يتابعها كل موظف.":"Edit names and assign faculties to each employee.",
+ "أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف.":"Add employees, edit names, and assign faculties to each employee.",
+ "إحصائيات حسب الفترة والموظف مع تصدير CSV.":"Statistics by date range and employee, with CSV export.",
+ "مقدرتش أحمّل لوحة القيادة":"Could not load dashboard","سجّل دخول عشان تشوف البيانات وتعدلها.":"Sign in to view and edit data.",
+ "مش قادر أتصل بالتخزين.":"Unable to connect to storage.","مقدرتش أضيف:":"Could not add employee:",
+ "لازم تسجل دخول عشان تحفظ.":"Please sign in to save.","تم الحفظ":"Saved","تأكيد؟":"Confirm?",
+ "— اختار —":"— Select —","كلية":"Faculty","الكليات:":"Faculties:"
+ };
+ const reverse = Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
+ let lang = localStorage.getItem("appLang") || "ar";
+ const translate = v => (lang==="en" ? (dict[v]||v) : (reverse[v]||v));
+ function walk(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){const n=w.currentNode;const v=n.nodeValue.trim();if(v){const lead=n.nodeValue.match(/^\s*/)[0],tail=n.nodeValue.match(/\s*$/)[0];const t=translate(v);if(t!==v)n.nodeValue=lead+t+tail;}}
+  root.querySelectorAll("input[placeholder],button[title],*[title]").forEach(el=>{
+   for(const a of ["placeholder","title"]){if(el.hasAttribute(a)){const v=el.getAttribute(a),t=translate(v);if(t!==v)el.setAttribute(a,t);}}
+  });
+ }
+ function apply(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  walk(document.body);
+  const b=document.getElementById("langBtn");if(b){b.textContent=lang==="ar"?"English":"العربية";b.title=lang==="ar"?"Switch to English":"التبديل إلى العربية";}
+ }
+ document.addEventListener("DOMContentLoaded",()=>{
+  const b=document.getElementById("langBtn");
+  if(b)b.addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("appLang",lang);apply();});
+  apply();
+  new MutationObserver(()=>apply()).observe(document.body,{subtree:true,childList:true,characterData:true});
+ });
+})();
+</script>
 <script>
 const ST={office:"في المكتب",faculty:"في الكلية",off:"إجازة"};
 const $=id=>document.getElementById(id);
