@@ -255,11 +255,11 @@ nav button{line-height:1.6}
  "كليات الموظف":"Employee faculties","إضافة كل كلياته":"Add all assigned faculties","الكليات التي يتابعها / يزورها":"Faculties followed / visited",
  "تصدير CSV":"Export CSV","التبديل إلى العربية":"Switch to Arabic","تغيير اللغة":"Change language"
  };
- const reverse = Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
+ const forward = Object.fromEntries(Object.entries(dict).filter(([a,b])=>/[\u0600-\u06FF]/.test(a)&&/[A-Za-z]/.test(b)));\n const reverse = Object.fromEntries(Object.entries(forward).map(([a,b])=>[b,a]));
  let lang = localStorage.getItem("appLang") || "ar";
  const translate = v => {
   if(lang==="en"){
-   if(dict[v]) return dict[v];
+   if(forward[v]) return forward[v];
    if(v.startsWith("تم — المحدد: ")) return "Done — selected: "+v.slice("تم — المحدد: ".length);
    if(v.startsWith("تحديد الكل (")) return "Select all ("+v.slice("تحديد الكل (".length);
    if(v.startsWith("إضافة: ")) return "Add: "+v.slice("إضافة: ".length);
