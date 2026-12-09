@@ -167,11 +167,38 @@ nav{transition:background .3s,color .3s,border-color .3s}
  "مقدرتش أحمّل لوحة القيادة":"Could not load dashboard","سجّل دخول عشان تشوف البيانات وتعدلها.":"Sign in to view and edit data.",
  "مش قادر أتصل بالتخزين.":"Unable to connect to storage.","مقدرتش أضيف:":"Could not add employee:",
  "لازم تسجل دخول عشان تحفظ.":"Please sign in to save.","تم الحفظ":"Saved","تأكيد؟":"Confirm?",
- "— اختار —":"— Select —","كلية":"Faculty","الكليات:":"Faculties:"
+ "— اختار —":"— Select —","كلية":"Faculty","الكليات:":"Faculties:",
+ "كليات الموظف فقط":"Assigned faculties only","تحديد الكل (":"Select all (","📌 كليات الموظف":"📌 Employee's faculties","باقي الكليات":"Other faculties","إضافة: ":"Add: ","مفيش نتائج":"No results","ابحث وأضف كلية…":"Search and add a faculty…","استخدم: ":"Use: ",
+ "مقدرتش أحفظ الكليات الثابتة: ":"Could not save assigned faculties: ","حذف الموظف":"Delete employee","تأكيد الحذف؟":"Confirm deletion?","الكليات التي يتابعها / يزورها:":"Faculties followed / visited:","مفيش موظفين لسه. ضيف أول موظف من فوق.":"No employees yet. Add the first employee above.","تعديل الاسم":"Edit name","مقدرتش أعدّل الاسم: ":"Could not update name: ","حفظ":"Save","إلغاء":"Cancel","مقدرتش أحذف: ":"Could not delete: ","مقدرتش أنزّل الملف":"Could not download the file","حذف الملف":"Delete file"," (أيام)":" (days)","الكلية":"Faculty","التاريخ":"Date","، ":"; ",
+ "كليات الموظف فقط":"Assigned faculties only","تأكيد؟":"Confirm?","يوم":"day"," يوم":" day","مقدرتش أحمّل لوحة القيادة":"Could not load dashboard",
+ "سجّل دخول عشان تشوف البيانات وتعدلها.":"Sign in to view and edit data.","مش قادر أتصل بالتخزين.":"Unable to connect to storage.","مقدرتش أضيف: ":"Could not add employee: ",
+ "مقدرتش أحفظ: ":"Could not save: ","مقدرتش أحمّل التقرير: ":"Could not load report: ","فشل الرفع: ":"Upload failed: ",
+ "مقدرتش أحفظ الكليات الثابتة: ":"Could not save assigned faculties: ","مقدرتش أعدّل الاسم: ":"Could not update name: ",
+ "مقدرتش أحذف: ":"Could not delete: ","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose a status for each employee. If they are at a faculty, you can upload a Word document.",
+ "النهاردة":"Today","إجازة اليوم":"On Leave Today","في المكتب اليوم":"In Office Today","في الكلية اليوم":"At Faculty Today",
+ "كليات الموظف":"Employee faculties","إضافة كل كلياته":"Add all assigned faculties","الكليات التي يتابعها / يزورها":"Faculties followed / visited",
+ "تصدير CSV":"Export CSV","التبديل إلى العربية":"Switch to Arabic","تغيير اللغة":"Change language"
  };
  const reverse = Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));
  let lang = localStorage.getItem("appLang") || "ar";
- const translate = v => (lang==="en" ? (dict[v]||v) : (reverse[v]||v));
+ const translate = v => {
+  if(lang==="en"){
+   if(dict[v]) return dict[v];
+   if(v.startsWith("تم — المحدد: ")) return "Done — selected: "+v.slice("تم — المحدد: ".length);
+   if(v.startsWith("تحديد الكل (")) return "Select all ("+v.slice("تحديد الكل (".length);
+   if(v.startsWith("إضافة: ")) return "Add: "+v.slice("إضافة: ".length);
+   if(v.startsWith("استخدم: ")) return "Use: "+v.slice("استخدم: ".length);
+   if(v.startsWith("مقدرتش أحفظ: ")) return "Could not save: "+v.slice("مقدرتش أحفظ: ".length);
+   if(v.startsWith("مقدرتش أضيف: ")) return "Could not add employee: "+v.slice("مقدرتش أضيف: ".length);
+   if(v.startsWith("مقدرتش أحذف: ")) return "Could not delete: "+v.slice("مقدرتش أحذف: ".length);
+   if(v.startsWith("مقدرتش أعدّل الاسم: ")) return "Could not update name: "+v.slice("مقدرتش أعدّل الاسم: ".length);
+   if(v.startsWith("فشل الرفع: ")) return "Upload failed: "+v.slice("فشل الرفع: ".length);
+   if(v.startsWith("مقدرتش أحمّل التقرير: ")) return "Could not load report: "+v.slice("مقدرتش أحمّل التقرير: ".length);
+   if(v.startsWith("مقدرتش أحفظ الكليات الثابتة: ")) return "Could not save assigned faculties: "+v.slice("مقدرتش أحفظ الكليات الثابتة: ".length);
+   return v;
+  }
+  return reverse[v]||v;
+ };
  function walk(root){
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(w.nextNode()){const n=w.currentNode;const v=n.nodeValue.trim();if(v){const lead=n.nodeValue.match(/^\s*/)[0],tail=n.nodeValue.match(/\s*$/)[0];const t=translate(v);if(t!==v)n.nodeValue=lead+t+tail;}}
@@ -182,6 +209,7 @@ nav{transition:background .3s,color .3s,border-color .3s}
  function apply(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   walk(document.body);
+  if(typeof updateHeaderDate==="function")updateHeaderDate();
   const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"English":"العربية";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
  }
  document.addEventListener("DOMContentLoaded",()=>{
@@ -356,7 +384,7 @@ function exportCsv(){
  if(!rep){$("rmsg").textContent="اعرض التقرير الأول.";return}
  if(!dl){$("rmsg").textContent="التصدير مش متاح هنا.";return}
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
- const L=[["الموظف","التاريخ","الحالة","الكليات","الملف"].map(q).join(",")];
+ const L=[(lang==="en"?["Employee","Date","Status","Faculties","File"]:["الموظف","التاريخ","الحالة","الكليات","الملف"]).map(q).join(",")];
  rep.rows.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(x=>L.push([empName(x.emp),x.date,ST[x.status]||"",plc(x).join(" | "),x.fileName||""].map(q).join(",")));
  dl.save({filename:"report_"+rep.from+"_"+rep.to+".csv",data:new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv"})}).catch(e=>{if(e&&e.code!=="declined")$("rmsg").textContent="فشل التصدير"});
 }
@@ -382,7 +410,8 @@ const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة عل
 function tab(k){for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash")loadDash()}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
 $("goDay").onclick=()=>tab("Day");
-$("hdate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+function updateHeaderDate(){$("hdate").textContent=new Date().toLocaleDateString(lang==="en"?"en-US":"ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});}
+updateHeaderDate();
 tab("Dash");
 function setTheme(t){document.documentElement.setAttribute("data-theme",t);$("themeBtn").textContent=t==="dark"?"☀️":"🌙";try{localStorage.setItem("th",t)}catch(_){}}
 let th="dark";try{th=localStorage.getItem("th")||"dark"}catch(_){}
