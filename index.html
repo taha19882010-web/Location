@@ -411,7 +411,7 @@ const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة عل
 function tab(k){for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash")loadDash()}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
 $("goDay").onclick=()=>tab("Day");
-function updateHeaderDate(){const currentLang=document.documentElement.lang||"ar";$("hdate").textContent=new Date().toLocaleDateString(currentLang==="en"?"en-US":"ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});}
+function updateHeaderDate(){const currentLang=document.documentElement.lang||"ar";const value=new Date().toLocaleDateString(currentLang==="en"?"en-US":"ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const el=$("hdate");if(el.textContent!==value)el.textContent=value;}
 updateHeaderDate();
 tab("Dash");
 function setTheme(t){document.documentElement.setAttribute("data-theme",t);$("themeBtn").textContent=t==="dark"?"☀️":"🌙";try{localStorage.setItem("th",t)}catch(_){}}
