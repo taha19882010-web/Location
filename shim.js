@@ -1,120 +1,151 @@
-// طبقة ربط: بتخلي الصفحة تشتغل على Supabase بدل منصة Claude (تخزين + ملفات + تنزيل + تسجيل دخول)
+// واجهة توافق مع وظائف المنظومة، باستخدام Neon PostgreSQL وVercel Blob.
 (function () {
-  const C = window.APP_CONFIG || {};
-  const ok = C.SUPABASE_URL && C.SUPABASE_ANON_KEY && !/YOUR-/.test(C.SUPABASE_URL + C.SUPABASE_ANON_KEY);
-  const sb = ok && window.supabase ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
-  const BUCKET = C.BUCKET || "files";
+  const api = async (url, options = {}) => {
+    const response = await fetch(url, { credentials: "same-origin", ...options });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(payload.error || "تعذر تنفيذ الطلب.");
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
+  };
 
   function overlay(html) {
     const d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.7);display:flex;align-items:center;justify-content:center;padding:16px";
-    d.innerHTML = html; document.body.append(d); return d;
+    d.style.cssText = "position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.76);display:flex;align-items:center;justify-content:center;padding:16px";
+    d.innerHTML = html;
+    document.body.append(d);
+    return d;
   }
-  const box = "background:var(--card,#fff);color:var(--tx,#111);border-radius:16px;padding:24px;width:min(380px,100%);display:grid;gap:10px";
-  function showSetup() {
-    overlay('<div style="' + box + '"><h2 style="margin:0">الإعداد مطلوب</h2><div>عدّل ملف config.js وحط رابط Supabase والمفتاح العام (anon key)، وبعدها اعمل نشر جديد.</div></div>');
+  const box = "background:var(--card,#fff);color:var(--tx,#111);border-radius:16px;padding:24px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 18px 60px rgba(0,0,0,.3)";
+  let auth = null;
+
+  async function authenticate() {
+    auth = await api("/api/data?action=session");
+    if (auth.authenticated) { addLogout(); return true; }
+    if (auth.setupRequired) showAuth(true);
+    else showAuth(false);
+    return false;
   }
-  function showLogin() {
-    const d = overlay('<form id="lf" style="' + box + '"><h2 style="margin:0">تسجيل الدخول</h2><input id="le" type="email" placeholder="البريد الإلكتروني" required style="width:100%"><input id="lp" type="password" placeholder="كلمة المرور" required style="width:100%"><div id="lm" style="color:#dc2626;font-size:.85rem;min-height:1.1em"></div><button class="p" type="submit">دخول</button></form>');
+  function showAuth(first) {
+    const title = first ? "إنشاء حساب مدير المنظومة" : "تسجيل الدخول";
+    const note = first
+      ? "أنشئ الحساب الأول للمدير. استخدم اسم مستخدم وكلمة مرور لا تقل عن 10 أحرف."
+      : "أدخل بيانات حساب المنظومة للمتابعة من أي جهاز.";
+    const d = overlay('<form id="lf" style="' + box + '"><h2 style="margin:0">' + title + '</h2><div style="font-size:.9rem;color:var(--mu)">' + note + '</div><input id="lu" autocomplete="username" placeholder="اسم المستخدم" required style="width:100%"><input id="lp" type="password" autocomplete="' + (first ? "new-password" : "current-password") + '" placeholder="كلمة المرور (10 أحرف على الأقل)" minlength="10" required style="width:100%"><div id="lm" style="color:#dc2626;font-size:.85rem;min-height:1.2em"></div><button class="p" type="submit">' + (first ? "إنشاء الحساب والدخول" : "دخول") + '</button></form>');
     d.querySelector("#lf").onsubmit = async ev => {
       ev.preventDefault();
-      const { error } = await sb.auth.signInWithPassword({ email: d.querySelector("#le").value.trim(), password: d.querySelector("#lp").value });
-      if (error) { d.querySelector("#lm").textContent = "بيانات الدخول غير صحيحة"; return; }
-      location.reload();
+      const button = d.querySelector("button");
+      const username = d.querySelector("#lu").value.trim();
+      const password = d.querySelector("#lp").value;
+      button.disabled = true;
+      d.querySelector("#lm").textContent = "جاري التحقق…";
+      try {
+        await api("/api/data?action=" + (first ? "setup" : "login"), {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        location.reload();
+      } catch (e) {
+        d.querySelector("#lm").textContent = e.message || "تعذر تسجيل الدخول.";
+        button.disabled = false;
+      }
     };
   }
   function addLogout() {
+    if (document.getElementById("appLogout")) return;
     const b = document.createElement("button");
+    b.id = "appLogout";
     b.textContent = "تسجيل الخروج";
     b.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:50;font-size:.8rem";
-    b.onclick = () => sb.auth.signOut().then(() => location.reload());
+    b.onclick = async () => {
+      try { await api("/api/data?action=logout", { method: "POST" }); }
+      finally { location.reload(); }
+    };
     document.body.append(b);
   }
 
-  const ready = (async () => {
-    if (!sb) { showSetup(); return null; }
-    const { data } = await sb.auth.getSession();
-    if (!data.session) { showLogin(); return null; }
-    addLogout(); return data.session;
-  })();
+  const ready = authenticate().catch(error => {
+    console.error("authentication_error", error);
+    const d = overlay('<div style="' + box + '"><h2 style="margin:0">تعذر الاتصال</h2><div>لم نتمكن من الاتصال بقاعدة البيانات. تأكد من إعدادات Neon ثم أعد تحميل الصفحة.</div></div>');
+    return false;
+  });
 
   const snapOf = rows => ({ docs: rows.map(r => ({ id: r.id, exists: true, data: () => r.data })) });
-
   function coll(name) {
-    const f = [];
-    const run = async () => {
-      let q = sb.from(name).select("id,data");
-      f.forEach(([op, v]) => { q = q[op]("date", v); });
-      const { data, error } = await q;
-      if (error) throw error;
-      return snapOf(data || []);
+    const filters = [];
+    const query = async () => {
+      const params = new URLSearchParams({ collection: name });
+      filters.forEach(([op, value]) => params.set(op, value));
+      const result = await api("/api/data?" + params.toString());
+      return snapOf(result.docs || []);
     };
-    const api = {
-      where(field, op, val) {
-        const m = { "==": "eq", ">=": "gte", "<=": "lte" }[op];
-        if (field !== "date" || !m) throw new Error("unsupported query");
-        f.push([m, val]); return api;
+    const apiCollection = {
+      where(field, op, value) {
+        if (name !== "records" || field !== "date" || !["==", ">=", "<="].includes(op)) throw new Error("استعلام غير مدعوم.");
+        filters.push([op === "==" ? "date" : op === ">=" ? "from" : "to", value]);
+        return apiCollection;
       },
-      get: run,
-      onSnapshot(cb, err) {
-        let on = true;
-        const tick = () => run().then(s => on && cb(s)).catch(e => err && err(e));
+      get: query,
+      onSnapshot(callback, onError) {
+        let active = true, busy = false, previous = "";
+        const tick = async () => {
+          if (!active || busy) return;
+          busy = true;
+          try {
+            const snapshot = await query();
+            const signature = JSON.stringify(snapshot.docs.map(d => [d.id, d.data()]));
+            if (signature !== previous) { previous = signature; if (active) callback(snapshot); }
+          } catch (error) { if (active && onError) onError(error); }
+          finally { busy = false; }
+        };
         tick();
-        const ch = sb.channel("c_" + name + Math.random().toString(36).slice(2))
-          .on("postgres_changes", { event: "*", schema: "public", table: name }, tick).subscribe();
-        return () => { on = false; sb.removeChannel(ch); };
+        const timer = setInterval(tick, 8000);
+        return () => { active = false; clearInterval(timer); };
       },
       doc(id) {
-        const d = {
+        return {
           async set(data) {
-            const row = { id, data };
-            if (name === "records") row.date = data.date;
-            const { error } = await sb.from(name).upsert(row);
-            if (error) throw error;
+            await api("/api/data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ collection: name, id, operation: "set", data }) });
           },
           async update(patch) {
-            const { data } = await sb.from(name).select("data").eq("id", id).maybeSingle();
-            await d.set({ ...((data && data.data) || {}), ...patch });
+            await api("/api/data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ collection: name, id, operation: "update", patch }) });
           },
           async delete() {
-            const { error } = await sb.from(name).delete().eq("id", id);
-            if (error) throw error;
+            await api("/api/data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ collection: name, id, operation: "delete" }) });
           },
           async get() {
-            const { data } = await sb.from(name).select("id,data").eq("id", id).maybeSingle();
-            return { id, exists: !!data, data: () => (data ? data.data : undefined) };
+            const all = await query();
+            const found = all.docs.find(d => d.id === id);
+            return { id, exists: !!found, data: () => found ? found.data() : undefined };
           }
         };
-        return d;
       }
     };
-    return api;
+    return apiCollection;
   }
 
   const db = { collection: coll };
-
   const assets = {
-    async upload(blob) {
-      const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "" + Math.random().toString(36).slice(2)) + ".bin";
-      const { error } = await sb.storage.from(BUCKET).upload(id, blob, { contentType: "application/zip" });
-      if (error) throw error;
-      return { id, url: sb.storage.from(BUCKET).getPublicUrl(id).data.publicUrl };
+    async upload(file) {
+      const form = new FormData();
+      form.append("file", file, file.name || "document.docx");
+      return api("/api/files", { method: "POST", body: form });
     },
     async delete(id) {
-      const { error } = await sb.storage.from(BUCKET).remove([id]);
-      if (error) throw error;
+      await api("/api/files", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
     }
   };
-
   const downloads = {
     save({ filename, data }) {
-      return new Promise(res => {
-        const b = data instanceof Blob ? data : new Blob([data]);
-        const u = URL.createObjectURL(b);
+      return new Promise(resolve => {
+        const blob = data instanceof Blob ? data : new Blob([data]);
+        const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(u), 4000);
-        res({ saved: true });
+        a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        resolve({ saved: true });
       });
     }
   };
@@ -122,7 +153,6 @@
   window.claude = {
     async use(name) {
       if (name === "downloads") return downloads;
-      if (!sb) return null;
       if (!(await ready)) return null;
       if (name === "db") return db;
       if (name === "assets") return assets;
