@@ -202,12 +202,13 @@ nav{transition:background .3s,color .3s,border-color .3s}
  function walk(root){
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(w.nextNode()){const n=w.currentNode;const v=n.nodeValue.trim();if(v){const lead=n.nodeValue.match(/^\s*/)[0],tail=n.nodeValue.match(/\s*$/)[0];const t=translate(v);if(t!==v)n.nodeValue=lead+t+tail;}}
-  root.querySelectorAll("input[placeholder],button[title],*[title]").forEach(el=>{
-   for(const a of ["placeholder","title"]){if(el.hasAttribute(a)){const v=el.getAttribute(a),t=translate(v);if(t!==v)el.setAttribute(a,t);}}
+  root.querySelectorAll("input[placeholder],button[title],*[title],*[aria-label]").forEach(el=>{
+   for(const a of ["placeholder","title","aria-label"]){if(el.hasAttribute(a)){const v=el.getAttribute(a),t=translate(v);if(t!==v)el.setAttribute(a,t);}}
   });
  }
  function apply(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=lang==="en"?"Team Tracking System":"متابعة مكان الفريق";
   walk(document.body);
   if(typeof updateHeaderDate==="function")updateHeaderDate();
   const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"English":"العربية";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
@@ -384,7 +385,7 @@ function exportCsv(){
  if(!rep){$("rmsg").textContent="اعرض التقرير الأول.";return}
  if(!dl){$("rmsg").textContent="التصدير مش متاح هنا.";return}
  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
- const L=[(lang==="en"?["Employee","Date","Status","Faculties","File"]:["الموظف","التاريخ","الحالة","الكليات","الملف"]).map(q).join(",")];
+ const L=[(document.documentElement.lang==="en"?["Employee","Date","Status","Faculties","File"]:["الموظف","التاريخ","الحالة","الكليات","الملف"]).map(q).join(",")];
  rep.rows.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(x=>L.push([empName(x.emp),x.date,ST[x.status]||"",plc(x).join(" | "),x.fileName||""].map(q).join(",")));
  dl.save({filename:"report_"+rep.from+"_"+rep.to+".csv",data:new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv"})}).catch(e=>{if(e&&e.code!=="declined")$("rmsg").textContent="فشل التصدير"});
 }
