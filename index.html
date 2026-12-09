@@ -101,7 +101,7 @@ nav{transition:background .3s,color .3s,border-color .3s}
 </style>
 </head>
 <body>
-<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b>منظومة متابعة الفريق</b><small>نظام متابعة تواجد الموظفين</small></div></div><div class="grp">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button></nav>
+<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button></nav>
 <main>
 <div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
 <div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2" id="hdate"></div><button id="langBtn" type="button" title="تغيير اللغة" style="border-radius:12px;padding:8px 12px;background:var(--card)">English</button><button id="themeBtn" title="تبديل المظهر">☀️</button></div></div>
@@ -210,6 +210,11 @@ nav{transition:background .3s,color .3s,border-color .3s}
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.title=lang==="en"?"Team Tracking System":"متابعة مكان الفريق";
   walk(document.body);
+  // Apply main-menu labels explicitly so they always follow the selected language.
+  const menuLabels = lang==="en"
+   ? {navBrandTitle:"Team Tracking System",navBrandSub:"Employee Attendance Tracking",navGroup:"Main Menu",tabDash:"🏠 Dashboard",tabDay:"📅 Daily Entry",tabEmp:"👥 Employees & Faculties",tabRep:"📊 Reports & Statistics"}
+   : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة القيادة",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات"};
+  for(const [id,label] of Object.entries(menuLabels)){const el=document.getElementById(id);if(el&&el.textContent!==label)el.textContent=label;}
   if(typeof updateHeaderDate==="function")updateHeaderDate();
   const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"English":"العربية";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
  }
