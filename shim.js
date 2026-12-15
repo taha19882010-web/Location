@@ -78,13 +78,16 @@
   const snapOf = rows => ({ docs: rows.map(r => ({ id: r.id, exists: true, data: () => r.data })) });
   function coll(name) {
     const filters = [];
+    let purpose = null;
     const query = async () => {
       const params = new URLSearchParams({ collection: name });
+      if (purpose) params.set("purpose", purpose);
       filters.forEach(([op, value]) => params.set(op, value));
       const result = await api("/api/data?" + params.toString());
       return snapOf(result.docs || []);
     };
     const apiCollection = {
+      purpose(value) { purpose = value; return apiCollection; },
       where(field, op, value) {
         if (name !== "records" || field !== "date" || !["==", ">=", "<="].includes(op)) throw new Error("استعلام غير مدعوم.");
         filters.push([op === "==" ? "date" : op === ">=" ? "from" : "to", value]);
