@@ -549,21 +549,21 @@ function render(){
    [h("option",{value:""},["— اختار —"]),...Object.keys(ST).map(k=>{const o=h("option",{value:k},[ST[k]]);if(k===s)o.selected=true;return o})]);
   const row=h("div",{class:"row "+s},[h("div",{class:"top"},[h("div",{},[h("div",{class:"nm"},[e.name]),h("div",{class:"mt"},[e.team||""])]),sel])]);
   const fx=e.fixed||[];
-  const det=h("details",{class:"fx"},[h("summary",{},["الكليات التي يتابعها / يزورها"+(fx.length?" ("+fx.length+")":"")]),h("div",{class:"fac"},[chipList(fx,x=>saveFixed(e.id,fx.filter(y=>y!==x))),picker(fx,a=>saveFixed(e.id,a))])]);
+  const det=h("details",{class:"fx"},[h("summary",{},["الكليات التي يتابعها / يزورها"+(fx.length?" ("+fx.length+")":"")]),h("div",{class:"fac"},[chipList(fx,x=>saveFixed(e.id,fx.filter(y=>y!==x)),!hasPermission("employeesEdit")),...(hasPermission("employeesEdit")?[picker(fx,a=>saveFixed(e.id,a))]:[])])]);
   if(openFx.has(e.id))det.open=true;
   det.ontoggle=()=>{det.open?openFx.add(e.id):openFx.delete(e.id)};
   
   if(s==="faculty"){
    const list=r.places||(r.place?[r.place]:[]);
-   const place=picker(list,a=>save(e.id,{places:a}),fx);
-   const chips=h("div",{class:"chips"},list.map(x=>h("span",{class:"chip"},[x,h("button",{title:"حذف",onclick:()=>save(e.id,{places:list.filter(y=>y!==x)})},["×"])])));
+   const place=hasPermission("dailyEdit")?picker(list,a=>save(e.id,{places:a}),fx):h("span",{},[]);
+   const chips=h("div",{class:"chips"},list.map(x=>h("span",{class:"chip"},[x,...(hasPermission("dailyEdit")?[h("button",{title:"حذف",onclick:()=>save(e.id,{places:list.filter(y=>y!==x)})},["×"])]:[])])));
    const file=h("input",{type:"file",accept:".docx",style:"display:none"});
    file.onchange=()=>upload(e.id,file);
    const btn=h("button",{disabled:!hasPermission("dailyEdit"),onclick:()=>file.click()},[r.fileUrl?"استبدال الملف":"رفع ملف وورد"]);
    const miss=fx.filter(x=>!list.includes(x));
    const ap=miss.length?h("button",{onclick:()=>save(e.id,{places:[...list,...miss]})},["إضافة كل كلياته"]):"";
    const f=h("div",{class:"fac"},[chips,place,ap,btn,file]);
-   if(r.fileUrl){const a=h("a",{href:r.fileUrl,target:"_blank",rel:"noopener",onclick:async ev=>{if(!dl)return;ev.preventDefault();try{const b=await (await fetch(r.fileUrl)).blob();await dl.save({filename:r.fileName||"file.docx",data:b})}catch(x){if(x&&x.code!=="declined")msg("مقدرتش أنزّل الملف")}}},[r.fileName||"الملف"]);f.append(a);f.append(confirmBtn("حذف الملف","تأكيد؟",()=>delFile(e.id,r)))}
+   if(r.fileUrl){const a=h("a",{href:r.fileUrl,target:"_blank",rel:"noopener",onclick:async ev=>{if(!dl)return;ev.preventDefault();try{const b=await (await fetch(r.fileUrl)).blob();await dl.save({filename:r.fileName||"file.docx",data:b})}catch(x){if(x&&x.code!=="declined")msg("مقدرتش أنزّل الملف")}}},[r.fileName||"الملف"]);f.append(a);if(hasPermission("dailyEdit"))f.append(confirmBtn("حذف الملف","تأكيد؟",()=>delFile(e.id,r)))}
    if(!assets)btn.disabled=true;
    row.append(f);
   }
@@ -763,7 +763,7 @@ $("cancelUserEdit").onclick=clearUserForm;
 $("refreshUsers").onclick=loadUsers;
 
 const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
-const hasPermission=key=>sessionUser?.role==="admin"||sessionUser?.permissions?.[key]===true;
+const hasPermission=key=>sessionUser?.role==="admin"||sessionUser?.permissions?.[key]===true||(key==="dailyView"&&sessionUser?.permissions?.dailyEdit===true)||(key==="employeesView"&&(sessionUser?.permissions?.employeesEdit===true||sessionUser?.permissions?.employeesDelete===true))||(key==="reportsView"&&sessionUser?.permissions?.reportsExport===true);
 function applyPermissions(){
  const access={Dash:hasPermission("dashboardView"),Day:hasPermission("dailyView"),Emp:hasPermission("employeesView"),Rep:hasPermission("reportsView"),Settings:sessionUser?.role==="admin"};
  for(const k of Object.keys(TABS)){const b=$("tab"+k);if(b)b.style.display=access[k]?"":"none";}
