@@ -243,6 +243,47 @@ td{color:var(--tx)}
  .hero h2{font-size:1.3rem}
 }
 
+
+/* Elegant motion system */
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes softFade{from{opacity:0}to{opacity:1}}
+@keyframes goldSweep{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(198,160,74,0)}50%{box-shadow:0 0 0 5px rgba(198,160,74,.12)}}
+body{animation:softFade .45s ease both}
+#dashView,#dayView,#empView,#repView{animation:riseIn .42s cubic-bezier(.2,.7,.2,1) both}
+.hero{position:relative;overflow:hidden;animation:riseIn .55s cubic-bezier(.2,.7,.2,1) both}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.10) 48%,transparent 68%);background-size:220% 100%;animation:goldSweep 5.5s ease-in-out infinite}
+.k,.c,.card,.row{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.k:hover,.c:hover,.card:hover,.row:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(16,43,78,.10);border-color:rgba(198,160,74,.48)}
+.kpi>.k:nth-child(1){animation:riseIn .4s .04s both}.kpi>.k:nth-child(2){animation:riseIn .4s .09s both}
+.kpi>.k:nth-child(3){animation:riseIn .4s .14s both}.kpi>.k:nth-child(4){animation:riseIn .4s .19s both}
+.kpi>.k:nth-child(5){animation:riseIn .4s .24s both}.kpi>.k:nth-child(6){animation:riseIn .4s .29s both}
+.grid2>.card:first-child{animation:riseIn .45s .12s both}.grid2>.card:last-child{animation:riseIn .45s .2s both}
+button{transition:transform .16s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 5px 13px rgba(16,43,78,.12)}
+button:active{transform:translateY(1px) scale(.98);box-shadow:none}
+button.p:hover{box-shadow:0 7px 18px rgba(16,43,78,.2)}
+nav button{transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease}
+nav button:hover{transform:translateX(-2px)}
+nav button.p{animation:pulseGlow 2.8s ease-in-out infinite}
+input,select{transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3px rgba(198,160,74,.16)}
+.hb .bt i{transform:scaleX(0);transform-origin:right;animation:barGrow .85s cubic-bezier(.2,.7,.2,1) .12s forwards}
+.sbar .seg{animation:softFade .65s ease both}
+.tw tbody tr{transition:background .18s ease}
+.tw tbody tr:hover{background:rgba(198,160,74,.075)}
+.chip{transition:transform .18s ease,background .18s ease}
+.chip:hover{transform:translateY(-1px);background:rgba(198,160,74,.12)}
+#msg:not(:empty),#rmsg:not(:empty){animation:riseIn .25s ease both}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(max-width:700px){
+ nav button:hover{transform:translateY(-1px)}
+ .k:hover,.c:hover,.card:hover,.row:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -642,5 +683,35 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<script>
+/* Animate KPI values when their displayed totals change. */
+(function(){
+ const targets=new WeakMap();
+ function countUp(el){
+  const raw=(el.textContent||"").trim();
+  if(!/^\\d+$/.test(raw))return;
+  const end=Number(raw);
+  if(targets.get(el)===end)return;
+  targets.set(el,end);
+  const start=0,duration=650,begin=performance.now();
+  function frame(now){
+   const p=Math.min(1,(now-begin)/duration),ease=1-Math.pow(1-p,3);
+   el.textContent=String(Math.round(start+(end-start)*ease));
+   if(p<1)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+ }
+ const watch=()=>{
+  document.querySelectorAll(".k b,.c b").forEach(countUp);
+ };
+ const observer=new MutationObserver(watch);
+ document.addEventListener("DOMContentLoaded",()=>{
+  watch();
+  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ });
+})();
+</script>
+
 </body>
 </html>
