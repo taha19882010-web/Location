@@ -142,3 +142,33 @@ td,th{padding:12px 14px;border-bottom:1px solid var(--bd)}
  body{background:#fff!important;color:#111!important}
  .hero,.k,.card,.row{box-shadow:none!important}
 }
+
+
+/* Refined authenticated top-bar controls */
+.tb .tbr{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.header-date{min-height:42px;display:inline-flex;align-items:center;font-weight:600}
+.user-badge{min-height:44px;display:flex;align-items:center;gap:9px;padding:5px 13px 5px 10px;border:1px solid var(--bd);border-radius:13px;background:var(--card);box-shadow:0 4px 14px rgba(16,43,78,.06);max-width:260px}
+.user-avatar{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:10px;background:rgba(198,160,74,.18);font-size:1rem}
+.user-meta{display:grid;line-height:1.25;min-width:0}
+.user-meta small{font-size:.68rem;color:var(--mu);font-weight:600}
+.user-meta strong{font-size:.86rem;color:var(--tx);max-width:185px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-control{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-size:.86rem;font-weight:800;box-shadow:0 3px 10px rgba(16,43,78,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.header-control:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(16,43,78,.1);border-color:var(--gd)}
+.lang-control{color:var(--ac);min-width:76px}
+.theme-control{width:44px;padding:8px;font-size:1.05rem}
+.logout-control{background:linear-gradient(135deg,#173b68,#102b4e);color:#fff;border-color:#173b68;padding-inline:15px}
+.logout-control:hover{background:#244d79;color:#fff;border-color:#c6a04a}
+.logout-control:disabled{opacity:.65;cursor:wait;transform:none}
+:root[data-theme="dark"] .user-badge,:root[data-theme="dark"] .header-control{box-shadow:0 4px 14px rgba(0,0,0,.16)}
+:root[data-theme="dark"] .logout-control{background:linear-gradient(135deg,#c6a04a,#a98232);color:#14243a;border-color:#c6a04a}
+@media(max-width:700px){
+ .tb{align-items:flex-start}
+ .tb .tbr{width:100%;justify-content:flex-start;gap:7px}
+ .header-date{order:0}
+ .user-badge{order:1;flex:1;max-width:none;min-width:145px}
+ .lang-control{order:2;min-width:64px}
+ .theme-control{order:3}
+ .logout-control{order:4;margin-inline-start:auto}
+ .user-meta strong{max-width:130px}
+}
+@media(prefers-reduced-motion:reduce){.header-control{transition:none}.header-control:hover{transform:none}}
