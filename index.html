@@ -517,14 +517,14 @@ function pickerOld(list,onAdd){
  w.append(i,ul);return w}
 
 const openFx=new Set();
-function chipList(list,onDel){return h("div",{class:"chips"},list.map(x=>h("span",{class:"chip"},[x,h("button",{title:"حذف",onclick:()=>onDel(x)},["×"])])))}
+function chipList(list,onDel,readOnly=false){return h("div",{class:"chips"},list.map(x=>h("span",{class:"chip"},[x,...(readOnly?[]:[h("button",{title:"حذف",onclick:()=>onDel(x)},["×"])])])))}
 async function saveFixed(id,arr){if(!db)return;try{await db.collection("employees").doc(id).update({fixed:arr});msg("")}catch(e){msg("مقدرتش أحفظ الكليات الثابتة: "+(e.message||e.code||""))}}
 function confirmBtn(a,b,fn){let t;const x=h("button",{class:"danger",onclick:()=>{if(x.dataset.c){clearTimeout(t);fn();return}x.dataset.c=1;x.textContent=b;t=setTimeout(()=>{delete x.dataset.c;x.textContent=a},3000)}},[a]);return x}
 function renderEmps(){
  const L=$("elist");L.textContent="";
  emps.forEach(e=>{const fx=e.fixed||[];
   L.append(h("div",{class:"row"},[h("div",{class:"top"},[h("div",{},[nameBox(e),h("div",{class:"mt"},[e.team||""])]),(hasPermission("employeesDelete")?confirmBtn("حذف الموظف","تأكيد الحذف؟",()=>delEmp(e.id)):h("span",{},[]))]),
-   h("div",{class:"fac"},[h("div",{class:"mt",style:"flex-basis:100%"},["الكليات التي يتابعها / يزورها:"]),chipList(fx,x=>hasPermission("employeesEdit")?saveFixed(e.id,fx.filter(y=>y!==x)):null),...(hasPermission("employeesEdit")?[picker(fx,a=>saveFixed(e.id,a))]:[])])]))});
+   h("div",{class:"fac"},[h("div",{class:"mt",style:"flex-basis:100%"},["الكليات التي يتابعها / يزورها:"]),chipList(fx,x=>saveFixed(e.id,fx.filter(y=>y!==x)),!hasPermission("employeesEdit")),...(hasPermission("employeesEdit")?[picker(fx,a=>saveFixed(e.id,a))]:[])])]))});
  if(!emps.length)L.append(h("div",{class:"mt"},["مفيش موظفين لسه. ضيف أول موظف من فوق."]));
 }
 function nameBox(e){
