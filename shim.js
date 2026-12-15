@@ -13,12 +13,13 @@
 
   function overlay(html) {
     const d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:999;background:rgba(2,6,23,.76);display:flex;align-items:center;justify-content:center;padding:16px";
-    d.innerHTML = html;
+    d.id = "authScreen";
+    d.style.cssText = "position:fixed;inset:0;z-index:999;background:#eef2f7;display:flex;align-items:stretch;justify-content:center;overflow:auto";
+    d.innerHTML = '<style>      #authScreen{font-family:Cairo,Segoe UI,sans-serif;color:#14213d}      #authScreen .auth-shell{width:100%;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);background:#fff}      #authScreen .auth-art{position:relative;overflow:hidden;background:linear-gradient(145deg,#0b1d38,#163d69 60%,#24608a);color:white;padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}      #authScreen .auth-art:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.28;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(255,255,255,.13) 59px 60px),linear-gradient(0deg,transparent 65%,rgba(255,255,255,.12))}      #authScreen .auth-art:after{content:"";position:absolute;z-index:-1;bottom:-14%;left:-8%;width:75%;height:70%;border:1px solid rgba(255,255,255,.25);transform:skewY(-18deg);box-shadow:0 -28px 0 rgba(255,255,255,.035),0 -56px 0 rgba(255,255,255,.025)}      #authScreen .auth-brand{font-size:1.05rem;font-weight:800;letter-spacing:.3px}      #authScreen .auth-brand span{display:inline-grid;place-items:center;width:42px;height:42px;margin-inline-end:12px;border-radius:13px;background:#d6ad45;color:#14213d;font-size:1.25rem;vertical-align:middle}      #authScreen .auth-art h2{font-size:clamp(2rem,4vw,3.5rem);line-height:1.35;margin:0 0 16px;color:#fff}      #authScreen .auth-art p{max-width:520px;color:#dbeafe;font-size:1.05rem;line-height:2;margin:0}      #authScreen .auth-gold{width:76px;height:5px;background:#d6ad45;border-radius:9px;margin-bottom:24px}      #authScreen .auth-foot{font-size:.82rem;color:#b9c9dc}      #authScreen .auth-panel{display:flex;align-items:center;justify-content:center;padding:clamp(24px,5vw,72px);background:#fff}      #authScreen .auth-form{width:min(430px,100%);display:grid;gap:16px}      #authScreen .auth-form h1{font-size:2rem;color:#14213d;margin:0;font-weight:800}      #authScreen .auth-note{color:#718096;margin-top:-8px;line-height:1.8}      #authScreen .auth-form label{font-weight:700;font-size:.9rem;color:#334155;margin-bottom:-10px}      #authScreen .auth-form input{width:100%;height:52px;border:1px solid #dbe2ea;border-radius:12px;padding:10px 14px;background:#f8fafc;color:#14213d;outline:none}      #authScreen .auth-form input:focus{border-color:#315d91;box-shadow:0 0 0 3px rgba(49,93,145,.12)}      #authScreen .auth-form button{height:52px;border:0;border-radius:12px;background:#163d69;color:white;font-weight:800;box-shadow:0 8px 18px rgba(22,61,105,.2)}      #authScreen .auth-form button:hover{background:#214f80}      #authScreen .auth-error{color:#b42318;font-size:.88rem;min-height:1.3em}      @media(max-width:760px){#authScreen .auth-shell{grid-template-columns:1fr}#authScreen .auth-art{min-height:230px;padding:24px 28px}#authScreen .auth-art h2{font-size:1.8rem}#authScreen .auth-art p{font-size:.9rem}#authScreen .auth-foot{display:none}#authScreen .auth-panel{padding:30px 24px 44px}}    </style>' + html;
     document.body.append(d);
     return d;
   }
-  const box = "background:var(--card,#fff);color:var(--tx,#111);border-radius:16px;padding:24px;width:min(400px,100%);display:grid;gap:12px;box-shadow:0 18px 60px rgba(0,0,0,.3)";
+  const box = "background:#fff;color:#14213d;border-radius:0;padding:0;width:100%;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);gap:0;box-shadow:none";
   let auth = null;
 
   async function authenticate() {
@@ -29,18 +30,19 @@
     return false;
   }
   function showAuth(first) {
-    const title = first ? "إنشاء حساب مدير المنظومة" : "تسجيل الدخول";
+    const title = first ? "إنشاء حساب المدير" : "مرحباً بعودتك";
     const note = first
-      ? "أنشئ الحساب الأول للمدير. استخدم اسم مستخدم وكلمة مرور لا تقل عن 10 أحرف."
-      : "أدخل بيانات حساب المنظومة للمتابعة من أي جهاز.";
-    const d = overlay('<form id="lf" style="' + box + '"><h2 style="margin:0">' + title + '</h2><div style="font-size:.9rem;color:var(--mu)">' + note + '</div><input id="lu" autocomplete="username" placeholder="اسم المستخدم" required style="width:100%"><input id="lp" type="password" autocomplete="' + (first ? "new-password" : "current-password") + '" placeholder="كلمة المرور (10 أحرف على الأقل)" minlength="10" required style="width:100%"><div id="lm" style="color:#dc2626;font-size:.85rem;min-height:1.2em"></div><button class="p" type="submit">' + (first ? "إنشاء الحساب والدخول" : "دخول") + '</button></form>');
+      ? "أنشئ الحساب الأول لتأمين منظومة متابعة الفريق."
+      : "سجّل الدخول للوصول إلى لوحة التحكم ومتابعة حركة الفريق.";
+    const d = overlay('<div class="auth-shell"><section class="auth-art"><div class="auth-brand"><span>◈</span> منظومة متابعة الفريق</div><div><div class="auth-gold"></div><h2>إدارة أكثر وضوحاً،<br>ومتابعة أكثر كفاءة.</h2><p>منصة موحدة لمتابعة تواجد الموظفين وزيارات الكليات، وتنظيم العمل اليومي وإصدار التقارير.</p></div><div class="auth-foot">نظام متابعة الفريق · دخول آمن ومخصص للمستخدمين</div></section><section class="auth-panel"><form id="lf" class="auth-form"><div style="color:#c49a36;font-weight:800">أهلاً بك</div><h1>' + title + '</h1><div class="auth-note">' + note + '</div><label for="lu">اسم المستخدم</label><input id="lu" autocomplete="username" placeholder="أدخل اسم المستخدم" required><label for="lp">كلمة المرور</label><input id="lp" type="password" autocomplete="' + (first ? "new-password" : "current-password") + '" placeholder="أدخل كلمة المرور" minlength="10" required><div id="lm" class="auth-error"></div><button type="submit">' + (first ? "إنشاء الحساب والدخول" : "تسجيل الدخول") + '</button><div style="text-align:center;color:#94a3b8;font-size:.8rem">بيانات الدخول محمية ومشفرة</div></form></section></div>');
     d.querySelector("#lf").onsubmit = async ev => {
       ev.preventDefault();
       const button = d.querySelector("button");
       const username = d.querySelector("#lu").value.trim();
       const password = d.querySelector("#lp").value;
       button.disabled = true;
-      d.querySelector("#lm").textContent = "جاري التحقق…";
+      button.textContent = "جارٍ التحقق...";
+      d.querySelector("#lm").textContent = "";
       try {
         await api("/api/data?action=" + (first ? "setup" : "login"), {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -50,6 +52,7 @@
       } catch (e) {
         d.querySelector("#lm").textContent = e.message || "تعذر تسجيل الدخول.";
         button.disabled = false;
+        button.textContent = first ? "إنشاء الحساب والدخول" : "تسجيل الدخول";
       }
     };
   }
