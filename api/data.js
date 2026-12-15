@@ -139,7 +139,8 @@ module.exports = async function handler(req, res) {
       }
       const exact = req.query?.date || null;
       if (exact && !can(user, "dailyView")) return send(res, 403, { error: "ليس لديك صلاحية عرض التسجيل اليومي." });
-      if (!exact && !can(user, "reportsView") && !can(user, "dashboardView")) return send(res, 403, { error: "ليس لديك صلاحية عرض التقارير." });
+      if (!exact && req.query?.purpose === "dashboard" && !can(user, "dashboardView")) return send(res, 403, { error: "ليس لديك صلاحية عرض لوحة القيادة." });
+      if (!exact && req.query?.purpose !== "dashboard" && !can(user, "reportsView")) return send(res, 403, { error: "ليس لديك صلاحية عرض التقارير." });
       const from = req.query?.from || null, to = req.query?.to || null;
       let query = "SELECT id,date,data FROM records";
       const conditions = [], params = [];
