@@ -106,6 +106,14 @@ module.exports = async function handler(req, res) {
         const permissions = {}; for (const key of allowedPerms) permissions[key] = body.permissions[key] === true;
         params.push(JSON.stringify(permissions)); fields.push("permissions=$"+params.length+"::jsonb");
       }
+      if (body.active === false) {
+        if (id === user.id) return send(res, 400, { error: "لا يمكنك إيقاف حسابك الحالي." });
+        const target = (await sql.query("SELECT id,role FROM app_users WHERE id=$1 LIMIT 1", [id]))[0];
+        if (target?.role === "admin") {
+          const count = await sql.query("SELECT COUNT(*)::int AS count FROM app_users WHERE role='admin' AND active=TRUE");
+          if (Number(count[0]?.count || 0) <= 1) return send(res, 400, { error: "لا يمكن إيقاف آخر مدير نشط." });
+        }
+      }
       if (body.active !== undefined) { params.push(body.active === true); fields.push("active=$"+params.length); }
       if (body.password) {
         const password = String(body.password);
@@ -125,7 +133,7 @@ module.exports = async function handler(req, res) {
       const collection = req.query?.collection;
       if (!["employees", "records"].includes(collection)) return send(res, 400, { error: "مجموعة بيانات غير صحيحة." });
       if (collection === "employees") {
-        if (!can(user, "employeesView")) return send(res, 403, { error: "ليس لديك صلاحية عرض الموظفين." });
+        if (!can(user, "employeesView") && !can(user, "dailyView") && !can(user, "dashboardView") && !can(user, "reportsView")) return send(res, 403, { error: "ليس لديك صلاحية عرض بيانات الموظفين." });
         const rows = await sql.query("SELECT id,data FROM employees ORDER BY COALESCE((data->>'order')::int,999999), id");
         return send(res, 200, { docs: rows.map(r => ({ id: r.id, data: r.data })) });
       }
