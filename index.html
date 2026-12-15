@@ -620,7 +620,7 @@ async function runReport(){
  if(!from||!to){rm.textContent="اختار تاريخًا أو شهرًا صحيحًا.";return}
  rm.textContent="جاري تحميل التقرير…";
  try{
-  const s=await db.collection("records").where("date",">=",from).where("date","<=",to).get();
+  const s=await db.collection("records").purpose("reports").where("date",">=",from).where("date","<=",to).get();
   const only=$("remp").value;
   rep={mode,from,to,only,rows:s.docs.map(d=>d.data()).filter(x=>x.status&&(!only||x.emp===only))};
   rm.textContent="";drawReport()
@@ -679,7 +679,7 @@ async function loadDash(){
  $("k-e").textContent=emps.length;
  if(!db)return;
  const n=new Date(),t=iso(n),f=iso(new Date(n.getFullYear(),n.getMonth(),1));
- try{const s=await db.collection("records").where("date",">=",f).where("date","<=",t).get();
+ try{const s=await db.collection("records").purpose("dashboard").where("date",">=",f).where("date","<=",t).get();
   const R=s.docs.map(d=>d.data()).filter(x=>ST[x.status]);
   const c={office:0,faculty:0,home:0,off:0},m={office:0,faculty:0,home:0,off:0},FC={};
   R.forEach(x=>{m[x.status]++;if(x.date===t)c[x.status]++;plc(x).forEach(p=>FC[p]=(FC[p]||0)+1)});
@@ -772,7 +772,7 @@ function applyPermissions(){
  $("rgo").style.display=access.Rep?"":"none";
  $("rxlsx").style.display=hasPermission("reportsExport")?"":"none";
  $("rpdf").style.display=hasPermission("reportsExport")?"":"none";
- if(access.Dash)tab("Dash");else{const first=Object.keys(access).find(k=>access[k]);if(first)tab(first);}
+ const first=Object.keys(access).find(k=>access[k]);if(access.Dash)tab("Dash");else if(first)tab(first);else{for(const k of Object.keys(TABS))$(TABS[k][0]).style.display="none";msg("لا توجد صلاحيات مفعّلة لهذا الحساب. تواصل مع مدير النظام.");}
 }
 function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash")loadDash();if(k==="Settings")loadUsers();}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
