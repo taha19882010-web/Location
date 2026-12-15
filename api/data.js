@@ -9,9 +9,11 @@ async function bodyJson(req) {
   for await (const chunk of req) raw += chunk;
   return raw ? JSON.parse(raw) : {};
 }
-function passwordHash(password, salt) {
-  return crypto.scryptSync(password, salt, 64).toString("hex");
-}
+function passwordHash(password, salt) { return crypto.scryptSync(password, salt, 64).toString("hex"); }
+const DEFAULT_PERMS = { dashboardView:true, dailyView:true, dailyEdit:true, employeesView:true, employeesEdit:true, employeesDelete:true, reportsView:true, reportsExport:true };
+const allowedPerms = new Set(Object.keys(DEFAULT_PERMS));
+const can = (user, key) => user?.role === "admin" || user?.permissions?.[key] === true;
+const isAdmin = user => user?.role === "admin";
 
 module.exports = async function handler(req, res) {
   try {
@@ -38,19 +40,19 @@ module.exports = async function handler(req, res) {
         if (Number(count[0]?.count || 0) !== 0) return send(res, 409, { error: "تم إنشاء حساب المدير بالفعل. سجّل الدخول." });
         const salt = crypto.randomBytes(16).toString("hex");
         const result = await sql.query(
-          "INSERT INTO app_users(username,salt,password_hash) VALUES($1,$2,$3) ON CONFLICT(username) DO NOTHING RETURNING id,username",
-          [username, salt, passwordHash(password, salt)]
+          "INSERT INTO app_users(username,full_name,salt,password_hash,role,permissions) VALUES($1,$2,$3,$4,'admin',$5::jsonb) ON CONFLICT(username) DO NOTHING RETURNING id,username",
+          [username, String(body.fullName || username).trim(), salt, passwordHash(password, salt), JSON.stringify(DEFAULT_PERMS)]
         );
         if (!result[0]) return send(res, 409, { error: "تعذر إنشاء الحساب الأول. حدّث الصفحة وحاول تسجيل الدخول." });
         await createSession(sql, result[0].id, res);
         return send(res, 201, { ok: true, username: result[0].username });
       }
-      const users = await sql.query("SELECT id,username,salt,password_hash FROM app_users WHERE lower(username)=lower($1) LIMIT 1", [username]);
+      const users = await sql.query("SELECT id,username,salt,password_hash,active FROM app_users WHERE lower(username)=lower($1) LIMIT 1", [username]);
       const user = users[0];
       const candidate = user ? Buffer.from(passwordHash(password, user.salt), "hex") : Buffer.alloc(64);
       const stored = user ? Buffer.from(user.password_hash, "hex") : Buffer.alloc(64);
-      if (!user || candidate.length !== stored.length || !crypto.timingSafeEqual(candidate, stored)) {
-        return send(res, 401, { error: "اسم المستخدم أو كلمة المرور غير صحيحة." });
+      if (!user || !user.active || candidate.length !== stored.length || !crypto.timingSafeEqual(candidate, stored)) {
+        return send(res, 401, { error: "اسم المستخدم أو كلمة المرور غير صحيحة أو الحساب موقوف." });
       }
       await createSession(sql, user.id, res);
       return send(res, 200, { ok: true, username: user.username });
@@ -58,14 +60,79 @@ module.exports = async function handler(req, res) {
 
     const user = await requireUser(req);
     if (!user) return send(res, 401, { error: "يرجى تسجيل الدخول أولاً." });
+
+    if (req.method === "GET" && action === "users") {
+      if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية إدارة المستخدمين." });
+      const rows = await sql.query("SELECT id,username,full_name,role,permissions,active,created_at FROM app_users ORDER BY created_at,id");
+      return send(res, 200, { users: rows });
+    }
+    if (req.method === "POST" && ["user-create", "user-update", "user-delete"].includes(action)) {
+      if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية إدارة المستخدمين." });
+      const body = await bodyJson(req);
+      if (action === "user-create") {
+        const username = String(body.username || "").trim();
+        const fullName = String(body.fullName || "").trim();
+        const password = String(body.password || "");
+        if (username.length < 3 || username.length > 80 || !fullName || fullName.length > 120 || password.length < 10 || password.length > 200)
+          return send(res, 400, { error: "أدخل الاسم واسم المستخدم، واجعل كلمة المرور 10 أحرف على الأقل." });
+        const salt = crypto.randomBytes(16).toString("hex");
+        const permissions = {};
+        for (const key of allowedPerms) permissions[key] = body.permissions?.[key] === true;
+        try {
+          const rows = await sql.query("INSERT INTO app_users(username,full_name,salt,password_hash,role,permissions) VALUES($1,$2,$3,$4,'user',$5::jsonb) RETURNING id,username,full_name,role,permissions,active,created_at",
+            [username, fullName, salt, passwordHash(password, salt), JSON.stringify(permissions)]);
+          return send(res, 201, { ok: true, user: rows[0] });
+        } catch (e) {
+          if (e.code === "23505") return send(res, 409, { error: "اسم المستخدم مستخدم بالفعل." });
+          throw e;
+        }
+      }
+      const id = String(body.id || "");
+      if (!id) return send(res, 400, { error: "معرّف المستخدم غير صحيح." });
+      if (action === "user-delete") {
+        if (id === user.id) return send(res, 400, { error: "لا يمكنك حذف حسابك الحالي." });
+        const target = (await sql.query("SELECT id,role FROM app_users WHERE id=$1 LIMIT 1", [id]))[0];
+        if (!target) return send(res, 404, { error: "المستخدم غير موجود." });
+        if (target.role === "admin") {
+          const count = await sql.query("SELECT COUNT(*)::int AS count FROM app_users WHERE role='admin' AND active=TRUE");
+          if (Number(count[0]?.count || 0) <= 1) return send(res, 400, { error: "لا يمكن حذف آخر مدير نشط." });
+        }
+        await sql.query("DELETE FROM app_users WHERE id=$1", [id]);
+        return send(res, 200, { ok: true });
+      }
+      const fields = [], params = [id];
+      if (body.fullName !== undefined) { params.push(String(body.fullName).trim().slice(0,120)); fields.push("full_name=$"+params.length); }
+      if (body.permissions && typeof body.permissions === "object") {
+        const permissions = {}; for (const key of allowedPerms) permissions[key] = body.permissions[key] === true;
+        params.push(JSON.stringify(permissions)); fields.push("permissions=$"+params.length+"::jsonb");
+      }
+      if (body.active !== undefined) { params.push(body.active === true); fields.push("active=$"+params.length); }
+      if (body.password) {
+        const password = String(body.password);
+        if (password.length < 10 || password.length > 200) return send(res, 400, { error: "كلمة المرور يجب ألا تقل عن 10 أحرف." });
+        const salt = crypto.randomBytes(16).toString("hex");
+        params.push(salt); fields.push("salt=$"+params.length);
+        params.push(passwordHash(password, salt)); fields.push("password_hash=$"+params.length);
+      }
+      if (!fields.length) return send(res, 400, { error: "لا توجد تغييرات للحفظ." });
+      const rows = await sql.query("UPDATE app_users SET "+fields.join(",")+" WHERE id=$1 RETURNING id,username,full_name,role,permissions,active,created_at", params);
+      if (!rows[0]) return send(res, 404, { error: "المستخدم غير موجود." });
+      if (body.active === false) await sql.query("DELETE FROM app_sessions WHERE user_id=$1", [id]);
+      return send(res, 200, { ok: true, user: rows[0] });
+    }
+
     if (req.method === "GET") {
       const collection = req.query?.collection;
       if (!["employees", "records"].includes(collection)) return send(res, 400, { error: "مجموعة بيانات غير صحيحة." });
       if (collection === "employees") {
+        if (!can(user, "employeesView")) return send(res, 403, { error: "ليس لديك صلاحية عرض الموظفين." });
         const rows = await sql.query("SELECT id,data FROM employees ORDER BY COALESCE((data->>'order')::int,999999), id");
         return send(res, 200, { docs: rows.map(r => ({ id: r.id, data: r.data })) });
       }
-      const from = req.query?.from || null, to = req.query?.to || null, exact = req.query?.date || null;
+      const exact = req.query?.date || null;
+      if (exact && !can(user, "dailyView")) return send(res, 403, { error: "ليس لديك صلاحية عرض التسجيل اليومي." });
+      if (!exact && !can(user, "reportsView") && !can(user, "dashboardView")) return send(res, 403, { error: "ليس لديك صلاحية عرض التقارير." });
+      const from = req.query?.from || null, to = req.query?.to || null;
       let query = "SELECT id,date,data FROM records";
       const conditions = [], params = [];
       if (exact) { params.push(exact); conditions.push(`date=$${params.length}`); }
@@ -80,6 +147,9 @@ module.exports = async function handler(req, res) {
       const body = await bodyJson(req);
       const collection = body.collection, id = String(body.id || "");
       if (!["employees", "records"].includes(collection) || !id || id.length > 240) return send(res, 400, { error: "بيانات الطلب غير صحيحة." });
+      if (collection === "employees" && body.operation === "delete" && !can(user, "employeesDelete")) return send(res, 403, { error: "ليس لديك صلاحية حذف الموظفين." });
+      if (collection === "employees" && body.operation !== "delete" && !can(user, "employeesEdit")) return send(res, 403, { error: "ليس لديك صلاحية تعديل الموظفين." });
+      if (collection === "records" && !can(user, "dailyEdit")) return send(res, 403, { error: "ليس لديك صلاحية تعديل التسجيل اليومي." });
       if (body.operation === "delete") {
         await sql.query(`DELETE FROM ${collection} WHERE id=$1`, [id]);
         return send(res, 200, { ok: true });
@@ -92,16 +162,10 @@ module.exports = async function handler(req, res) {
       if (!data || typeof data !== "object" || Array.isArray(data)) return send(res, 400, { error: "محتوى السجل غير صحيح." });
       if (collection === "records") {
         const date = String(data.date || "");
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return send(res, 400, { error: "تاريخ السجل غير صحيح." });
-        await sql.query(
-          "INSERT INTO records(id,date,data) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO UPDATE SET date=EXCLUDED.date,data=EXCLUDED.data,updated_at=NOW()",
-          [id, date, JSON.stringify(data)]
-        );
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return send(res, 400, { error: "تاريخ السجل غير صحيح." });
+        await sql.query("INSERT INTO records(id,date,data) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO UPDATE SET date=EXCLUDED.date,data=EXCLUDED.data,updated_at=NOW()", [id, date, JSON.stringify(data)]);
       } else {
-        await sql.query(
-          "INSERT INTO employees(id,data) VALUES($1,$2::jsonb) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data,updated_at=NOW()",
-          [id, JSON.stringify(data)]
-        );
+        await sql.query("INSERT INTO employees(id,data) VALUES($1,$2::jsonb) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data,updated_at=NOW()", [id, JSON.stringify(data)]);
       }
       return send(res, 200, { ok: true });
     }
