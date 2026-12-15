@@ -308,7 +308,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
 <div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
-<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2" id="hdate"></div><button id="langBtn" type="button" title="تغيير اللغة" style="border-radius:12px;padding:8px 12px;background:var(--card)">English</button><button id="themeBtn" title="تبديل المظهر">☀️</button></div></div>
+<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
 <div id="msg"></div>
 
 <section id="dashView">
@@ -383,7 +383,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  "منظومة متابعة الفريق":"Team Tracking System","نظام متابعة تواجد الموظفين":"Employee Attendance Tracking",
  "القائمة الرئيسية":"Main Menu","لوحة القيادة":"Dashboard","التسجيل اليومي":"Daily Entry",
  "الموظفون وكلياتهم":"Employees & Faculties","التقارير والإحصائيات":"Reports & Statistics","إدارة المستخدمين والصلاحيات":"Users & Permissions",
- "تبديل المظهر":"Toggle Theme","تغيير اللغة":"Change Language","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose each employee's status. If at a faculty, you can upload a Word file.",
+ "تبديل المظهر":"Toggle Theme","تغيير اللغة":"Change Language","المستخدم الحالي":"Current User","تسجيل الخروج":"Log out","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose each employee's status. If at a faculty, you can upload a Word file.",
  "نظرة شاملة على تواجد الفريق والكليات.":"Overview of team attendance and faculty visits.",
  "لوحة القيادة الموحدة":"Unified Dashboard","متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.":"Track employee attendance and faculty visits easily.",
  "الدخول للتسجيل اليومي":"Open Daily Entry","إجمالي الموظفين":"Total Employees","في المكتب اليوم":"In Office Today",
@@ -465,7 +465,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
    : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة القيادة",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات",tabSettings:"⚙️ إدارة المستخدمين والصلاحيات"};
   for(const [id,label] of Object.entries(menuLabels)){const el=document.getElementById(id);if(el&&el.textContent!==label)el.textContent=label;}
   if(typeof updateHeaderDate==="function")updateHeaderDate();
-  const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"English":"العربية";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
+  const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"🌐 EN":"🌐 AR";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
  }
  document.addEventListener("DOMContentLoaded",()=>{
   const b=document.getElementById("langBtn");
