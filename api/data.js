@@ -12,7 +12,7 @@ async function bodyJson(req) {
 function passwordHash(password, salt) { return crypto.scryptSync(password, salt, 64).toString("hex"); }
 const DEFAULT_PERMS = { dashboardView:true, dailyView:true, dailyEdit:true, employeesView:true, employeesEdit:true, employeesDelete:true, reportsView:true, reportsExport:true };
 const allowedPerms = new Set(Object.keys(DEFAULT_PERMS));
-const can = (user, key) => user?.role === "admin" || user?.permissions?.[key] === true;
+const can = (user, key) => user?.role === "admin" || user?.permissions?.[key] === true || (key === "dailyView" && user?.permissions?.dailyEdit === true) || (key === "employeesView" && (user?.permissions?.employeesEdit === true || user?.permissions?.employeesDelete === true)) || (key === "reportsView" && user?.permissions?.reportsExport === true);
 const isAdmin = user => user?.role === "admin";
 
 module.exports = async function handler(req, res) {
