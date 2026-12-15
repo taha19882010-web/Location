@@ -351,6 +351,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
     <input type="hidden" id="userId">
     <div class="settings-fields">
      <label>الاسم بالكامل<input id="userFullName" required maxlength="120" placeholder="اسم الموظف"></label>
+     <label>الموظف المرتبط بالحساب<select id="userEmployee" required><option value="">اختر الموظف</option></select></label>
      <label>اسم المستخدم<input id="userName" required minlength="3" maxlength="80" placeholder="username"></label>
      <label>كلمة المرور <span class="mt" id="passwordHint">(10 أحرف على الأقل)</span><input id="userPassword" type="password" minlength="10" maxlength="200" placeholder="كلمة مرور قوية"></label>
     </div>
@@ -716,6 +717,7 @@ async function loadUsers(){
    box.append(h("div",{class:"user-card"},[
     h("div",{class:"top"},[h("strong",{},[u.full_name||u.username]),status]),
     h("div",{class:"mt"},["اسم المستخدم: "+u.username]),
+    h("div",{class:"mt"},["الموظف المرتبط: "+(emps.find(e=>e.id===u.employee_id)?.name||"غير محدد")]),
     h("div",{class:"user-perm-count"},[u.role==="admin"?"مدير النظام — جميع الصلاحيات":("الصلاحيات الممنوحة: "+count+" من 8")]),
     actions
    ]));
@@ -723,14 +725,21 @@ async function loadUsers(){
   if(!userRows.length)box.append(h("div",{class:"mt"},["لا يوجد مستخدمون إضافيون حتى الآن."]));
  }catch(e){box.textContent=e.message||"تعذر تحميل المستخدمين."}
 }
+function fillUserEmployeeSelect(){
+ const sel=$("userEmployee");if(!sel)return;
+ const current=sel.value;sel.textContent="";
+ sel.append(h("option",{value:""},["اختر الموظف"]));
+ emps.forEach(e=>sel.append(h("option",{value:e.id},[e.name])));
+ if(emps.some(e=>e.id===current))sel.value=current;
+}
 function clearUserForm(){
- $("userId").value="";$("userFullName").value="";$("userName").value="";$("userName").disabled=false;$("userPassword").value="";$("userPassword").required=true;
+ $("userId").value="";$("userFullName").value="";$("userEmployee").value="";$("userName").value="";$("userName").disabled=false;$("userPassword").value="";$("userPassword").required=true;
  $("userFormTitle").textContent="إضافة مستخدم جديد";$("saveUserBtn").textContent="حفظ المستخدم";$("passwordHint").textContent="(10 أحرف على الأقل)";
  document.querySelectorAll("[data-perm]").forEach(c=>c.checked=false);$("userFormMsg").textContent="";
 }
 function editUser(id){
  const u=userRows.find(x=>x.id===id);if(!u)return;
- $("userId").value=u.id;$("userFullName").value=u.full_name||"";$("userName").value=u.username;$("userName").disabled=true;
+ $("userId").value=u.id;$("userFullName").value=u.full_name||"";$("userEmployee").value=u.employee_id||"";$("userName").value=u.username;$("userName").disabled=true;
  $("userPassword").value="";$("userPassword").required=false;$("userFormTitle").textContent="تعديل المستخدم: "+u.username;$("saveUserBtn").textContent="حفظ التعديلات";$("passwordHint").textContent="(اتركه فارغًا دون تغيير)";
  document.querySelectorAll("[data-perm]").forEach(c=>c.checked=u.permissions?.[c.dataset.perm]===true);
  $("userFormMsg").textContent="يمكنك تعديل الصلاحيات أو تغيير كلمة المرور.";
@@ -741,12 +750,13 @@ async function postUser(action,payload){
  const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر حفظ البيانات.");return d;
 }
 $("userForm").addEventListener("submit",async ev=>{
- ev.preventDefault();const id=$("userId").value,fullName=$("userFullName").value.trim(),username=$("userName").value.trim(),password=$("userPassword").value;
+ ev.preventDefault();const id=$("userId").value,fullName=$("userFullName").value.trim(),username=$("userName").value.trim(),password=$("userPassword").value,employeeId=$("userEmployee").value;
  const permissions={};document.querySelectorAll("[data-perm]").forEach(c=>permissions[c.dataset.perm]=c.checked);
  const btn=$("saveUserBtn");btn.disabled=true;$("userFormMsg").textContent="جارٍ الحفظ...";
  try{
-  if(id)await postUser("user-update",{id,fullName,permissions,...(password?{password}:{})});
-  else await postUser("user-create",{fullName,username,password,permissions});
+  if(!employeeId)throw new Error("اختر الموظف المرتبط بهذا الحساب.");
+  if(id)await postUser("user-update",{id,fullName,employeeId,permissions,...(password?{password}:{})});
+  else await postUser("user-create",{fullName,username,password,employeeId,permissions});
   $("userFormMsg").textContent="تم حفظ بيانات المستخدم والصلاحيات بنجاح.";clearUserForm();await loadUsers();
  }catch(e){$("userFormMsg").textContent=e.message||"تعذر الحفظ."}
  finally{btn.disabled=false;}
@@ -802,7 +812,7 @@ render();
   applyPermissions();
   db=await claude.use("db");assets=await claude.use("assets");dl=await claude.use("downloads");
   if(!db){msg("سجّل دخول عشان تشوف البيانات وتعدلها.");return}
-  db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
+  db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();fillUserEmployeeSelect();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
   watch();
   if(sessionUser?.role==="admin")$("tabSettings").style.display="";
  }catch(e){console.error("App startup error:",e);msg("خطأ تشغيل النظام: "+(e.message||e.status||e.code||"راجع Console"))}
