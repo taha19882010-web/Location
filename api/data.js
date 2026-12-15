@@ -175,6 +175,10 @@ module.exports = async function handler(req, res) {
       if (collection === "employees" && body.operation === "delete" && !can(user, "employeesDelete")) return send(res, 403, { error: "ليس لديك صلاحية حذف الموظفين." });
       if (collection === "employees" && body.operation !== "delete" && !can(user, "employeesEdit")) return send(res, 403, { error: "ليس لديك صلاحية تعديل الموظفين." });
       if (collection === "records" && !can(user, "dailyEdit")) return send(res, 403, { error: "ليس لديك صلاحية تعديل التسجيل اليومي." });
+      if (body.operation === "delete" && !isAdmin(user) && collection === "records") {
+        const owned = await sql.query("SELECT id FROM records WHERE id=$1 AND data->>$3=$2 LIMIT 1", [id, user.employee_id, "emp"]);
+        if (!owned[0]) return send(res, 403, { error: "لا يمكنك حذف تسجيل لا يخصك." });
+      }
       if (body.operation === "delete") {
         await sql.query(`DELETE FROM ${collection} WHERE id=$1`, [id]);
         return send(res, 200, { ok: true });
