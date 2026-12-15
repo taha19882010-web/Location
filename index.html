@@ -523,13 +523,13 @@ function confirmBtn(a,b,fn){let t;const x=h("button",{class:"danger",onclick:()=
 function renderEmps(){
  const L=$("elist");L.textContent="";
  emps.forEach(e=>{const fx=e.fixed||[];
-  L.append(h("div",{class:"row"},[h("div",{class:"top"},[h("div",{},[nameBox(e),h("div",{class:"mt"},[e.team||""])]),confirmBtn("حذف الموظف","تأكيد الحذف؟",()=>delEmp(e.id))]),
-   h("div",{class:"fac"},[h("div",{class:"mt",style:"flex-basis:100%"},["الكليات التي يتابعها / يزورها:"]),chipList(fx,x=>saveFixed(e.id,fx.filter(y=>y!==x))),picker(fx,a=>saveFixed(e.id,a))])]))});
+  L.append(h("div",{class:"row"},[h("div",{class:"top"},[h("div",{},[nameBox(e),h("div",{class:"mt"},[e.team||""])]),(hasPermission("employeesDelete")?confirmBtn("حذف الموظف","تأكيد الحذف؟",()=>delEmp(e.id)):h("span",{},[]))]),
+   h("div",{class:"fac"},[h("div",{class:"mt",style:"flex-basis:100%"},["الكليات التي يتابعها / يزورها:"]),chipList(fx,x=>hasPermission("employeesEdit")?saveFixed(e.id,fx.filter(y=>y!==x)):null),...(hasPermission("employeesEdit")?[picker(fx,a=>saveFixed(e.id,a))]:[])])]))});
  if(!emps.length)L.append(h("div",{class:"mt"},["مفيش موظفين لسه. ضيف أول موظف من فوق."]));
 }
 function nameBox(e){
  const el=h("div",{class:"nm"},[]);
- const show=()=>{el.textContent="";el.append(e.name,h("button",{class:"mini",title:"تعديل الاسم",onclick:edit},["✎"]))};
+ const show=()=>{el.textContent="";el.append(e.name);if(hasPermission("employeesEdit"))el.append(h("button",{class:"mini",title:"تعديل الاسم",onclick:edit},["✎"]))};
  const edit=()=>{el.textContent="";const i=h("input",{type:"text",value:e.name});
   const go=async()=>{const v=i.value.trim();if(!v||v===e.name){show();return}
    if(!db)return;try{await db.collection("employees").doc(e.id).update({name:v});e.name=v;msg("");show()}catch(x){msg("مقدرتش أعدّل الاسم: "+(x.message||x.code||""))}};
@@ -544,7 +544,7 @@ function render(){
  const n={office:0,faculty:0,home:0,off:0};
  emps.forEach(e=>{
   const r=recs[e.id]||{};const s=r.status||"";if(n[s]!==undefined)n[s]++;
-  const sel=h("select",{onchange:ev=>{const v=ev.target.value;save(e.id,{status:v})}},
+  const sel=h("select",{disabled:!hasPermission("dailyEdit"),onchange:ev=>{const v=ev.target.value;save(e.id,{status:v})}},
    [h("option",{value:""},["— اختار —"]),...Object.keys(ST).map(k=>{const o=h("option",{value:k},[ST[k]]);if(k===s)o.selected=true;return o})]);
   const row=h("div",{class:"row "+s},[h("div",{class:"top"},[h("div",{},[h("div",{class:"nm"},[e.name]),h("div",{class:"mt"},[e.team||""])]),sel])]);
   const fx=e.fixed||[];
@@ -558,7 +558,7 @@ function render(){
    const chips=h("div",{class:"chips"},list.map(x=>h("span",{class:"chip"},[x,h("button",{title:"حذف",onclick:()=>save(e.id,{places:list.filter(y=>y!==x)})},["×"])])));
    const file=h("input",{type:"file",accept:".docx",style:"display:none"});
    file.onchange=()=>upload(e.id,file);
-   const btn=h("button",{onclick:()=>file.click()},[r.fileUrl?"استبدال الملف":"رفع ملف وورد"]);
+   const btn=h("button",{disabled:!hasPermission("dailyEdit"),onclick:()=>file.click()},[r.fileUrl?"استبدال الملف":"رفع ملف وورد"]);
    const miss=fx.filter(x=>!list.includes(x));
    const ap=miss.length?h("button",{onclick:()=>save(e.id,{places:[...list,...miss]})},["إضافة كل كلياته"]):"";
    const f=h("div",{class:"fac"},[chips,place,ap,btn,file]);
@@ -771,7 +771,7 @@ function applyPermissions(){
  $("rgo").style.display=access.Rep?"":"none";
  $("rxlsx").style.display=hasPermission("reportsExport")?"":"none";
  $("rpdf").style.display=hasPermission("reportsExport")?"":"none";
- if(!access.Dash){const first=Object.keys(access).find(k=>access[k]);if(first)tab(first);}
+ if(access.Dash)tab("Dash");else{const first=Object.keys(access).find(k=>access[k]);if(first)tab(first);}
 }
 function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash")loadDash();if(k==="Settings")loadUsers();}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
