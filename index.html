@@ -284,10 +284,27 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  .k:hover,.c:hover,.card:hover,.row:hover{transform:none}
 }
 
+
+/* Internal user and permission management */
+.settings-grid{align-items:start}.settings-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.settings-fields label{display:grid;gap:6px;font-size:.9rem;color:var(--mu)}
+.settings-fields label:last-child{grid-column:1/-1}
+.settings-fields input{width:100%}
+.permission-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.permission-list label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:.86rem}
+.permission-list input{width:18px;height:18px;min-height:18px;accent-color:var(--ac)}
+.user-card{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}
+.user-card .user-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.user-card .user-actions button{font-size:.8rem;padding:6px 9px}
+.user-status{font-size:.78rem;border-radius:99px;padding:3px 9px;background:#e7f5ed;color:#17623e}
+.user-status.inactive{background:#fff0e9;color:#a34d20}
+.user-perm-count{color:var(--mu);font-size:.8rem}
+@media(max-width:700px){.settings-fields,.permission-list{grid-template-columns:1fr}.settings-fields label:last-child{grid-column:auto}}
+
 </style>
 </head>
 <body>
-<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button></nav>
+<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
 <div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
 <div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2" id="hdate"></div><button id="langBtn" type="button" title="تغيير اللغة" style="border-radius:12px;padding:8px 12px;background:var(--card)">English</button><button id="themeBtn" title="تبديل المظهر">☀️</button></div></div>
@@ -323,6 +340,37 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 </div>
 <div id="rmsg" class="sub"></div><div id="rout"></div>
 </section>
+<section id="settingsView" style="display:none">
+ <div class="hero"><h2>إدارة المستخدمين والصلاحيات</h2><p>أنشئ حسابات للفريق وحدد بدقة الشاشات والعمليات المسموح بها لكل مستخدم.</p></div>
+ <div class="kpi"><div class="k"><span>إجمالي المستخدمين</span><b id="usersTotal">0</b></div><div class="k o"><span>حسابات نشطة</span><b id="usersActive">0</b></div><div class="k f"><span>حسابات موقوفة</span><b id="usersInactive">0</b></div></div>
+ <div class="grid2 settings-grid">
+  <div class="card">
+   <h3 id="userFormTitle">إضافة مستخدم جديد</h3>
+   <form id="userForm">
+    <input type="hidden" id="userId">
+    <div class="settings-fields">
+     <label>الاسم بالكامل<input id="userFullName" required maxlength="120" placeholder="اسم الموظف"></label>
+     <label>اسم المستخدم<input id="userName" required minlength="3" maxlength="80" placeholder="username"></label>
+     <label>كلمة المرور <span class="mt" id="passwordHint">(10 أحرف على الأقل)</span><input id="userPassword" type="password" minlength="10" maxlength="200" placeholder="كلمة مرور قوية"></label>
+    </div>
+    <h3 style="margin-top:20px">تحديد الصلاحيات</h3>
+    <div class="permission-list">
+     <label><input type="checkbox" data-perm="dashboardView"> عرض لوحة القيادة</label>
+     <label><input type="checkbox" data-perm="dailyView"> عرض التسجيل اليومي</label>
+     <label><input type="checkbox" data-perm="dailyEdit"> إضافة وتعديل التسجيل اليومي ورفع الملفات</label>
+     <label><input type="checkbox" data-perm="employeesView"> عرض الموظفين والكليات</label>
+     <label><input type="checkbox" data-perm="employeesEdit"> إضافة وتعديل بيانات الموظفين</label>
+     <label><input type="checkbox" data-perm="employeesDelete"> حذف الموظفين</label>
+     <label><input type="checkbox" data-perm="reportsView"> عرض التقارير والإحصائيات</label>
+     <label><input type="checkbox" data-perm="reportsExport"> تصدير التقارير إلى Excel وPDF</label>
+    </div>
+    <div class="bar" style="margin-top:18px"><button class="p" type="submit" id="saveUserBtn">حفظ المستخدم</button><button type="button" id="cancelUserEdit">مسح الحقول</button></div>
+    <div id="userFormMsg" class="sub" aria-live="polite"></div>
+   </form>
+  </div>
+  <div class="card"><div class="top"><h3>المستخدمون المسجلون</h3><button type="button" id="refreshUsers">تحديث</button></div><div id="usersList"></div></div>
+ </div>
+</section>
 <footer class="ft">© 2026 منظومة متابعة الفريق — جميع الحقوق محفوظة — ATM</footer>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -332,7 +380,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  const dict = {
  "منظومة متابعة الفريق":"Team Tracking System","نظام متابعة تواجد الموظفين":"Employee Attendance Tracking",
  "القائمة الرئيسية":"Main Menu","لوحة القيادة":"Dashboard","التسجيل اليومي":"Daily Entry",
- "الموظفون وكلياتهم":"Employees & Faculties","التقارير والإحصائيات":"Reports & Statistics",
+ "الموظفون وكلياتهم":"Employees & Faculties","التقارير والإحصائيات":"Reports & Statistics","إدارة المستخدمين والصلاحيات":"Users & Permissions",
  "تبديل المظهر":"Toggle Theme","تغيير اللغة":"Change Language","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose each employee's status. If at a faculty, you can upload a Word file.",
  "نظرة شاملة على تواجد الفريق والكليات.":"Overview of team attendance and faculty visits.",
  "لوحة القيادة الموحدة":"Unified Dashboard","متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.":"Track employee attendance and faculty visits easily.",
@@ -410,8 +458,8 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
   walk(document.body);
   // Apply main-menu labels explicitly so they always follow the selected language.
   const menuLabels = lang==="en"
-   ? {navBrandTitle:"Team Tracking System",navBrandSub:"Employee Attendance Tracking",navGroup:"Main Menu",tabDash:"🏠 Dashboard",tabDay:"📅 Daily Entry",tabEmp:"👥 Employees & Faculties",tabRep:"📊 Reports & Statistics"}
-   : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة القيادة",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات"};
+   ? {navBrandTitle:"Team Tracking System",navBrandSub:"Employee Attendance Tracking",navGroup:"Main Menu",tabDash:"🏠 Dashboard",tabDay:"📅 Daily Entry",tabEmp:"👥 Employees & Faculties",tabRep:"📊 Reports & Statistics",tabSettings:"⚙️ Users & Permissions"}
+   : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة القيادة",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات",tabSettings:"⚙️ إدارة المستخدمين والصلاحيات"};
   for(const [id,label] of Object.entries(menuLabels)){const el=document.getElementById(id);if(el&&el.textContent!==label)el.textContent=label;}
   if(typeof updateHeaderDate==="function")updateHeaderDate();
   const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"English":"العربية";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
@@ -428,7 +476,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 const ST={office:"في المكتب",faculty:"في الكلية",home:"في المنزل",off:"إجازة"};
 const $=id=>document.getElementById(id);
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
-let db=null,assets=null,dl=null,emps=[],recs={},day=iso(new Date()),unsub=null,busy=false;
+let db=null,assets=null,dl=null,emps=[],recs={},day=iso(new Date()),unsub=null,busy=false,sessionUser=null,userRows=[];
 const msg=t=>{$("msg").textContent=t||""};
 function h(tag,props,kids){const e=document.createElement(tag);for(const k in props||{}){if(k==="class")e.className=props[k];else if(k.startsWith("on"))e[k]=props[k];else e.setAttribute(k,props[k])}
  (kids||[]).forEach(c=>e.append(c));return e}
@@ -644,8 +692,88 @@ async function loadDash(){
   top.forEach(([k,v])=>tf.append(h("div",{class:"hb"},[h("span",{title:k},[k]),h("div",{class:"bt"},[h("i",{style:"width:"+(v*100/top[0][1])+"%"})]),h("b",{},[String(v)])])));
  }catch(e){msg("مقدرتش أحمّل لوحة القيادة")}
 }
-const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."]};
-function tab(k){for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash")loadDash()}
+
+async function loadUsers(){
+ const box=$("usersList");box.textContent="جارٍ تحميل المستخدمين...";
+ try{
+  const r=await fetch("/api/data?action=users",{credentials:"same-origin"});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المستخدمين.");
+  userRows=data.users||[];
+  $("usersTotal").textContent=userRows.length;
+  $("usersActive").textContent=userRows.filter(u=>u.active).length;
+  $("usersInactive").textContent=userRows.filter(u=>!u.active).length;
+  box.textContent="";
+  userRows.forEach(u=>{
+   const p=u.permissions||{},count=Object.values(p).filter(Boolean).length;
+   const status=h("span",{class:"user-status"+(u.active?"":" inactive")},[u.active?"نشط":"موقوف"]);
+   const actions=h("div",{class:"user-actions"},[
+    h("button",{onclick:()=>editUser(u.id)},["تعديل الصلاحيات"]),
+    h("button",{onclick:()=>toggleUser(u.id,!u.active)},[u.active?"إيقاف الحساب":"تفعيل الحساب"]),
+    h("button",{class:"danger",onclick:()=>deleteUser(u.id)},["حذف"])
+   ]);
+   box.append(h("div",{class:"user-card"},[
+    h("div",{class:"top"},[h("strong",{},[u.full_name||u.username]),status]),
+    h("div",{class:"mt"},["اسم المستخدم: "+u.username]),
+    h("div",{class:"user-perm-count"},[u.role==="admin"?"مدير النظام — جميع الصلاحيات":("الصلاحيات الممنوحة: "+count+" من 8")]),
+    actions
+   ]));
+  });
+  if(!userRows.length)box.append(h("div",{class:"mt"},["لا يوجد مستخدمون إضافيون حتى الآن."]));
+ }catch(e){box.textContent=e.message||"تعذر تحميل المستخدمين."}
+}
+function clearUserForm(){
+ $("userId").value="";$("userFullName").value="";$("userName").value="";$("userName").disabled=false;$("userPassword").value="";$("userPassword").required=true;
+ $("userFormTitle").textContent="إضافة مستخدم جديد";$("saveUserBtn").textContent="حفظ المستخدم";$("passwordHint").textContent="(10 أحرف على الأقل)";
+ document.querySelectorAll("[data-perm]").forEach(c=>c.checked=false);$("userFormMsg").textContent="";
+}
+function editUser(id){
+ const u=userRows.find(x=>x.id===id);if(!u)return;
+ $("userId").value=u.id;$("userFullName").value=u.full_name||"";$("userName").value=u.username;$("userName").disabled=true;
+ $("userPassword").value="";$("userPassword").required=false;$("userFormTitle").textContent="تعديل المستخدم: "+u.username;$("saveUserBtn").textContent="حفظ التعديلات";$("passwordHint").textContent="(اتركه فارغًا دون تغيير)";
+ document.querySelectorAll("[data-perm]").forEach(c=>c.checked=u.permissions?.[c.dataset.perm]===true);
+ $("userFormMsg").textContent="يمكنك تعديل الصلاحيات أو تغيير كلمة المرور.";
+ $("userForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function postUser(action,payload){
+ const r=await fetch("/api/data?action="+action,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر حفظ البيانات.");return d;
+}
+$("userForm").addEventListener("submit",async ev=>{
+ ev.preventDefault();const id=$("userId").value,fullName=$("userFullName").value.trim(),username=$("userName").value.trim(),password=$("userPassword").value;
+ const permissions={};document.querySelectorAll("[data-perm]").forEach(c=>permissions[c.dataset.perm]=c.checked);
+ const btn=$("saveUserBtn");btn.disabled=true;$("userFormMsg").textContent="جارٍ الحفظ...";
+ try{
+  if(id)await postUser("user-update",{id,fullName,permissions,...(password?{password}:{})});
+  else await postUser("user-create",{fullName,username,password,permissions});
+  $("userFormMsg").textContent="تم حفظ بيانات المستخدم والصلاحيات بنجاح.";clearUserForm();await loadUsers();
+ }catch(e){$("userFormMsg").textContent=e.message||"تعذر الحفظ."}
+ finally{btn.disabled=false;}
+});
+async function toggleUser(id,active){
+ try{await postUser("user-update",{id,active});await loadUsers();}
+ catch(e){alert(e.message||"تعذر تحديث حالة الحساب.");}
+}
+async function deleteUser(id){
+ const u=userRows.find(x=>x.id===id);if(!u||!confirm("هل تريد حذف حساب "+(u.full_name||u.username)+"؟"))return;
+ try{await postUser("user-delete",{id});await loadUsers();}
+ catch(e){alert(e.message||"تعذر حذف الحساب.");}
+}
+$("cancelUserEdit").onclick=clearUserForm;
+$("refreshUsers").onclick=loadUsers;
+
+const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
+const hasPermission=key=>sessionUser?.role==="admin"||sessionUser?.permissions?.[key]===true;
+function applyPermissions(){
+ const access={Dash:hasPermission("dashboardView"),Day:hasPermission("dailyView"),Emp:hasPermission("employeesView"),Rep:hasPermission("reportsView"),Settings:sessionUser?.role==="admin"};
+ for(const k of Object.keys(TABS)){const b=$("tab"+k);if(b)b.style.display=access[k]?"":"none";}
+ $("addbtn").style.display=hasPermission("employeesEdit")?"":"none";
+ $("newname").style.display=hasPermission("employeesEdit")?"":"none";
+ $("rgo").style.display=access.Rep?"":"none";
+ $("rxlsx").style.display=hasPermission("reportsExport")?"":"none";
+ $("rpdf").style.display=hasPermission("reportsExport")?"":"none";
+ if(!access.Dash){const first=Object.keys(access).find(k=>access[k]);if(first)tab(first);}
+}
+function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash")loadDash();if(k==="Settings")loadUsers();}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
 $("goDay").onclick=()=>tab("Day");
 function updateHeaderDate(){const currentLang=document.documentElement.lang||"ar";const value=new Date().toLocaleDateString(currentLang==="en"?"en-US":"ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const el=$("hdate");if(el.textContent!==value)el.textContent=value;}
@@ -667,10 +795,14 @@ $("addbtn").onclick=async()=>{
 render();
 (async()=>{
  try{
+  const sessionResponse=await fetch("/api/data?action=session",{credentials:"same-origin"});
+  sessionUser=await sessionResponse.json();
+  applyPermissions();
   db=await claude.use("db");assets=await claude.use("assets");dl=await claude.use("downloads");
   if(!db){msg("سجّل دخول عشان تشوف البيانات وتعدلها.");return}
   db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
   watch();
+  if(sessionUser?.role==="admin")$("tabSettings").style.display="";
  }catch(e){console.error("App startup error:",e);msg("خطأ تشغيل النظام: "+(e.message||e.status||e.code||"راجع Console"))}
 })();
 </script>
