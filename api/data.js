@@ -162,7 +162,7 @@ module.exports = async function handler(req, res) {
       if (!data || typeof data !== "object" || Array.isArray(data)) return send(res, 400, { error: "محتوى السجل غير صحيح." });
       if (collection === "records") {
         const date = String(data.date || "");
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return send(res, 400, { error: "تاريخ السجل غير صحيح." });
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return send(res, 400, { error: "تاريخ السجل غير صحيح." });
         await sql.query("INSERT INTO records(id,date,data) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO UPDATE SET date=EXCLUDED.date,data=EXCLUDED.data,updated_at=NOW()", [id, date, JSON.stringify(data)]);
       } else {
         await sql.query("INSERT INTO employees(id,data) VALUES($1,$2::jsonb) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data,updated_at=NOW()", [id, JSON.stringify(data)]);
