@@ -40,6 +40,7 @@ module.exports = async function handler(req, res) {
   try {
     const user = await requireUser(req);
     if (!user) return send(res, 401, { error: "يرجى تسجيل الدخول أولاً." });
+    if (user.role !== "admin" && user.permissions?.dailyEdit !== true) return send(res, 403, { error: "ليس لديك صلاحية رفع أو حذف الملفات." });
     if (req.method === "POST") {
       const file = await readUpload(req);
       if (!/\.docx$/i.test(file.filename)) return send(res, 400, { error: "يسمح بملفات Word بصيغة DOCX فقط." });
