@@ -57,16 +57,22 @@
     };
   }
   function addLogout() {
-    if (document.getElementById("appLogout")) return;
-    const b = document.createElement("button");
-    b.id = "appLogout";
-    b.textContent = "تسجيل الخروج";
-    b.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:50;font-size:.8rem";
-    b.onclick = async () => {
-      try { await api("/api/data?action=logout", { method: "POST" }); }
-      finally { location.reload(); }
-    };
-    document.body.append(b);
+    const badge = document.getElementById("userBadge");
+    const name = document.getElementById("currentUserName");
+    const logout = document.getElementById("appLogout");
+    if (badge && name) {
+      name.textContent = auth?.fullName || auth?.username || "مستخدم";
+      badge.style.display = "flex";
+    }
+    if (logout) {
+      logout.style.display = "inline-flex";
+      logout.onclick = async () => {
+        if (!confirm("هل تريد تسجيل الخروج من النظام؟")) return;
+        logout.disabled = true;
+        try { await api("/api/data?action=logout", { method: "POST" }); }
+        finally { location.reload(); }
+      };
+    }
   }
 
   const ready = authenticate().catch(error => {
