@@ -685,30 +685,30 @@ if ("serviceWorker" in navigator) {
 </script>
 
 <script>
+<script>
 /* Animate KPI values when their displayed totals change. */
 (function(){
  const targets=new WeakMap();
  function countUp(el){
+  if(el.dataset.countAnimating==="1")return;
   const raw=(el.textContent||"").trim();
   if(!/^\\d+$/.test(raw))return;
   const end=Number(raw);
   if(targets.get(el)===end)return;
-  targets.set(el,end);
+  targets.set(el,end);el.dataset.countAnimating="1";
   const start=0,duration=650,begin=performance.now();
   function frame(now){
    const p=Math.min(1,(now-begin)/duration),ease=1-Math.pow(1-p,3);
    el.textContent=String(Math.round(start+(end-start)*ease));
    if(p<1)requestAnimationFrame(frame);
+   else el.dataset.countAnimating="0";
   }
   requestAnimationFrame(frame);
  }
- const watch=()=>{
-  document.querySelectorAll(".k b,.c b").forEach(countUp);
- };
+ const watch=()=>document.querySelectorAll(".k b,.c b").forEach(countUp);
  const observer=new MutationObserver(watch);
  document.addEventListener("DOMContentLoaded",()=>{
-  watch();
-  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  watch();observer.observe(document.body,{subtree:true,childList:true,characterData:true});
  });
 })();
 </script>
