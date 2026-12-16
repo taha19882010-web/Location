@@ -15,6 +15,27 @@ const allowedPerms = new Set(Object.keys(DEFAULT_PERMS));
 const can = (user, key) => user?.role === "admin" || user?.permissions?.[key] === true || (key === "dailyView" && user?.permissions?.dailyEdit === true) || (key === "employeesView" && (user?.permissions?.employeesEdit === true || user?.permissions?.employeesDelete === true)) || (key === "reportsView" && user?.permissions?.reportsExport === true);
 const isAdmin = user => user?.role === "admin";
 
+async function recordAudit(sql, user, action, entityType, entityId, details = {}) {
+  try {
+    const actorName = String(user?.full_name || user?.username || "مستخدم");
+    await sql.query(
+      "INSERT INTO app_audit_events(actor_id,action,entity_type,entity_id,details) VALUES($1,$2,$3,$4,$5::jsonb)",
+      [user?.id || null, action, entityType, String(entityId || ""), JSON.stringify(details || {})]
+    );
+    const admins = await sql.query("SELECT id FROM app_users WHERE role='admin' AND active=TRUE", []);
+    const title = entityType === "record" ? "تحديث في التسجيل اليومي" : entityType === "employee" ? "تحديث بيانات موظف" : "نشاط إداري";
+    const body = (actorName + " — " + String(details?.label || action)).slice(0, 240);
+    for (const admin of admins) {
+      await sql.query(
+        "INSERT INTO app_notifications(user_id,title,body,entity_type,entity_id) VALUES($1,$2,$3,$4,$5)",
+        [admin.id, title, body, entityType, String(entityId || "")]
+      );
+    }
+  } catch (error) {
+    console.warn("audit_write_warning", error?.message || error);
+  }
+}
+
 module.exports = async function handler(req, res) {
   try {
     const sql = getSql();
@@ -97,6 +118,32 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { users: rows, checkedAt: new Date().toISOString() });
     }
 
+    if (req.method === "GET" && action === "insights") {
+      const notifications = await sql.query(
+        "SELECT id,title,body,entity_type,entity_id,created_at,read_at FROM app_notifications WHERE user_id=$1 ORDER BY created_at DESC LIMIT 20",
+        [user.id]
+      );
+      let audit = [];
+      if (isAdmin(user)) {
+        audit = await sql.query(`
+          SELECT e.id,e.action,e.entity_type,e.entity_id,e.details,e.created_at,
+                 COALESCE(u.full_name,u.username,'مستخدم محذوف') AS actor_name,
+                 u.username
+          FROM app_audit_events e
+          LEFT JOIN app_users u ON u.id=e.actor_id
+          ORDER BY e.created_at DESC LIMIT 40
+        `);
+      }
+      return send(res, 200, { notifications, audit, unread: notifications.filter(n => !n.read_at).length });
+    }
+    if (req.method === "POST" && action === "notification-read") {
+      const body = await bodyJson(req);
+      const id = String(body.id || "");
+      if (!id) return send(res, 400, { error: "معرّف الإشعار غير صحيح." });
+      await sql.query("UPDATE app_notifications SET read_at=COALESCE(read_at,NOW()) WHERE id=$1 AND user_id=$2", [id,user.id]);
+      return send(res, 200, { ok: true });
+    }
+
     if (req.method === "GET" && action === "users") {
       if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية إدارة المستخدمين." });
       const rows = await sql.query("SELECT id,username,full_name,role,permissions,employee_id,active,created_at FROM app_users ORDER BY created_at,id");
@@ -120,6 +167,7 @@ module.exports = async function handler(req, res) {
         try {
           const rows = await sql.query("INSERT INTO app_users(username,full_name,salt,password_hash,role,permissions,employee_id) VALUES($1,$2,$3,$4,'user',$5::jsonb,$6) RETURNING id,username,full_name,role,permissions,employee_id,active,created_at",
             [username, fullName, salt, passwordHash(password, salt), JSON.stringify(permissions), employeeId]);
+          await recordAudit(sql,user,"create","user",rows[0].id,{label:"إنشاء حساب "+fullName});
           return send(res, 201, { ok: true, user: rows[0] });
         } catch (e) {
           if (e.code === "23505") return send(res, 409, { error: "اسم المستخدم مستخدم بالفعل." });
@@ -136,6 +184,7 @@ module.exports = async function handler(req, res) {
           const count = await sql.query("SELECT COUNT(*)::int AS count FROM app_users WHERE role='admin' AND active=TRUE");
           if (Number(count[0]?.count || 0) <= 1) return send(res, 400, { error: "لا يمكن حذف آخر مدير نشط." });
         }
+        await recordAudit(sql,user,"delete","user",id,{label:"حذف حساب مستخدم"});
         await sql.query("DELETE FROM app_users WHERE id=$1", [id]);
         return send(res, 200, { ok: true });
       }
@@ -170,6 +219,7 @@ module.exports = async function handler(req, res) {
       if (!fields.length) return send(res, 400, { error: "لا توجد تغييرات للحفظ." });
       const rows = await sql.query("UPDATE app_users SET "+fields.join(",")+" WHERE id=$1 RETURNING id,username,full_name,role,permissions,employee_id,active,created_at", params);
       if (!rows[0]) return send(res, 404, { error: "المستخدم غير موجود." });
+      await recordAudit(sql,user,"update","user",id,{label:"تعديل حساب "+(rows[0].full_name||rows[0].username)});
       if (body.active === false) {
         await sql.query("UPDATE app_login_events SET logout_at=COALESCE(logout_at,NOW()) WHERE user_id=$1 AND logout_at IS NULL", [id]);
         await sql.query("DELETE FROM app_sessions WHERE user_id=$1", [id]);
@@ -219,7 +269,16 @@ module.exports = async function handler(req, res) {
         if (!owned[0]) return send(res, 403, { error: "لا يمكنك حذف تسجيل لا يخصك." });
       }
       if (body.operation === "delete") {
+        let label = id;
+        if (collection === "employees") {
+          const old = await sql.query("SELECT data FROM employees WHERE id=$1 LIMIT 1",[id]);
+          label = old[0]?.data?.name || id;
+        } else {
+          const old = await sql.query("SELECT data FROM records WHERE id=$1 LIMIT 1",[id]);
+          label = old[0]?.data?.emp || id;
+        }
         await sql.query(`DELETE FROM ${collection} WHERE id=$1`, [id]);
+        await recordAudit(sql,user,"delete",collection === "employees" ? "employee" : "record",id,{label:"حذف "+label});
         return send(res, 200, { ok: true });
       }
       let data = body.data || {};
@@ -236,6 +295,8 @@ module.exports = async function handler(req, res) {
       } else {
         await sql.query("INSERT INTO employees(id,data) VALUES($1,$2::jsonb) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data,updated_at=NOW()", [id, JSON.stringify(data)]);
       }
+      const label = collection === "employees" ? (data.name || id) : ((data.emp || id) + " · " + (data.date || ""));
+      await recordAudit(sql,user,body.operation === "update" ? "update" : "save",collection === "employees" ? "employee" : "record",id,{label:(collection === "employees" ? "حفظ بيانات " : "حفظ تسجيل ")+label});
       return send(res, 200, { ok: true });
     }
     return send(res, 405, { error: "طريقة الطلب غير مدعومة." });
