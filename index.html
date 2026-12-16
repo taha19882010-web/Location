@@ -315,6 +315,15 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 <div class="hero"><h2>لوحة القيادة الموحدة</h2><p>متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.</p><button class="p" id="goDay">الدخول للتسجيل اليومي</button></div>
 <div class="kpi"><div class="k"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k home"><span>At home اليوم</span><b id="k-h">0</b></div><div class="k t"><span>إجازة اليوم</span><b id="k-t">0</b></div></div>
 <div class="grid2"><div class="card"><h3>توزيع الحالات هذا الشهر</h3><div id="sbar" class="sbar"></div><div id="slg" class="lg"></div></div><div class="card"><h3>الكليات الأكثر زيارة هذا الشهر</h3><div id="topf"></div></div></div>
+<section id="loginActivityCard" class="card login-activity-card" style="display:none">
+ <div class="top login-activity-head"><div><h3>مراقبة دخول المستخدمين</h3><div class="sub">متابعة المتصلين الآن وسجل الدخول خلال اليوم</div></div><button type="button" id="refreshLoginActivity">تحديث</button></div>
+ <div class="login-activity-summary">
+  <div class="login-summary-tile"><span>متصلون الآن</span><strong id="loginOnlineCount">0</strong></div>
+  <div class="login-summary-tile"><span>دخلوا اليوم</span><strong id="loginTodayCount">0</strong></div>
+ </div>
+ <div id="loginActivityList" class="login-activity-list"><div class="sub">جارٍ تحميل سجل الدخول...</div></div>
+ <div class="login-activity-foot" id="loginActivityChecked"></div>
+</section>
 </section>
 <div id="dayView">
 <div class="bar"><label>التاريخ: <input type="date" id="date"></label><button id="today">اليوم</button></div>
@@ -426,7 +435,14 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  "مقدرتش أحذف: ":"Could not delete: ","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose a status for each employee. If they are at a faculty, you can upload a Word document.",
  "اليوم":"Today","إجازة اليوم":"On Leave Today","في المكتب اليوم":"In Office Today","في الكلية اليوم":"At Faculty Today",
  "كليات الموظف":"Employee faculties","إضافة كل كلياته":"Add all assigned faculties","الكليات التي يتابعها / يزورها":"Faculties followed / visited",
- "تصدير CSV":"Export CSV","التبديل إلى العربية":"Switch to Arabic","تغيير اللغة":"Change language"
+ "تصدير CSV":"Export CSV","التبديل إلى العربية":"Switch to Arabic","تغيير اللغة":"Change language",
+ "مراقبة دخول المستخدمين":"User Login Activity","متابعة المتصلين الآن وسجل الدخول خلال اليوم":"Monitor who is online now and today's sign-ins",
+ "متصلون الآن":"Online Now","دخلوا اليوم":"Signed In Today","جارٍ تحميل سجل الدخول...":"Loading login activity...",
+ "لم يسجل أي مستخدم الدخول اليوم.":"No users have signed in today.","لا توجد حسابات مستخدمين.":"No user accounts found.",
+ "مدير النظام":"Administrator","مستخدم":"User","متصل الآن":"Online Now","غير متصل":"Offline",
+ "لم يسجل الدخول اليوم":"No sign-in today","دخول اليوم":"Today's sign-in","مرات":"times","مرة":"time",
+ "آخر نشاط":"Last activity","نشط الآن":"Active now","تعذر تحميل سجل الدخول":"Could not load login activity",
+ "تحديث":"Refresh","آخر تحديث":"Last updated"
  };
  const facultyEnglish = {
  "كلية الهندسة الزراعية بنين القاهرة":"Faculty of Agricultural Engineering (Male), Cairo",
@@ -844,6 +860,63 @@ async function deleteUser(id){
 $("cancelUserEdit").onclick=clearUserForm;
 $("refreshUsers").onclick=loadUsers;
 
+function activityTime(value){
+ if(!value)return "";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "";
+ const lang=document.documentElement.lang==="en"?"en-US":"ar-EG";
+ return new Intl.DateTimeFormat(lang,{dateStyle:"medium",timeStyle:"short"}).format(date);
+}
+async function loadLoginActivity(silent=false){
+ if(sessionUser?.role!=="admin")return;
+ const list=$("loginActivityList");
+ if(!silent)list.textContent=document.documentElement.lang==="en"?"Loading login activity...":"جارٍ تحميل سجل الدخول...";
+ try{
+  const response=await fetch("/api/data?action=activity",{credentials:"same-origin"});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||"تعذر تحميل سجل الدخول");
+  const rows=payload.users||[];
+  const onlineCount=rows.filter(row=>row.online===true).length;
+  const todayRows=rows.filter(row=>Number(row.today_logins||0)>0);
+  $("loginOnlineCount").textContent=String(onlineCount);
+  $("loginTodayCount").textContent=String(todayRows.length);
+  list.replaceChildren();
+  const en=document.documentElement.lang==="en";
+  if(!rows.length){
+   list.append(h("div",{class:"login-activity-empty"},[document.createTextNode(en?"No user accounts found.":"لا توجد حسابات مستخدمين.")]));
+  }
+  rows.forEach(row=>{
+   const item=h("article",{class:"login-activity-row"},[]);
+   const identity=h("div",{class:"login-activity-identity"},[]);
+   const name=h("strong",{},[document.createTextNode(row.full_name||row.username||"—")]);
+   const account=h("small",{},[document.createTextNode("@"+row.username+" · "+(row.role==="admin"?(en?"Administrator":"مدير النظام"):(en?"User":"مستخدم")))]);
+   identity.append(name,account);
+   const detail=h("div",{class:"login-activity-detail"},[]);
+   const todayCount=Number(row.today_logins||0);
+   const todayLabel=todayCount
+    ? (en?"Today: ":"دخول اليوم: ")+activityTime(row.today_last_login)+" · "+todayCount+" "+(en?(todayCount===1?"time":"times"):(todayCount===1?"مرة":"مرات"))
+    : (en?"No sign-in today":"لم يسجل الدخول اليوم");
+   const seenLabel=row.online
+    ? (en?"Active now":"نشط الآن")
+    : row.last_seen_at
+      ? (en?"Last activity: ":"آخر نشاط: ")+activityTime(row.last_seen_at)
+      : (en?"No recent activity":"لا يوجد نشاط سابق");
+   detail.append(
+    h("span",{class:"login-activity-today"},[document.createTextNode(todayLabel)]),
+    h("span",{class:"login-activity-seen"},[document.createTextNode(seenLabel)])
+   );
+   const status=h("span",{class:"login-state "+(row.online?"is-online":"is-offline")},[document.createTextNode(row.online?(en?"Online Now":"متصل الآن"):(en?"Offline":"غير متصل"))]);
+   item.append(identity,detail,status);
+   list.append(item);
+  });
+  $("loginActivityChecked").textContent=(en?"Last updated: ":"آخر تحديث: ")+activityTime(payload.checkedAt||new Date().toISOString());
+ }catch(error){
+  if(!silent||!list.childElementCount){
+   list.replaceChildren(h("div",{class:"login-activity-error"},[document.createTextNode((document.documentElement.lang==="en"?"Could not load login activity: ":"تعذر تحميل سجل الدخول: ")+(error.message||""))]));
+  }
+ }
+}
+$("refreshLoginActivity").onclick=()=>loadLoginActivity();
 const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
 const hasPermission=key=>sessionUser?.role==="admin"||sessionUser?.permissions?.[key]===true||(key==="dailyView"&&sessionUser?.permissions?.dailyEdit===true)||(key==="employeesView"&&(sessionUser?.permissions?.employeesEdit===true||sessionUser?.permissions?.employeesDelete===true))||(key==="reportsView"&&sessionUser?.permissions?.reportsExport===true);
 function applyPermissions(){
@@ -854,9 +927,10 @@ function applyPermissions(){
  $("rgo").style.display=access.Rep?"":"none";
  $("rxlsx").style.display=hasPermission("reportsExport")?"":"none";
  $("rpdf").style.display=hasPermission("reportsExport")?"":"none";
+ $("loginActivityCard").style.display=sessionUser?.role==="admin"?"":"none";
  const first=Object.keys(access).find(k=>access[k]);if(access.Dash)tab("Dash");else if(first)tab(first);else{for(const k of Object.keys(TABS))$(TABS[k][0]).style.display="none";msg("لا توجد صلاحيات مفعّلة لهذا الحساب. تواصل مع مدير النظام.");}
 }
-function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash")loadDash();if(k==="Settings")loadUsers();}
+function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash"){loadDash();if(sessionUser?.role==="admin")loadLoginActivity(true);}if(k==="Settings")loadUsers();}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
 $("goDay").onclick=()=>tab("Day");
 function updateHeaderDate(){const currentLang=document.documentElement.lang||"ar";const value=new Date().toLocaleDateString(currentLang==="en"?"en-US":"ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const el=$("hdate");if(el.textContent!==value)el.textContent=value;}
@@ -885,7 +959,11 @@ render();
   if(!db){msg("سجّل دخول عشان تشوف البيانات وتعدلها.");return}
   db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();fillUserEmployeeSelect();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
   watch();
-  if(sessionUser?.role==="admin")$("tabSettings").style.display="";
+  if(sessionUser?.role==="admin"){
+   $("tabSettings").style.display="";
+   window.loginActivityTimer=setInterval(()=>{if(document.visibilityState==="visible"&&$("dashView").style.display!=="none")loadLoginActivity(true)},30000);
+   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("dashView").style.display!=="none")loadLoginActivity(true)});
+  }
  }catch(e){console.error("App startup error:",e);msg("خطأ تشغيل النظام: "+(e.message||e.status||e.code||"راجع Console"))}
 })();
 </script>
