@@ -305,10 +305,10 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 <link rel="stylesheet" href="/refresh-theme.css?v=1">
 </head>
 <body>
-<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
+<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
 <div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
-<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
+<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><div class="notification-wrap"><button id="notificationBtn" class="header-control notification-control" type="button" aria-label="الإشعارات" title="الإشعارات">🔔<i id="notificationCount" style="display:none">0</i></button><div id="notificationPanel" class="notification-panel" hidden><div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" id="refreshInsights">تحديث</button></div><div id="notificationList"></div></div></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
 <div id="msg"></div>
 
 <section id="dashView">
@@ -349,6 +349,31 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  <div class="sub">التقرير الشهري يعرض ملخصًا عامًا، وإحصائيات الزيارات، وورقة مستقلة لكل موظف عند تصدير Excel.</div>
 </div>
 <div id="rmsg" class="sub"></div><div id="rout"></div>
+</section>
+<section id="analyticsView" style="display:none">
+ <div class="hero analytics-hero"><h2>مركز التحليلات الذكية</h2><p>مؤشرات الالتزام، مقارنة الأداء، خريطة الزيارات، وسجل التدقيق الإداري.</p><button type="button" id="refreshAnalytics">تحديث التحليلات</button></div>
+ <div class="analytics-section">
+  <div class="section-heading"><div><h3>مؤشر الالتزام بالتسجيل</h3><p>نسبة الأيام التي تم تسجيل حالة الموظف فيها خلال أيام العمل من الأحد إلى الخميس.</p></div><span class="analytics-period" id="compliancePeriod">هذا الشهر</span></div>
+  <div class="analytics-summary">
+   <article class="analytics-stat"><span>معدل الالتزام العام</span><strong id="complianceOverall">—</strong><small id="complianceCoverage">بانتظار البيانات</small></article>
+   <article class="analytics-stat"><span>أيام العمل حتى اليوم</span><strong id="complianceDays">—</strong><small>الأحد إلى الخميس</small></article>
+   <article class="analytics-stat"><span>إجمالي التسجيلات</span><strong id="complianceEntries">—</strong><small>للفترة الحالية</small></article>
+  </div>
+  <div id="complianceList" class="compliance-list"></div>
+ </div>
+ <div class="analytics-section">
+  <div class="section-heading"><div><h3>مقارنة الأداء الشهري</h3><p>مقارنة الشهر الحالي بالشهر السابق باستخدام السجلات المسجلة.</p></div></div>
+  <div id="compareSummary" class="compare-summary"></div>
+  <div id="compareTable"></div>
+ </div>
+ <div class="analytics-section">
+  <div class="section-heading"><div><h3>خريطة زيارات الكليات</h3><p>اختر الكلية لعرض موقعها على الخريطة وفتح الاتجاهات.</p></div></div>
+  <div class="map-layout"><div class="map-side"><label for="mapPlaceSelect">الكلية / جهة الزيارة</label><select id="mapPlaceSelect" class="map-place-select"><option value="">لا توجد زيارات مسجلة</option></select><div id="mapList" class="map-list"></div></div><div class="map-frame-wrap"><iframe id="mapFrame" title="خريطة زيارات الكليات" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div></div>
+ </div>
+ <section id="auditCard" class="analytics-section audit-section" style="display:none">
+  <div class="section-heading"><div><h3>سجل التدقيق الإداري</h3><p>تتبع عمليات الإضافة والتعديل والحذف والحسابات.</p></div><button type="button" id="refreshAudit">تحديث السجل</button></div>
+  <div id="auditList" class="audit-list"><div class="analytics-empty">جارٍ تحميل سجل التدقيق...</div></div>
+ </section>
 </section>
 <section id="settingsView" style="display:none">
  <div class="hero"><h2>إدارة المستخدمين والصلاحيات</h2><p>أنشئ حسابات للفريق وحدد بدقة الشاشات والعمليات المسموح بها لكل مستخدم.</p></div>
@@ -566,7 +591,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 const ST={office:"في المكتب",faculty:"في الكلية",home:"في المنزل",off:"إجازة"};
 const $=id=>document.getElementById(id);
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
-let db=null,assets=null,dl=null,emps=[],recs={},day=iso(new Date()),unsub=null,busy=false,sessionUser=null,userRows=[];
+let db=null,assets=null,dl=null,emps=[],recs={},day=iso(new Date()),unsub=null,busy=false,sessionUser=null,userRows=[],insightsCache={notifications:[],audit:[],unread:0},analyticsRows=[];
 const msg=t=>{$("msg").textContent=t||""};
 function h(tag,props,kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==="class")e.className=v;else if(k.startsWith("on"))e[k]=v;else if(typeof v==="boolean"){if(v)e.setAttribute(k,"");else e.removeAttribute(k)}else if(v!==null&&v!==undefined)e.setAttribute(k,v)}
  (kids||[]).forEach(c=>e.append(c));return e}
@@ -914,10 +939,149 @@ async function loadLoginActivity(silent=false){
  }
 }
 $("refreshLoginActivity").onclick=()=>loadLoginActivity();
-const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
+
+async function loadInsights(){
+ try{
+  const response=await fetch("/api/data?action=insights",{credentials:"same-origin"});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||"تعذر تحميل الإشعارات");
+  insightsCache=payload;
+  const count=$("notificationCount"),unread=Number(payload.unread||0);
+  count.textContent=String(unread);count.style.display=unread?"":"none";
+  const list=$("notificationList");list.replaceChildren();
+  const en=document.documentElement.lang==="en";
+  if(!(payload.notifications||[]).length)list.append(h("div",{class:"notification-empty"},[en?"No new notifications.":"لا توجد إشعارات حتى الآن."]));
+  (payload.notifications||[]).forEach(item=>{
+   const button=h("button",{type:"button",class:"notification-item"+(item.read_at?" is-read":"")},[
+    h("strong",{},[item.title|| (en?"Notification":"إشعار")]),
+    h("span",{},[item.body||""]),
+    h("small",{},[activityTime(item.created_at)])
+   ]);
+   button.onclick=async()=>{
+    if(!item.read_at){await fetch("/api/data?action=notification-read",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id})});}
+    button.classList.add("is-read");await loadInsights();
+   };
+   list.append(button);
+  });
+  const auditList=$("auditList");
+  if(auditList){
+   auditList.replaceChildren();
+   const rows=payload.audit||[];
+   if(!rows.length)auditList.append(h("div",{class:"analytics-empty"},[en?"No audit events recorded yet.":"لا توجد عمليات مسجلة في سجل التدقيق حتى الآن."]));
+   rows.forEach(item=>{
+    const actionLabels={create:en?"Created":"إضافة",update:en?"Updated":"تعديل",delete:en?"Deleted":"حذف",login:en?"Signed in":"تسجيل دخول",logout:en?"Signed out":"تسجيل خروج"};
+    const row=h("article",{class:"audit-row"},[
+     h("div",{class:"audit-action"},[actionLabels[item.action]||item.action]),
+     h("div",{class:"audit-detail"},[h("strong",{},[item.details?.label||item.entity_type||"—"]),h("small",{},[(item.actor_name||item.username||"—")+" · "+activityTime(item.created_at)])])
+    ]);
+    auditList.append(row);
+   });
+  }
+ }catch(error){
+  const list=$("notificationList");if(list&&!list.childElementCount)list.append(h("div",{class:"notification-empty"},[error.message||"تعذر تحميل الإشعارات"]));
+ }
+}
+function workingDays(from,to){
+ let total=0;
+ for(let d=new Date(from+"T12:00:00");d<=new Date(to+"T12:00:00");d.setDate(d.getDate()+1)){
+  if(d.getDay()>=0&&d.getDay()<=4)total++;
+ }
+ return total;
+}
+function monthLabel(date){
+ return date.toLocaleDateString(document.documentElement.lang==="en"?"en-US":"ar-EG",{month:"long",year:"numeric"});
+}
+async function loadAnalytics(){
+ if(!db||!hasPermission("reportsView"))return;
+ const now=new Date(),today=iso(now),monthStart=iso(new Date(now.getFullYear(),now.getMonth(),1));
+ const prevStart=iso(new Date(now.getFullYear(),now.getMonth()-1,1)),prevEnd=iso(new Date(now.getFullYear(),now.getMonth(),0));
+ $("compliancePeriod").textContent=monthLabel(now);
+ $("complianceList").innerHTML='<div class="analytics-empty">جارٍ حساب مؤشرات الالتزام...</div>';
+ try{
+  const snap=await db.collection("records").purpose("reports").where("date",">=",prevStart).where("date","<=",today).get();
+  analyticsRows=snap.docs.map(d=>d.data()).filter(r=>r&&r.emp&&r.date&&r.status);
+  const current=analyticsRows.filter(r=>r.date>=monthStart&&r.date<=today);
+  const previous=analyticsRows.filter(r=>r.date>=prevStart&&r.date<=prevEnd);
+  const days=workingDays(monthStart,today),employeeIds=emps.map(e=>e.id);
+  const perEmployee=employeeIds.map(id=>{
+   const dates=new Set(current.filter(r=>r.emp===id).map(r=>r.date));
+   const registered=dates.size,score=days?Math.min(100,Math.round(registered/days*100)):0;
+   return {id,name:empName(id),registered,score};
+  }).sort((a,b)=>a.score-b.score||a.name.localeCompare(b.name));
+  const expected=employeeIds.length*days,registered=perEmployee.reduce((sum,e)=>sum+e.registered,0);
+  const overall=expected?Math.min(100,Math.round(registered/expected*100)):0;
+  $("complianceOverall").textContent=expected?overall+"%":"—";
+  $("complianceCoverage").textContent=expected?(registered+" / "+expected+" "+(document.documentElement.lang==="en"?"entries":"تسجيلًا")):(document.documentElement.lang==="en"?"No employees":"لا يوجد موظفون");
+  $("complianceDays").textContent=String(days);
+  $("complianceEntries").textContent=String(current.length);
+  const list=$("complianceList");list.replaceChildren();
+  if(!perEmployee.length)list.append(h("div",{class:"analytics-empty"},["لا توجد بيانات موظفين متاحة."]));
+  perEmployee.forEach(item=>{
+   const bar=h("div",{class:"compliance-track"},[h("i",{style:"width:"+item.score+"%"})]);
+   list.append(h("article",{class:"compliance-row"},[
+    h("div",{class:"compliance-person"},[h("strong",{},[item.name]),h("small",{},[item.registered+" / "+days+" أيام مسجلة"]) ]),
+    bar,h("b",{class:"compliance-score "+(item.score<70?"is-low":item.score>=90?"is-high":"")},[item.score+"%"])
+   ]));
+  });
+  const compare=$("compareSummary");compare.replaceChildren();
+  const statusCount=(rows,key)=>rows.filter(r=>r.status===key).length;
+  const metrics=[
+   {label:"إجمالي التسجيلات",a:current.length,b:previous.length},
+   {label:"زيارات الكليات",a:statusCount(current,"faculty"),b:statusCount(previous,"faculty")},
+   {label:"أيام المكتب",a:statusCount(current,"office"),b:statusCount(previous,"office")}
+  ];
+  metrics.forEach(m=>{
+   const delta=m.a-m.b,percent=m.b?Math.round(delta/m.b*100):(m.a?100:0);
+   compare.append(h("article",{class:"compare-card"},[
+    h("span",{},[m.label]),h("div",{class:"compare-values"},[h("strong",{},[String(m.a)]),h("small",{},["مقابل "+m.b+" الشهر السابق"])]),
+    h("b",{class:"compare-delta "+(delta>0?"positive":delta<0?"negative":"")},[(delta>0?"+":"")+delta+" · "+(delta>0?"+":"")+percent+"%"])
+   ]));
+  });
+  const tableRows=employeeIds.map(id=>{
+   const a=current.filter(r=>r.emp===id).length,b=previous.filter(r=>r.emp===id).length,d=a-b;
+   return [empName(id),a,b,(d>0?"+":"")+d];
+  });
+  $("compareTable").replaceChildren();
+  $("compareTable").append(tbl(["الموظف","الشهر الحالي","الشهر السابق","الفرق"],tableRows));
+  const visits={};
+  current.filter(r=>r.status==="faculty").forEach(r=>plc(r).forEach(place=>visits[place]=(visits[place]||0)+1));
+  const places=Object.entries(visits).sort((a,b)=>b[1]-a[1]);
+  const select=$("mapPlaceSelect"),previousValue=select.value;select.replaceChildren();
+  if(!places.length){
+   select.append(h("option",{value:""},["لا توجد زيارات مسجلة"]));
+   $("mapFrame").src="about:blank";
+   $("mapList").innerHTML='<div class="analytics-empty">لا توجد زيارات كليات مسجلة خلال الشهر الحالي.</div>';
+  }else{
+   places.forEach(([place,count])=>select.append(h("option",{value:place},[place+" ("+count+")"])));
+   select.value=places.some(x=>x[0]===previousValue)?previousValue:places[0][0];
+   const showMap=()=>{
+    const place=select.value;if(!place)return;
+    const query=place+" جامعة أسيوط مصر";
+    $("mapFrame").src="https://maps.google.com/maps?q="+encodeURIComponent(query)+"&output=embed";
+   };
+   select.onchange=showMap;showMap();
+   $("mapList").replaceChildren();
+   places.forEach(([place,count])=>{
+    const link=h("a",{href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(place+" جامعة أسيوط مصر"),target:"_blank",rel:"noopener noreferrer"},[place]);
+    $("mapList").append(h("div",{class:"map-place-row"},[link,h("b",{},[count+" زيارة"])]));
+   });
+  }
+ }catch(error){
+  $("complianceList").innerHTML='<div class="analytics-empty">تعذر تحميل التحليلات: '+(error.message||"")+'</div>';
+ }
+}
+$("notificationBtn").onclick=async()=>{
+ const panel=$("notificationPanel");panel.hidden=!panel.hidden;
+ if(!panel.hidden)await loadInsights();
+};
+$("refreshInsights").onclick=loadInsights;
+$("refreshAudit").onclick=loadInsights;
+$("refreshAnalytics").onclick=loadAnalytics;
+
+const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Analytics:["analyticsView","مركز التحليلات الذكية","مؤشرات الالتزام والمقارنة وخريطة الزيارات وسجل التدقيق."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
 const hasPermission=key=>sessionUser?.role==="admin"||sessionUser?.permissions?.[key]===true||(key==="dailyView"&&sessionUser?.permissions?.dailyEdit===true)||(key==="employeesView"&&(sessionUser?.permissions?.employeesEdit===true||sessionUser?.permissions?.employeesDelete===true))||(key==="reportsView"&&sessionUser?.permissions?.reportsExport===true);
 function applyPermissions(){
- const access={Dash:hasPermission("dashboardView"),Day:hasPermission("dailyView"),Emp:hasPermission("employeesView"),Rep:hasPermission("reportsView"),Settings:sessionUser?.role==="admin"};
+ const access={Dash:hasPermission("dashboardView"),Day:hasPermission("dailyView"),Emp:hasPermission("employeesView"),Rep:hasPermission("reportsView"),Analytics:hasPermission("reportsView"),Settings:sessionUser?.role==="admin"};
  for(const k of Object.keys(TABS)){const b=$("tab"+k);if(b)b.style.display=access[k]?"":"none";}
  $("addbtn").style.display=hasPermission("employeesEdit")?"":"none";
  $("newname").style.display=hasPermission("employeesEdit")?"":"none";
@@ -927,7 +1091,7 @@ function applyPermissions(){
  $("loginActivityCard").style.display=sessionUser?.role==="admin"?"":"none";
  const first=Object.keys(access).find(k=>access[k]);if(access.Dash)tab("Dash");else if(first)tab(first);else{for(const k of Object.keys(TABS))$(TABS[k][0]).style.display="none";msg("لا توجد صلاحيات مفعّلة لهذا الحساب. تواصل مع مدير النظام.");}
 }
-function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash"){loadDash();if(sessionUser?.role==="admin")loadLoginActivity(true);}if(k==="Settings")loadUsers();}
+function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView",Analytics:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash"){loadDash();if(sessionUser?.role==="admin")loadLoginActivity(true);}if(k==="Analytics"){loadAnalytics();loadInsights();}if(k==="Settings")loadUsers();}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
 $("goDay").onclick=()=>tab("Day");
 function updateHeaderDate(){const currentLang=document.documentElement.lang||"ar";const value=new Date().toLocaleDateString(currentLang==="en"?"en-US":"ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const el=$("hdate");if(el.textContent!==value)el.textContent=value;}
@@ -956,9 +1120,11 @@ render();
   if(!db){msg("سجّل دخول عشان تشوف البيانات وتعدلها.");return}
   db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();fillUserEmployeeSelect();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
   watch();
+  loadInsights();
   if(sessionUser?.role==="admin"){
    $("tabSettings").style.display="";
    window.loginActivityTimer=setInterval(()=>{if(document.visibilityState==="visible"&&$("dashView").style.display!=="none")loadLoginActivity(true)},30000);
+   window.insightsTimer=setInterval(()=>{if(document.visibilityState==="visible")loadInsights()},60000);
    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&$("dashView").style.display!=="none")loadLoginActivity(true)});
   }
  }catch(e){console.error("App startup error:",e);msg("خطأ تشغيل النظام: "+(e.message||e.status||e.code||"راجع Console"))}
