@@ -14,6 +14,15 @@ const DEFAULT_PERMS = { dashboardView:true, dailyView:true, dailyEdit:true, empl
 const allowedPerms = new Set(Object.keys(DEFAULT_PERMS));
 const can = (user, key) => user?.role === "admin" || user?.permissions?.[key] === true || (key === "dailyView" && user?.permissions?.dailyEdit === true) || (key === "employeesView" && (user?.permissions?.employeesEdit === true || user?.permissions?.employeesDelete === true)) || (key === "reportsView" && user?.permissions?.reportsExport === true);
 const isAdmin = user => user?.role === "admin";
+const audit = async (sql, user, action, entity, entityId, summary) => {
+  try {
+    await sql.query(
+      "INSERT INTO app_audit_logs(actor_id,actor_username,actor_name,action,entity,entity_id,summary) VALUES($1,$2,$3,$4,$5,$6,$7)",
+      [user?.id || null, user?.username || "", user?.full_name || "", action, entity, String(entityId || ""), String(summary || "").slice(0,240)]
+    );
+  } catch (error) { console.warn("audit_log_write_failed", error?.message || error); }
+};
+
 
 module.exports = async function handler(req, res) {
   try {
@@ -97,6 +106,42 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { users: rows, checkedAt: new Date().toISOString() });
     }
 
+    if (req.method === "GET" && action === "notifications") {
+      const rows = await sql.query(`
+        SELECT n.id,n.title,n.message,n.kind,n.created_at,
+               (r.notification_id IS NOT NULL) AS is_read
+        FROM app_notifications n
+        LEFT JOIN app_notification_reads r ON r.notification_id=n.id AND r.user_id=$1
+        ORDER BY n.created_at DESC LIMIT 60
+      `, [user.id]);
+      return send(res, 200, { notifications: rows, unread: rows.filter(x => !x.is_read).length });
+    }
+    if (req.method === "GET" && action === "audit") {
+      if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية عرض سجل العمليات." });
+      const rows = await sql.query("SELECT id,actor_username,actor_name,action,entity,entity_id,summary,created_at FROM app_audit_logs ORDER BY created_at DESC LIMIT 200");
+      return send(res, 200, { logs: rows });
+    }
+    if (req.method === "POST" && ["notification-create","notification-read","notification-read-all"].includes(action)) {
+      const body = await bodyJson(req);
+      if (action === "notification-create") {
+        if (!isAdmin(user)) return send(res, 403, { error: "إرسال الإشعارات متاح لمدير النظام فقط." });
+        const title = String(body.title || "").trim().slice(0,100);
+        const message = String(body.message || "").trim().slice(0,600);
+        const kind = ["info","success","warning"].includes(body.kind) ? body.kind : "info";
+        if (title.length < 3 || message.length < 3) return send(res, 400, { error: "أدخل عنوان الإشعار ونصاً واضحاً." });
+        const rows = await sql.query("INSERT INTO app_notifications(title,message,kind,created_by) VALUES($1,$2,$3,$4) RETURNING id,title,message,kind,created_at", [title,message,kind,user.id]);
+        await audit(sql,user,"إرسال إشعار","notifications",rows[0].id,title);
+        return send(res, 201, { ok:true, notification:rows[0] });
+      }
+      if (action === "notification-read") {
+        const id = String(body.id || "");
+        if (!id) return send(res, 400, { error: "معرّف الإشعار غير صحيح." });
+        await sql.query("INSERT INTO app_notification_reads(notification_id,user_id) SELECT id,$2 FROM app_notifications WHERE id=$1 ON CONFLICT(notification_id,user_id) DO NOTHING", [id,user.id]);
+        return send(res, 200, { ok:true });
+      }
+      await sql.query("INSERT INTO app_notification_reads(notification_id,user_id) SELECT id,$1 FROM app_notifications ON CONFLICT(notification_id,user_id) DO NOTHING", [user.id]);
+      return send(res, 200, { ok:true });
+    }
     if (req.method === "GET" && action === "users") {
       if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية إدارة المستخدمين." });
       const rows = await sql.query("SELECT id,username,full_name,role,permissions,employee_id,active,created_at FROM app_users ORDER BY created_at,id");
@@ -120,6 +165,7 @@ module.exports = async function handler(req, res) {
         try {
           const rows = await sql.query("INSERT INTO app_users(username,full_name,salt,password_hash,role,permissions,employee_id) VALUES($1,$2,$3,$4,'user',$5::jsonb,$6) RETURNING id,username,full_name,role,permissions,employee_id,active,created_at",
             [username, fullName, salt, passwordHash(password, salt), JSON.stringify(permissions), employeeId]);
+          await audit(sql,user,"إضافة مستخدم","users",rows[0].id,"إضافة الحساب "+rows[0].username);
           return send(res, 201, { ok: true, user: rows[0] });
         } catch (e) {
           if (e.code === "23505") return send(res, 409, { error: "اسم المستخدم مستخدم بالفعل." });
@@ -136,6 +182,7 @@ module.exports = async function handler(req, res) {
           const count = await sql.query("SELECT COUNT(*)::int AS count FROM app_users WHERE role='admin' AND active=TRUE");
           if (Number(count[0]?.count || 0) <= 1) return send(res, 400, { error: "لا يمكن حذف آخر مدير نشط." });
         }
+        await audit(sql,user,"حذف مستخدم","users",id,"حذف الحساب "+target.id);
         await sql.query("DELETE FROM app_users WHERE id=$1", [id]);
         return send(res, 200, { ok: true });
       }
@@ -170,6 +217,7 @@ module.exports = async function handler(req, res) {
       if (!fields.length) return send(res, 400, { error: "لا توجد تغييرات للحفظ." });
       const rows = await sql.query("UPDATE app_users SET "+fields.join(",")+" WHERE id=$1 RETURNING id,username,full_name,role,permissions,employee_id,active,created_at", params);
       if (!rows[0]) return send(res, 404, { error: "المستخدم غير موجود." });
+      await audit(sql,user,"تعديل مستخدم","users",id,"تحديث بيانات الحساب "+rows[0].username);
       if (body.active === false) {
         await sql.query("UPDATE app_login_events SET logout_at=COALESCE(logout_at,NOW()) WHERE user_id=$1 AND logout_at IS NULL", [id]);
         await sql.query("DELETE FROM app_sessions WHERE user_id=$1", [id]);
@@ -220,6 +268,7 @@ module.exports = async function handler(req, res) {
       }
       if (body.operation === "delete") {
         await sql.query(`DELETE FROM ${collection} WHERE id=$1`, [id]);
+        await audit(sql,user,"حذف سجل",collection,id,collection==="employees"?"حذف موظف":"حذف تسجيل يومي");
         return send(res, 200, { ok: true });
       }
       let data = body.data || {};
@@ -233,8 +282,10 @@ module.exports = async function handler(req, res) {
         const date = String(data.date || "");
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return send(res, 400, { error: "تاريخ السجل غير صحيح." });
         await sql.query("INSERT INTO records(id,date,data) VALUES($1,$2,$3::jsonb) ON CONFLICT(id) DO UPDATE SET date=EXCLUDED.date,data=EXCLUDED.data,updated_at=NOW()", [id, date, JSON.stringify(data)]);
+        await audit(sql,user,body.operation==="update"?"تعديل تسجيل":"حفظ تسجيل","records",id,(data.emp||"")+" · "+date+" · "+(data.status||""));
       } else {
         await sql.query("INSERT INTO employees(id,data) VALUES($1,$2::jsonb) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data,updated_at=NOW()", [id, JSON.stringify(data)]);
+        await audit(sql,user,body.operation==="update"?"تعديل موظف":"إضافة موظف","employees",id,String(data.name||""));
       }
       return send(res, 200, { ok: true });
     }
