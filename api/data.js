@@ -22,13 +22,13 @@ async function recordAudit(sql, user, action, entityType, entityId, details = {}
       "INSERT INTO app_audit_events(actor_id,action,entity_type,entity_id,details) VALUES($1,$2,$3,$4,$5::jsonb)",
       [user?.id || null, action, entityType, String(entityId || ""), JSON.stringify(details || {})]
     );
-    const admins = await sql.query("SELECT id FROM app_users WHERE role='admin' AND active=TRUE", []);
-    const title = entityType === "record" ? "تحديث في التسجيل اليومي" : entityType === "employee" ? "تحديث بيانات موظف" : "نشاط إداري";
+    const recipients = await sql.query("SELECT id FROM app_users WHERE active=TRUE AND (role='admin' OR id=$1)", [user?.id || null]);
+    const title = entityType === "record" ? "تحديث في التسجيل اليومي" : entityType === "employee" ? "تحديث بيانات موظف" : entityType === "session" ? "نشاط تسجيل الدخول" : "نشاط إداري";
     const body = (actorName + " — " + String(details?.label || action)).slice(0, 240);
-    for (const admin of admins) {
+    for (const recipient of recipients) {
       await sql.query(
         "INSERT INTO app_notifications(user_id,title,body,entity_type,entity_id) VALUES($1,$2,$3,$4,$5)",
-        [admin.id, title, body, entityType, String(entityId || "")]
+        [recipient.id, title, body, entityType, String(entityId || "")]
       );
     }
   } catch (error) {
@@ -56,6 +56,8 @@ module.exports = async function handler(req, res) {
               eventId = events[0].id;
             }
             await sql.query("UPDATE app_login_events SET logout_at=COALESCE(logout_at,NOW()),last_seen_at=NOW() WHERE id=$1", [eventId]);
+            const actorRows = await sql.query("SELECT id,username,full_name FROM app_users WHERE id=$1 LIMIT 1", [sessions[0].user_id]);
+            if (actorRows[0]) await recordAudit(sql,actorRows[0],"logout","session",actorRows[0].id,{label:"تسجيل خروج"});
           }
           await sql.query("DELETE FROM app_sessions WHERE token_hash=$1", [hash(token)]);
         }
@@ -87,6 +89,7 @@ module.exports = async function handler(req, res) {
         return send(res, 401, { error: "اسم المستخدم أو كلمة المرور غير صحيحة أو الحساب موقوف." });
       }
       await createSession(sql, user.id, res);
+      await recordAudit(sql,user,"login","session",user.id,{label:"تسجيل دخول"});
       return send(res, 200, { ok: true, username: user.username });
     }
 
