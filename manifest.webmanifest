@@ -1,7 +1,8 @@
 {
   "name": "منظومة متابعة الفريق",
   "short_name": "متابعة الفريق",
-  "description": "نظام متابعة تواجد الموظفين وزيارات الكليات",
+  "description": "تطبيق احترافي لمتابعة تواجد الموظفين وزيارات الكليات وإدارة التقارير",
+  "id": "/",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
@@ -12,8 +13,12 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#f6f5f1",
-  "theme_color": "#12305c",
+  "background_color": "#f4f6fa",
+  "theme_color": "#102b4e",
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/icon.svg",
