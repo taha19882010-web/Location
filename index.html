@@ -428,11 +428,73 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  "كليات الموظف":"Employee faculties","إضافة كل كلياته":"Add all assigned faculties","الكليات التي يتابعها / يزورها":"Faculties followed / visited",
  "تصدير CSV":"Export CSV","التبديل إلى العربية":"Switch to Arabic","تغيير اللغة":"Change language"
  };
+ const facultyEnglish = {
+ "كلية الهندسة الزراعية بنين القاهرة":"Faculty of Agricultural Engineering (Male), Cairo",
+ "كلية الحاسبات والذكاء الاصطناعي بنات القاهرة":"Faculty of Computers and Artificial Intelligence (Female), Cairo",
+ "كلية الحاسبات والذكاء الاصطناعي بنين":"Faculty of Computers and Artificial Intelligence (Male)",
+ "كلية زراعة بنات القاهرة":"Faculty of Agriculture (Female), Cairo",
+ "كلية التمريض بدمياط":"Faculty of Nursing, Damietta",
+ "كلية التمريض بنات أسيوط":"Faculty of Nursing (Female), Assiut",
+ "كلية التمريض بنات بني سويف":"Faculty of Nursing (Female), Beni Suef",
+ "كلية الزراعة أسيوط بنين":"Faculty of Agriculture (Male), Assiut",
+ "كلية الزراعة بنين بالقاهرة":"Faculty of Agriculture (Male), Cairo",
+ "كلية الصيدلة بنات أسيوط":"Faculty of Pharmacy (Female), Assiut",
+ "كلية الصيدلة بنات القاهرة":"Faculty of Pharmacy (Female), Cairo",
+ "كلية الصيدلة بنين أسيوط":"Faculty of Pharmacy (Male), Assiut",
+ "كلية الصيدلة بنين القاهرة":"Faculty of Pharmacy (Male), Cairo",
+ "كلية الطب البيطري أسيوط":"Faculty of Veterinary Medicine, Assiut",
+ "كلية الطب البيطري بحوش عيسى":"Faculty of Veterinary Medicine, Hosh Eissa",
+ "كلية الطب بنين دمياط":"Faculty of Medicine (Male), Damietta",
+ "كلية العلوم بنات القاهرة":"Faculty of Science (Female), Cairo",
+ "كلية العلوم بنات بأسيوط":"Faculty of Science (Female), Assiut",
+ "كلية العلوم بنين القاهرة":"Faculty of Science (Male), Cairo",
+ "المعهد الفني للتمريض بمستشفى جامعة الأزهر التخصصي الجديدة مدينة نصر":"Technical Nursing Institute, Al-Azhar University New Specialized Hospital, Nasr City",
+ "كلية المعهد الفني للتمريض بمستشفى طب الأزهر أسيوط":"Technical Nursing Institute, Al-Azhar University Hospital, Assiut",
+ "كلية الهندسة الزراعية":"Faculty of Agricultural Engineering",
+ "كلية الهندسة الزراعية القاهرة فصول أسيوط بنين":"Faculty of Agricultural Engineering, Cairo (Assiut Classes, Male)",
+ "كلية الهندسة بنات قنا":"Faculty of Engineering (Female), Qena",
+ "كلية تمريض القاهرة بنات":"Faculty of Nursing (Female), Cairo",
+ "كلية زراعة القاهرة فصول السادات المنوفية بنين":"Faculty of Agriculture, Cairo (Sadat, Menoufia Classes, Male)",
+ "كلية طب أسنان أسيوط بنين":"Faculty of Dentistry (Male), Assiut",
+ "كلية طب أسنان القاهرة بنات":"Faculty of Dentistry (Female), Cairo",
+ "كلية طب أسنان بالقاهرة بنين":"Faculty of Dentistry (Male), Cairo",
+ "كلية طب بنات أسيوط":"Faculty of Medicine (Female), Assiut",
+ "كلية طب بنات القاهرة":"Faculty of Medicine (Female), Cairo",
+ "كلية طب بنات دمياط":"Faculty of Medicine (Female), Damietta",
+ "كلية طب بنين أسيوط":"Faculty of Medicine (Male), Assiut",
+ "كلية طب بنين القاهرة":"Faculty of Medicine (Male), Cairo",
+ "كلية التجارة بنين القاهرة":"Faculty of Commerce (Male), Cairo",
+ "كلية الاقتصاد المنزلي طنطا":"Faculty of Home Economics, Tanta",
+ "كلية التجارة بالقاهرة بنات":"Faculty of Commerce (Female), Cairo",
+ "كلية التجارة تفهنا الاشراف دقهلية بنات":"Faculty of Commerce (Female), Tafahna Al-Ashraf, Dakahlia",
+ "كلية الدراسات الانسانية بالقاهرة بنات":"Faculty of Humanities (Female), Cairo",
+ "كلية الدراسات الانسانية تفهنا الاشراف دقهلية بنات":"Faculty of Humanities (Female), Tafahna Al-Ashraf, Dakahlia",
+ "كلية معهد نظم المعلومات الادارية بكلية التجارة بأسيوط بنات":"Management Information Systems Institute, Faculty of Commerce (Female), Assiut",
+ "كلية معهد نظم المعلومات الادارية بكلية التجارة بالقاهرة بنات":"Management Information Systems Institute, Faculty of Commerce (Female), Cairo",
+ "كلية معهد نظم المعلومات الادارية بكلية التجارة بالقاهرة بنين":"Management Information Systems Institute, Faculty of Commerce (Male), Cairo",
+ "كلية معهد نظم المعلومات الادارية بكلية التجارة بتفهنا الاشراف دقهلية بنين":"Management Information Systems Institute, Faculty of Commerce (Male), Tafahna Al-Ashraf, Dakahlia",
+ "كلية الاعلام بالقاهرة بنين":"Faculty of Mass Communication (Male), Cairo",
+ "كلية التجارة بأسيوط بنات":"Faculty of Commerce (Female), Assiut",
+ "كلية التربية بأسيوط بنات":"Faculty of Education (Female), Assiut",
+ "كلية التربية الرياضية بالخانكة بنات":"Faculty of Physical Education (Female), Khanka",
+ "كلية التربية الرياضية بالقاهرة بنين":"Faculty of Physical Education (Male), Cairo",
+ "كلية التربية بأسيوط بنين":"Faculty of Education (Male), Assiut",
+ "كلية التربية بالقاهرة بنات":"Faculty of Education (Female), Cairo",
+ "كلية التربية بالقاهرة بنين":"Faculty of Education (Male), Cairo",
+ "كلية التربية تفهنا الاشراف دقهلية بنين":"Faculty of Education (Male), Tafahna Al-Ashraf, Dakahlia",
+ "كلية الخدمة الاجتماعية بنين بالخانكة":"Faculty of Social Work (Male), Khanka",
+ "كلية اللغات والترجمة بالقاهرة":"Faculty of Languages and Translation, Cairo",
+ "كلية الهندسة بالقاهرة بنات":"Faculty of Engineering (Female), Cairo",
+ "كلية الهندسة بالقاهرة بنين":"Faculty of Engineering (Male), Cairo",
+ "كلية الهندسة قنا بنين":"Faculty of Engineering (Male), Qena"
+ };
+ const facultyArabic = Object.fromEntries(Object.entries(facultyEnglish).map(([ar,en])=>[en,ar]));
  const forward = Object.fromEntries(Object.entries(dict).filter(([a,b])=>/[\u0600-\u06FF]/.test(a)&&/[A-Za-z]/.test(b)));
  const reverse = Object.fromEntries(Object.entries(forward).map(([a,b])=>[b,a]));
  let lang = localStorage.getItem("appLang") || "ar";
  const translate = v => {
   if(lang==="en"){
+   if(facultyEnglish[v]) return facultyEnglish[v];
    if(forward[v]) return forward[v];
    if(v.startsWith("تم — المحدد: ")) return "Done — selected: "+v.slice("تم — المحدد: ".length);
    if(v.startsWith("تحديد الكل (")) return "Select all ("+v.slice("تحديد الكل (".length);
@@ -447,7 +509,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
    if(v.startsWith("مقدرتش أحفظ الكليات الثابتة: ")) return "Could not save assigned faculties: "+v.slice("مقدرتش أحفظ الكليات الثابتة: ".length);
    return v;
   }
-  return reverse[v]||v;
+  return facultyArabic[v] || reverse[v] || v;
  };
  function walk(root){
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
