@@ -1,6 +1,7 @@
 const Busboy = require("busboy");
 const { put, del } = require("@vercel/blob");
 const { requireUser } = require("../lib/auth");
+const { getSql, ensureSchema } = require("../lib/db");
 
 const send = (res, status, body) => {
   res.statusCode = status;
@@ -50,6 +51,9 @@ module.exports = async function handler(req, res) {
         addRandomSuffix: true,
         contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       });
+      const sql = getSql(); await ensureSchema(sql);
+      await sql.query("INSERT INTO app_audit_logs(actor_id,actor_username,actor_name,action,entity,entity_id,summary) VALUES($1,$2,$3,$4,$5,$6,$7)",
+        [user.id,user.username,user.full_name||"","رفع ملف","files",blob.url,safe]);
       return send(res, 201, { id: blob.url, url: blob.url });
     }
     if (req.method === "DELETE") {
@@ -57,6 +61,10 @@ module.exports = async function handler(req, res) {
       const url = String(body.id || "");
       if (!url.startsWith("https://")) return send(res, 400, { error: "معرّف الملف غير صحيح." });
       await del(url);
+      const sql = getSql(); await ensureSchema(sql);
+      await sql.query("INSERT INTO app_audit_logs(actor_id,actor_username,actor_name,action,entity,entity_id,summary) VALUES($1,$2,$3,$4,$5,$6,$7)",
+        [user.id,user.username,user.full_name||"","حذف ملف","files",url,"حذف ملف مرفق"]);
+
       return send(res, 200, { ok: true });
     }
     return send(res, 405, { error: "طريقة الطلب غير مدعومة." });
