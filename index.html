@@ -513,8 +513,8 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
     .replace(/في الكلية/g, "At Faculty")
     .replace(/في المنزل/g, "At Home")
     .replace(/إجازة/g, "On Leave")
-    .replace(/(\\d+)\\s*يوم/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days")
-    .replace(/(\\d+)\\s*أيام/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days");
+    .replace(/(\d+)\s*يوم/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days")
+    .replace(/(\d+)\s*أيام/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days");
    return out;
   }
   return facultyArabic[v] || reverse[v] || v;
