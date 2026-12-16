@@ -507,7 +507,15 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
    if(v.startsWith("فشل الرفع: ")) return "Upload failed: "+v.slice("فشل الرفع: ".length);
    if(v.startsWith("مقدرتش أحمّل التقرير: ")) return "Could not load report: "+v.slice("مقدرتش أحمّل التقرير: ".length);
    if(v.startsWith("مقدرتش أحفظ الكليات الثابتة: ")) return "Could not save assigned faculties: "+v.slice("مقدرتش أحفظ الكليات الثابتة: ".length);
-   return v;
+   // Translate Arabic status labels and day counts embedded in dynamic report text.
+   let out = v
+    .replace(/في المكتب/g, "In Office")
+    .replace(/في الكلية/g, "At Faculty")
+    .replace(/في المنزل/g, "At Home")
+    .replace(/إجازة/g, "On Leave")
+    .replace(/(\\d+)\\s*يوم/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days")
+    .replace(/(\\d+)\\s*أيام/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days");
+   return out;
   }
   return facultyArabic[v] || reverse[v] || v;
  };
