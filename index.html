@@ -994,7 +994,7 @@ function monthLabel(date){
 async function loadAnalytics(){
  if(!db||!hasPermission("reportsView"))return;
  const now=new Date(),today=iso(now),monthStart=iso(new Date(now.getFullYear(),now.getMonth(),1));
- const prevStart=iso(new Date(now.getFullYear(),now.getMonth()-1,1)),prevEnd=iso(new Date(now.getFullYear(),now.getMonth(),0));
+ const prevStart=iso(new Date(now.getFullYear(),now.getMonth()-1,1)),prevLastDay=new Date(now.getFullYear(),now.getMonth(),0).getDate(),prevEnd=iso(new Date(now.getFullYear(),now.getMonth()-1,Math.min(now.getDate(),prevLastDay)));
  $("compliancePeriod").textContent=monthLabel(now);
  $("complianceList").innerHTML='<div class="analytics-empty">جارٍ حساب مؤشرات الالتزام...</div>';
  try{
@@ -1033,7 +1033,7 @@ async function loadAnalytics(){
   metrics.forEach(m=>{
    const delta=m.a-m.b,percent=m.b?Math.round(delta/m.b*100):(m.a?100:0);
    compare.append(h("article",{class:"compare-card"},[
-    h("span",{},[m.label]),h("div",{class:"compare-values"},[h("strong",{},[String(m.a)]),h("small",{},["مقابل "+m.b+" الشهر السابق"])]),
+    h("span",{},[m.label]),h("div",{class:"compare-values"},[h("strong",{},[String(m.a)]),h("small",{},["مقابل "+m.b+" في الفترة المناظرة من الشهر السابق"])]),
     h("b",{class:"compare-delta "+(delta>0?"positive":delta<0?"negative":"")},[(delta>0?"+":"")+delta+" · "+(delta>0?"+":"")+percent+"%"])
    ]));
   });
@@ -1056,13 +1056,13 @@ async function loadAnalytics(){
    select.value=places.some(x=>x[0]===previousValue)?previousValue:places[0][0];
    const showMap=()=>{
     const place=select.value;if(!place)return;
-    const query=place+" جامعة أسيوط مصر";
+    const query=place+" مصر";
     $("mapFrame").src="https://maps.google.com/maps?q="+encodeURIComponent(query)+"&output=embed";
    };
    select.onchange=showMap;showMap();
    $("mapList").replaceChildren();
    places.forEach(([place,count])=>{
-    const link=h("a",{href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(place+" جامعة أسيوط مصر"),target:"_blank",rel:"noopener noreferrer"},[place]);
+    const link=h("a",{href:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(place+" مصر"),target:"_blank",rel:"noopener noreferrer"},[place]);
     $("mapList").append(h("div",{class:"map-place-row"},[link,h("b",{},[count+" زيارة"])]));
    });
   }
