@@ -556,7 +556,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  }
  document.addEventListener("DOMContentLoaded",()=>{
   const b=document.getElementById("langBtn");
-  if(b)b.addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("appLang",lang);apply();});
+  if(b)b.addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("appLang",lang);apply();if(typeof loadLoginActivity==="function"&&sessionUser?.role==="admin")loadLoginActivity(true);});
   apply();
   new MutationObserver(()=>apply()).observe(document.body,{subtree:true,childList:true,characterData:true});
  });
