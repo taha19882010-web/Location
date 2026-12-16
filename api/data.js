@@ -26,7 +26,18 @@ module.exports = async function handler(req, res) {
       const body = await bodyJson(req);
       if (action === "logout") {
         const token = readCookie(req, COOKIE);
-        if (token) await sql.query("DELETE FROM app_sessions WHERE token_hash=$1", [hash(token)]);
+        if (token) {
+          const sessions = await sql.query("SELECT login_event_id,user_id,created_at FROM app_sessions WHERE token_hash=$1 LIMIT 1", [hash(token)]);
+          if (sessions[0]) {
+            let eventId = sessions[0].login_event_id;
+            if (!eventId) {
+              const events = await sql.query("INSERT INTO app_login_events(user_id,login_at,last_seen_at) VALUES($1,$2,NOW()) RETURNING id", [sessions[0].user_id, sessions[0].created_at]);
+              eventId = events[0].id;
+            }
+            await sql.query("UPDATE app_login_events SET logout_at=COALESCE(logout_at,NOW()),last_seen_at=NOW() WHERE id=$1", [eventId]);
+          }
+          await sql.query("DELETE FROM app_sessions WHERE token_hash=$1", [hash(token)]);
+        }
         setCookie(res, "", 0);
         return send(res, 200, { ok: true });
       }
@@ -60,6 +71,31 @@ module.exports = async function handler(req, res) {
 
     const user = await requireUser(req);
     if (!user) return send(res, 401, { error: "يرجى تسجيل الدخول أولاً." });
+
+    if (req.method === "GET" && action === "activity") {
+      if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية متابعة دخول المستخدمين." });
+      const rows = await sql.query(`
+        SELECT
+          u.id,u.username,u.full_name,u.role,u.active,
+          COUNT(e.id) FILTER (
+            WHERE (e.login_at AT TIME ZONE 'Africa/Cairo')::date =
+                  (NOW() AT TIME ZONE 'Africa/Cairo')::date
+          )::int AS today_logins,
+          MAX(e.login_at) FILTER (
+            WHERE (e.login_at AT TIME ZONE 'Africa/Cairo')::date =
+                  (NOW() AT TIME ZONE 'Africa/Cairo')::date
+          ) AS today_last_login,
+          MAX(e.last_seen_at) FILTER (WHERE e.logout_at IS NULL) AS last_seen_at,
+          COALESCE(BOOL_OR(
+            e.logout_at IS NULL AND e.last_seen_at > NOW() - INTERVAL '2 minutes'
+          ),FALSE) AS online
+        FROM app_users u
+        LEFT JOIN app_login_events e ON e.user_id=u.id
+        GROUP BY u.id,u.username,u.full_name,u.role,u.active
+        ORDER BY online DESC,today_last_login DESC NULLS LAST,u.full_name,u.username
+      `);
+      return send(res, 200, { users: rows, checkedAt: new Date().toISOString() });
+    }
 
     if (req.method === "GET" && action === "users") {
       if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية إدارة المستخدمين." });
@@ -134,7 +170,10 @@ module.exports = async function handler(req, res) {
       if (!fields.length) return send(res, 400, { error: "لا توجد تغييرات للحفظ." });
       const rows = await sql.query("UPDATE app_users SET "+fields.join(",")+" WHERE id=$1 RETURNING id,username,full_name,role,permissions,employee_id,active,created_at", params);
       if (!rows[0]) return send(res, 404, { error: "المستخدم غير موجود." });
-      if (body.active === false) await sql.query("DELETE FROM app_sessions WHERE user_id=$1", [id]);
+      if (body.active === false) {
+        await sql.query("UPDATE app_login_events SET logout_at=COALESCE(logout_at,NOW()) WHERE user_id=$1 AND logout_at IS NULL", [id]);
+        await sql.query("DELETE FROM app_sessions WHERE user_id=$1", [id]);
+      }
       return send(res, 200, { ok: true, user: rows[0] });
     }
 
