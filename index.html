@@ -524,7 +524,45 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  "مدير النظام":"Administrator","مستخدم":"User","متصل الآن":"Online Now","غير متصل":"Offline",
  "لم يسجل الدخول اليوم":"No sign-in today","دخول اليوم":"Today's sign-in","مرات":"times","مرة":"time",
  "آخر نشاط":"Last activity","نشط الآن":"Active now","تعذر تحميل سجل الدخول":"Could not load login activity",
- "تحديث":"Refresh","آخر تحديث":"Last updated"
+ "تحديث":"Refresh","آخر تحديث":"Last updated",
+ "مركز التحليلات الذكية":"Smart Analytics Center",
+ "مؤشرات الالتزام، مقارنة الأداء، خريطة الزيارات، وسجل التدقيق الإداري.":"Compliance indicators, performance comparisons, visit map, and administrative audit log.",
+ "تحديث التحليلات":"Refresh Analytics",
+ "بحث شامل في الإحصائيات":"Search All Analytics",
+ "ابحث باسم الموظف أو الكلية أو الحالة أو التاريخ أو العملية...":"Search by employee, faculty, status, date, or action...",
+ "اكتب كلمة للبحث في الموظفين والكليات والحالات والتواريخ والعمليات.":"Type to search employees, faculties, statuses, dates, and actions.",
+ "لا توجد تسجيلات مطابقة في الفترة المتاحة.":"No matching records in the available period.",
+ "لا توجد بيانات موظفين متاحة.":"No employee data available.",
+ "مؤشر الالتزام بالتسجيل":"Attendance Compliance Rate",
+ "نسبة الأيام التي تم تسجيل حالة الموظف فيها خلال أيام العمل من الأحد إلى الخميس.":"Percentage of working days (Sunday to Thursday) on which an employee's status was recorded.",
+ "هذا الشهر":"This Month",
+ "معدل الالتزام العام":"Overall Compliance Rate",
+ "بانتظار البيانات":"Awaiting data",
+ "أيام العمل حتى اليوم":"Working Days to Date",
+ "الأحد إلى الخميس":"Sunday to Thursday",
+ "إجمالي التسجيلات":"Total Entries",
+ "للفترة الحالية":"For the current period",
+ "مقارنة الأداء الشهري":"Monthly Performance Comparison",
+ "مقارنة الشهر الحالي بالشهر السابق باستخدام السجلات المسجلة.":"Compare the current month with the previous month using recorded entries.",
+ "زيارات الكليات":"Faculty Visits",
+ "أيام المكتب":"Office Days",
+ "الشهر الحالي":"Current Month",
+ "الشهر السابق":"Previous Month",
+ "الفرق":"Difference",
+ "خريطة زيارات الكليات":"Faculty Visits Map",
+ "اختر الكلية لعرض موقعها على الخريطة وفتح الاتجاهات.":"Select a faculty to view its location on the map and get directions.",
+ "الكلية / جهة الزيارة":"Faculty / Visit Location",
+ "لا توجد زيارات مسجلة":"No recorded visits",
+ "لا توجد زيارات كليات مسجلة خلال الشهر الحالي.":"No faculty visits recorded during the current month.",
+ "سجل التدقيق الإداري":"Administrative Audit Log",
+ "تتبع عمليات الإضافة والتعديل والحذف والحسابات.":"Track create, update, delete, and account activities.",
+ "تحديث السجل":"Refresh Log",
+ "حذف جميع السجلات":"Delete All Logs",
+ "جارٍ تحميل سجل التدقيق...":"Loading audit log...",
+ "لا توجد عمليات مسجلة في سجل التدقيق حتى الآن.":"No audit events have been recorded yet.",
+ "حذف هذا السجل":"Delete this entry",
+ "جارٍ حساب مؤشرات الالتزام...":"Calculating compliance indicators...",
+ "تعذر تحميل التحليلات:":"Could not load analytics:"
  };
  const facultyEnglish = {
  "كلية الهندسة الزراعية بنين القاهرة":"Faculty of Agricultural Engineering (Male), Cairo",
@@ -613,6 +651,11 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
     .replace(/إجازة/g, "On Leave")
     .replace(/(\d+)\s*يوم/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days")
     .replace(/(\d+)\s*أيام/g, (_, n) => Number(n) === 1 ? n + " day" : n + " days");
+   out=out.replace(/أيام عمل مستحقة/g, "working days due")
+    .replace(/(\d+)\s*زيارة/g, (_, n) => Number(n) === 1 ? n + " visit" : n + " visits")
+    .replace(/جهة الزيارة:/g, "Visit location:")
+    .replace(/مقابل (\d+) في الفترة المناظرة من الشهر السابق/g, "Compared with $1 in the corresponding period last month");
+   for(const [ar,en] of Object.entries(facultyEnglish)) out=out.replaceAll(ar,en);
    return out;
   }
   return facultyArabic[v] || reverse[v] || v;
