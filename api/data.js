@@ -146,6 +146,18 @@ module.exports = async function handler(req, res) {
       await sql.query("UPDATE app_notifications SET read_at=COALESCE(read_at,NOW()) WHERE id=$1 AND user_id=$2", [id,user.id]);
       return send(res, 200, { ok: true });
     }
+    if (req.method === "POST" && action === "audit-delete") {
+      if (!isAdmin(user)) return send(res, 403, { error: "حذف سجل التدقيق متاح لمدير النظام فقط." });
+      const body = await bodyJson(req);
+      if (body.all === true) {
+        const result = await sql.query("DELETE FROM app_audit_events");
+        return send(res, 200, { ok: true, deleted: result?.count ?? null });
+      }
+      const id = String(body.id || "").trim();
+      if (!id) return send(res, 400, { error: "معرّف سجل التدقيق غير صحيح." });
+      const result = await sql.query("DELETE FROM app_audit_events WHERE id=$1", [id]);
+      return send(res, 200, { ok: true, deleted: result?.count ?? null });
+    }
 
     if (req.method === "GET" && action === "users") {
       if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية إدارة المستخدمين." });
