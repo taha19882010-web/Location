@@ -313,7 +313,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 
 <section id="dashView">
 <div class="hero"><h2>لوحة القيادة الموحدة</h2><p>متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.</p><button class="p" id="goDay">الدخول للتسجيل اليومي</button></div>
-<div class="kpi"><div class="k"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k home"><span>At home اليوم</span><b id="k-h">0</b></div><div class="k t"><span>إجازة اليوم</span><b id="k-t">0</b></div></div>
+<div class="kpi"><div class="k" id="dashKpiAll" role="button" tabindex="0"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o" id="dashKpiOffice" role="button" tabindex="0"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f" id="dashKpiFaculty" role="button" tabindex="0"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k home" id="dashKpiHome" role="button" tabindex="0"><span>في المنزل اليوم</span><b id="k-h">0</b></div><div class="k t" id="dashKpiLeave" role="button" tabindex="0"><span>إجازة اليوم</span><b id="k-t">0</b></div><div class="k missing-kpi" id="dashKpiMissing" role="button" tabindex="0"><span>لم يسجلوا اليوم</span><b id="k-missing">0</b></div></div>
 <div class="grid2"><div class="card"><h3>توزيع الحالات هذا الشهر</h3><div id="sbar" class="sbar"></div><div id="slg" class="lg"></div></div><div class="card"><h3>الكليات الأكثر زيارة هذا الشهر</h3><div id="topf"></div></div></div>
 <section id="loginActivityCard" class="card login-activity-card" style="display:none">
  <div class="top login-activity-head"><div><h3>مراقبة دخول المستخدمين</h3><div class="sub">متابعة المتصلين الآن وسجل الدخول خلال اليوم</div></div><button type="button" id="refreshLoginActivity">تحديث</button></div>
@@ -325,8 +325,9 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  <div class="login-activity-foot" id="loginActivityChecked"></div>
 </section>
 </section>
+<div id="dashDetailModal" class="team-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashDetailTitle"><div class="team-modal-panel"><div class="team-modal-head"><h3 id="dashDetailTitle">تفاصيل الموظفين</h3><button type="button" id="dashDetailClose" aria-label="إغلاق">×</button></div><div id="dashDetailBody"></div></div></div>
 <div id="dayView">
-<div class="bar"><label>التاريخ: <input type="date" id="date"></label><button id="today">اليوم</button></div>
+<div class="bar"><label>التاريخ: <input type="date" id="date"></label><button id="today">اليوم</button><label class="search-field">بحث باسم الموظف <input type="search" id="dailySearch" placeholder="اكتب اسم الموظف..."></label></div>
 <div class="cnt">
 <div class="c"><b id="n-o">0</b><span>في المكتب</span></div>
 <div class="c"><b id="n-f">0</b><span>في الكلية</span></div>
@@ -335,13 +336,15 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 </div>
 <div id="list"></div>
 </div>
-<section id="empView" style="display:none"><div class="add" style="margin:0 0 14px"><input id="newname" placeholder="اسم موظف جديد"><button class="p" id="addbtn">إضافة موظف</button></div><div id="elist"></div></section>
+<section id="empView" style="display:none"><div class="bar"><input id="employeeSearch" type="search" placeholder="ابحث باسم الموظف..." aria-label="البحث عن موظف"></div><div class="add" style="margin:0 0 14px"><input id="newname" placeholder="اسم موظف جديد"><button class="p" id="addbtn">إضافة موظف</button></div><div id="elist"></div></section>
 <section id="repView" style="display:none">
 <div class="card" style="margin-bottom:14px">
  <div class="bar">
-  <label>نوع التقرير <select id="rmode"><option value="monthly">شهري</option><option value="daily">يومي</option></select></label>
+  <label>نوع التقرير <select id="rmode"><option value="monthly">شهري</option><option value="daily">يومي</option><option value="custom">فترة مخصصة</option></select></label>
   <label id="rmonthWrap">الشهر <input type="month" id="rmonth"></label>
   <label id="rdateWrap" style="display:none">التاريخ <input type="date" id="rdate"></label>
+  <label id="rfromWrap" style="display:none">من تاريخ <input type="date" id="rfrom"></label>
+  <label id="rtoWrap" style="display:none">إلى تاريخ <input type="date" id="rto"></label>
   <select id="remp"><option value="">كل الموظفين</option></select>
   <button class="p" id="rgo">عرض التقرير</button>
  </div>
@@ -591,7 +594,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 const ST={office:"في المكتب",faculty:"في الكلية",home:"في المنزل",off:"إجازة"};
 const $=id=>document.getElementById(id);
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
-let db=null,assets=null,dl=null,emps=[],recs={},day=iso(new Date()),unsub=null,busy=false,sessionUser=null,userRows=[],insightsCache={notifications:[],audit:[],unread:0},analyticsRows=[];
+let db=null,assets=null,dl=null,emps=[],allEmps=[],recs={},day=iso(new Date()),unsub=null,busy=false,sessionUser=null,userRows=[],insightsCache={notifications:[],audit:[],unread:0},analyticsRows=[];
 const msg=t=>{$("msg").textContent=t||""};
 function h(tag,props,kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==="class")e.className=v;else if(k.startsWith("on"))e[k]=v;else if(typeof v==="boolean"){if(v)e.setAttribute(k,"");else e.removeAttribute(k)}else if(v!==null&&v!==undefined)e.setAttribute(k,v)}
  (kids||[]).forEach(c=>e.append(c));return e}
@@ -637,10 +640,12 @@ async function saveFixed(id,arr){if(!db)return;try{await db.collection("employee
 function confirmBtn(a,b,fn){let t;const x=h("button",{class:"danger",onclick:()=>{if(x.dataset.c){clearTimeout(t);fn();return}x.dataset.c=1;x.textContent=b;t=setTimeout(()=>{delete x.dataset.c;x.textContent=a},3000)}},[a]);return x}
 function renderEmps(){
  const L=$("elist");L.textContent="";
- emps.forEach(e=>{const fx=e.fixed||[];
-  L.append(h("div",{class:"row"},[h("div",{class:"top"},[h("div",{},[nameBox(e),h("div",{class:"mt"},[e.team||""])]),(hasPermission("employeesDelete")?confirmBtn("حذف الموظف","تأكيد الحذف؟",()=>delEmp(e.id)):h("span",{},[]))]),
+ const q=norm($("employeeSearch")?.value||"");
+ const visible=emps.filter(e=>!q||norm(e.name).includes(q));
+ visible.forEach(e=>{const fx=e.fixed||[];
+  L.append(h("div",{class:"row"},[h("div",{class:"top"},[h("div",{},[nameBox(e),h("div",{class:"mt"},[e.team||""])]),(hasPermission("employeesDelete")?h("button",{class:"danger",onclick:()=>delEmp(e.id)},["حذف الموظف"]):h("span",{},[]))]),
    h("div",{class:"fac"},[h("div",{class:"mt",style:"flex-basis:100%"},["الكليات التي يتابعها / يزورها:"]),chipList(fx,x=>saveFixed(e.id,fx.filter(y=>y!==x)),!hasPermission("employeesEdit")),...(hasPermission("employeesEdit")?[picker(fx,a=>saveFixed(e.id,a))]:[])])]))});
- if(!emps.length)L.append(h("div",{class:"mt"},["مفيش موظفين لسه. ضيف أول موظف من فوق."]));
+ if(!visible.length)L.append(h("div",{class:"mt"},[q?"لا توجد نتائج مطابقة.":"مفيش موظفين لسه. ضيف أول موظف من فوق."]));
 }
 function nameBox(e){
  const el=h("div",{class:"nm"},[]);
@@ -651,15 +656,17 @@ function nameBox(e){
   i.onkeydown=ev=>{if(ev.key==="Enter")go();if(ev.key==="Escape")show()};
   el.append(i,h("button",{class:"p",onclick:go},["حفظ"]),h("button",{onclick:show},["إلغاء"]));i.focus()};
  show();return el}
-async function delEmp(id){if(!db)return;try{await db.collection("employees").doc(id).delete()}catch(e){msg("مقدرتش أحذف: "+(e.message||e.code||""))}}
+async function delEmp(id){if(!db)return;const employee=emps.find(e=>e.id===id);if(!employee)return;if(!confirm("سيتم أرشفة الموظف "+employee.name+" وإخفاؤه من القوائم، مع الاحتفاظ بكل سجلاته التاريخية. هل تريد المتابعة؟"))return;try{await db.collection("employees").doc(id).delete();msg("تمت أرشفة الموظف والاحتفاظ بسجلاته.");}catch(e){msg("مقدرتش أحذف: "+(e.message||e.code||""))}}
 async function delFile(empId,r){try{if(assets&&r.fileId)await assets.delete(r.fileId)}catch(_){}await save(empId,{fileUrl:null})}
 
 function render(){
  const L=$("list");L.textContent="";
  const n={office:0,faculty:0,home:0,off:0};
- emps.forEach(e=>{
+ const q=norm($("dailySearch")?.value||"");
+ const visible=emps.filter(e=>!q||norm(e.name).includes(q));
+ visible.forEach(e=>{
   const r=recs[e.id]||{};const s=r.status||"";if(n[s]!==undefined)n[s]++;
-  const sel=h("select",{disabled:!hasPermission("dailyEdit"),onchange:ev=>{const v=ev.target.value;save(e.id,{status:v})}},
+  const sel=h("select",{disabled:!hasPermission("dailyEdit"),onchange:ev=>{const v=ev.target.value;if(v==="faculty"&&!plc(recs[e.id]||{}).length){recs[e.id]={...(recs[e.id]||{}),status:"faculty",date:day,emp:e.id};render();msg("اختر كلية واحدة على الأقل لإتمام التسجيل.");return}save(e.id,{status:v})}},
    [h("option",{value:""},["— اختار —"]),...Object.keys(ST).map(k=>{const o=h("option",{value:k},[ST[k]]);if(k===s)o.selected=true;return o})]);
   const row=h("div",{class:"row "+s},[h("div",{class:"top"},[h("div",{},[h("div",{class:"nm"},[e.name]),h("div",{class:"mt"},[e.team||""])]),sel])]);
   const fx=e.fixed||[];
@@ -671,19 +678,19 @@ function render(){
    const list=r.places||(r.place?[r.place]:[]);
    const place=hasPermission("dailyEdit")?picker(list,a=>save(e.id,{places:a}),fx):h("span",{},[]);
    const chips=h("div",{class:"chips"},list.map(x=>h("span",{class:"chip"},[x,...(hasPermission("dailyEdit")?[h("button",{title:"حذف",onclick:()=>save(e.id,{places:list.filter(y=>y!==x)})},["×"])]:[])])));
-   const file=h("input",{type:"file",accept:".docx",style:"display:none"});
+   const file=h("input",{type:"file",accept:".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document",style:"display:none"});
    file.onchange=()=>upload(e.id,file);
-   const btn=h("button",{disabled:!hasPermission("dailyEdit"),onclick:()=>file.click()},[r.fileUrl?"استبدال الملف":"رفع ملف وورد"]);
+   const btn=h("button",{disabled:!hasPermission("dailyEdit"),onclick:()=>file.click()},[r.fileUrl?"استبدال الملف":"رفع ملف Word / PDF"]);
    const miss=fx.filter(x=>!list.includes(x));
    const ap=miss.length?h("button",{onclick:()=>save(e.id,{places:[...list,...miss]})},["إضافة كل كلياته"]):"";
    const f=h("div",{class:"fac"},[chips,place,ap,btn,file]);
-   if(r.fileUrl){const a=h("a",{href:r.fileUrl,target:"_blank",rel:"noopener",onclick:async ev=>{if(!dl)return;ev.preventDefault();try{const b=await (await fetch(r.fileUrl)).blob();await dl.save({filename:r.fileName||"file.docx",data:b})}catch(x){if(x&&x.code!=="declined")msg("مقدرتش أنزّل الملف")}}},[r.fileName||"الملف"]);f.append(a);if(hasPermission("dailyEdit"))f.append(confirmBtn("حذف الملف","تأكيد؟",()=>delFile(e.id,r)))}
+   if(r.fileUrl){const a=h("a",{href:r.fileUrl,target:"_blank",rel:"noopener"},[r.fileName||"الملف"]);f.append(a);if(/\.pdf$/i.test(r.fileName||""))f.append(h("details",{class:"file-preview"},[h("summary",{},["معاينة PDF"]),h("iframe",{src:r.fileUrl,title:"معاينة الملف PDF",loading:"lazy"})]));if(hasPermission("dailyEdit"))f.append(confirmBtn("حذف الملف","تأكيد؟",()=>delFile(e.id,r)))}
    if(!assets)btn.disabled=true;
    row.append(f);
   }
   L.append(row);
  });
- if(!emps.length)L.append(h("div",{class:"mt"},["مفيش موظفين لسه. ضيفهم من شاشة «الموظفون وكلياتهم»."]));
+ if(!visible.length)L.append(h("div",{class:"mt"},[q?"لا توجد نتائج مطابقة لاسم الموظف.":"مفيش موظفين لسه. ضيفهم من شاشة «الموظفون وكلياتهم»."]));
  $("n-o").textContent=n.office;$("n-f").textContent=n.faculty;$("n-h").textContent=n.home;$("n-t").textContent=n.off;
 }
 
@@ -691,6 +698,7 @@ async function save(empId,patch){
  if(!db){msg("لازم تسجل دخول عشان تحفظ.");return}
  const cur=recs[empId]||{};
  const data={...cur,...patch,date:day,emp:empId};
+ if(data.status==="faculty"&&!(data.places||(data.place?[data.place]:[])).filter(Boolean).length){msg("لا يمكن حفظ حالة «في الكلية» قبل اختيار كلية واحدة على الأقل.");return}
  if(patch.fileUrl===null){delete data.fileId;delete data.fileName;delete data.fileUrl}
  if(patch.places)delete data.place;
  if(patch.status&&patch.status!=="faculty"){delete data.place;delete data.places;delete data.fileId;delete data.fileName;delete data.fileUrl}
@@ -701,10 +709,12 @@ async function save(empId,patch){
 
 async function upload(empId,input){
  const f=input.files[0];if(!f)return;
- if(!/\.docx$/i.test(f.name)){msg("الملف لازم يكون وورد بصيغة .docx (لو عندك .doc افتحه واحفظه كـ docx)");input.value="";return}
+ const isPdf=/\.pdf$/i.test(f.name),isDocx=/\.docx$/i.test(f.name);
+ if(!isPdf&&!isDocx){msg("يسمح برفع ملفات Word بصيغة DOCX أو PDF فقط.");input.value="";return}
+ if(f.size>15*1024*1024){msg("حجم الملف يجب ألا يتجاوز 15 ميجابايت.");input.value="";return}
  if(!assets){msg("رفع الملفات مش متاح لك دلوقتي.");return}
  msg("جاري الرفع…");
- try{const a=await assets.upload(new Blob([f],{type:"application/zip"}));await save(empId,{fileId:a.id,fileName:f.name,fileUrl:a.url});msg("")}
+ try{const a=await assets.upload(new File([f],f.name,{type:isPdf?"application/pdf":"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));await save(empId,{fileId:a.id,fileName:f.name,fileUrl:a.url});msg("تم رفع الملف بنجاح.");}
  catch(e){msg("فشل الرفع: "+(e.message||e.code||""))}
 }
 
@@ -718,18 +728,19 @@ function watch(){
 }
 
 let rep=null;
-const empName=id=>(emps.find(e=>e.id===id)||{}).name||"(موظف محذوف)";
+const empName=id=>(allEmps.find(e=>e.id===id)||emps.find(e=>e.id===id)||{}).name||"(موظف محذوف)";
 const plc=x=>x.places||(x.place?[x.place]:[]);
 const dayNames=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 function fillSel(){const s=$("remp"),v=s.value;s.textContent="";s.append(h("option",{value:""},["كل الموظفين"]),...emps.map(e=>h("option",{value:e.id},[e.name])));s.value=v}
 function tbl(head,rows){return h("div",{class:"tw"},[h("table",{},[h("thead",{},[h("tr",{},head.map(x=>h("th",{},[x])))]),h("tbody",{},rows.map(r=>h("tr",{},r.map(c=>h("td",{},[String(c??"—")])))))])])}
 function statusText(x){return ST[x.status]||"—"}
 function dateRange(from,to){const a=[];for(let d=new Date(from+"T12:00:00");d<=new Date(to+"T12:00:00");d.setDate(d.getDate()+1))a.push(iso(d));return a}
-function setReportMode(){const m=$("rmode").value;$("rmonthWrap").style.display=m==="monthly"?"":"none";$("rdateWrap").style.display=m==="daily"?"":"none"}
+function setReportMode(){const m=$("rmode").value;$("rmonthWrap").style.display=m==="monthly"?"":"none";$("rdateWrap").style.display=m==="daily"?"":"none";$("rfromWrap").style.display=m==="custom"?"":"none";$("rtoWrap").style.display=m==="custom"?"":"none"}
 async function runReport(){
  const rm=$("rmsg");if(!db){rm.textContent="سجّل دخول عشان تشوف التقرير.";return}
  const mode=$("rmode").value;let from,to;
  if(mode==="daily"){from=to=$("rdate").value}
+ else if(mode==="custom"){from=$("rfrom").value;to=$("rto").value;if(from&&to&&from>to){rm.textContent="تاريخ البداية يجب أن يسبق تاريخ النهاية.";return}}
  else {const month=$("rmonth").value;if(month){from=month+"-01";const d=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0);to=iso(d)}}
  if(!from||!to){rm.textContent="اختار تاريخًا أو شهرًا صحيحًا.";return}
  rm.textContent="جاري تحميل التقرير…";
@@ -748,17 +759,21 @@ function drawReport(){
  const out=$("rout");out.textContent="";if(!rep)return;
  const ids=rep.only?[rep.only]:[...new Set([...emps.map(e=>e.id),...rep.rows.map(x=>x.emp)])];
  const A={},FC={};ids.forEach(id=>A[id]={o:0,f:0,h:0,t:0,files:0,fac:{}});
- rep.rows.forEach(x=>{const a=A[x.emp];if(!a)return;const k=x.status==="office"?"o":x.status==="faculty"?"f":x.status==="home"?"h":"t";a[k]++;if(x.fileUrl)a.files++;plc(x).forEach(p=>{a.fac[p]=(a.fac[p]||0)+1;const z=FC[p]=FC[p]||{n:0,s:new Set()};z.n++;z.s.add(x.emp)})});
+ rep.rows.forEach(x=>{const a=A[x.emp];if(!a)return;const k=x.status==="office"?"o":x.status==="faculty"?"f":x.status==="home"?"h":"t";a[k]++;if(x.fileUrl)a.files++;plc(x).forEach(p=>{a.fac[p]=(a.fac[p]||0)+1;const z=FC[p]=FC[p]||{n:0,s:new Set(),last:""};z.n++;z.s.add(x.emp);if(x.date>z.last)z.last=x.date})});
  const totals={o:0,f:0,h:0,t:0};Object.values(A).forEach(a=>Object.keys(totals).forEach(k=>totals[k]+=a[k]));
- const days=rep.mode==="daily"?1:dateRange(rep.from,rep.to).length;
- const registered=rep.rows.length,expected=ids.length*days,missing=Math.max(0,expected-registered);
+ const today=iso(new Date()),periodEnd=rep.to>today?today:rep.to;
+ const expected=periodEnd<rep.from?0:ids.reduce((sum,id)=>{const leaveDates=new Set(rep.rows.filter(x=>x.emp===id&&x.status==="off"&&x.date>=rep.from&&x.date<=periodEnd&&new Date(x.date+"T12:00:00").getDay()<=4).map(x=>x.date));return sum+Math.max(0,workingDays(rep.from,periodEnd)-leaveDates.size)},0);
+ const registeredForWork=rep.rows.filter(x=>x.date<=today&&x.status!=="off"&&new Date(x.date+"T12:00:00").getDay()<=4).length;
+ const registered=rep.rows.length,missing=Math.max(0,expected-registeredForWork);
  const heading=rep.mode==="daily"?"التقرير اليومي":"التقرير الشهري";
  out.append(h("div",{class:"hero"},[h("h2",{},[heading]),h("p",{},[rep.mode==="daily"?"التاريخ: "+rep.from:"الفترة: "+rep.from+" إلى "+rep.to]),h("p",{},["الموظفون المشمولون: "+ids.length])]));
  const kpis=[["إجمالي التسجيلات",registered],["زيارات الكليات",totals.f],["في المكتب",totals.o],["في المنزل",totals.h],["إجازات",totals.t],["بدون تسجيل",missing]];
  out.append(h("div",{class:"kpi"},kpis.map(([l,n])=>h("div",{class:"k"},[h("span",{},[l]),h("b",{},[String(n)])]))));
- out.append(h("h2",{},["ملخص الموظفين"]),tbl(["الموظف","في المكتب","زيارات الكليات","في المنزل","إجازة","ملفات مرفقة","إجمالي الأيام المسجلة"],ids.map(id=>{const a=A[id];return[empName(id),a.o,a.f,a.h,a.t,a.files,a.o+a.f+a.h+a.t]})));
+ const summaryTable=tbl(["الموظف","في المكتب","زيارات الكليات","في المنزل","إجازة","ملفات مرفقة","إجمالي الأيام المسجلة"],ids.map(id=>{const a=A[id];return[empName(id),a.o,a.f,a.h,a.t,a.files,a.o+a.f+a.h+a.t]}));
+ summaryTable.querySelectorAll("tbody tr").forEach((row,index)=>{row.classList.add("clickable-summary-row");row.title="اضغط لعرض حركة الموظف اليومية";row.onclick=()=>showEmployeeDetail(ids[index]);});
+ out.append(h("h2",{},["ملخص الموظفين"]),summaryTable);
  const fr=Object.entries(FC).sort((a,b)=>b[1].n-a[1].n);
- if(fr.length)out.append(h("h2",{},["إحصائيات الكليات الأكثر زيارة"]),tbl(["الكلية","عدد الزيارات","عدد الموظفين"],fr.map(([k,v])=>[k,v.n,v.s.size])));
+ if(fr.length)out.append(h("h2",{},["إحصائيات الكليات الأكثر زيارة"]),tbl(["الكلية","عدد الزيارات","عدد الموظفين","تاريخ آخر زيارة"],fr.map(([k,v])=>[k,v.n,v.s.size,v.last])));
  const dates=rep.mode==="daily"?[rep.from]:dateRange(rep.from,rep.to);
  const detailRows=[];
  dates.forEach(d=>ids.forEach(id=>{const x=rep.rows.find(z=>z.date===d&&z.emp===id);if(x)detailRows.push([d,dayNames[new Date(d+"T12:00:00").getDay()],empName(id),statusText(x),plc(x).join("، ")||"—",x.fileName||"—"]);}));
@@ -788,7 +803,25 @@ function exportCsv(){
  rep.rows.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>lines.push([empName(x.emp),x.date,dayNames[new Date(x.date+"T12:00:00").getDay()],statusText(x),plc(x).join(" | "),x.fileName||""].map(q).join(",")));
  dl.save({filename:"report_"+rep.from+"_"+rep.to+".csv",data:new Blob(["\\ufeff"+lines.join("\\r\\n")],{type:"text/csv;charset=utf-8"})});
 }
+function showEmployeeDetail(id){
+ if(!rep)return;
+ const rows=rep.rows.filter(x=>x.emp===id).sort((a,b)=>a.date.localeCompare(b.date));
+ const modal=$("dashDetailModal"),body=$("dashDetailBody");$("dashDetailTitle").textContent="الحركة اليومية — "+empName(id);body.replaceChildren();
+ if(!rows.length)body.append(h("div",{class:"mt"},["لا توجد حركات مسجلة لهذا الموظف في الفترة المحددة."]));
+ rows.forEach(x=>{
+  const item=h("article",{class:"detail-person-row"},[h("div",{},[h("strong",{},[x.date+" · "+dayNames[new Date(x.date+"T12:00:00").getDay()]]),h("small",{},[statusText(x)+" · "+(plc(x).join("، ")||"—")])])]);
+  if(x.fileUrl)item.append(h("a",{href:x.fileUrl,target:"_blank",rel:"noopener"},[x.fileName||"فتح المرفق"]));
+  body.append(item);
+ });
+ modal.hidden=false;
+}
 function printReport(){if(!rep){$("rmsg").textContent="اعرض التقرير أولًا.";return}window.print()}
+function showDashDetails(title,rows){
+ const modal=$("dashDetailModal"),body=$("dashDetailBody");$("dashDetailTitle").textContent=title;body.replaceChildren();
+ if(!rows.length)body.append(h("div",{class:"mt"},["لا توجد أسماء لعرضها."]));
+ rows.forEach(e=>{const r=e.record||{};body.append(h("article",{class:"detail-person-row"},[h("div",{},[h("strong",{},[e.name]),h("small",{},[(ST[r.status]||"لم يسجل")+(plc(r).length?" · "+plc(r).join("، "):"")])])]))});
+ modal.hidden=false;
+}
 async function loadDash(){
  $("k-e").textContent=emps.length;
  if(!db)return;
@@ -798,6 +831,16 @@ async function loadDash(){
   const c={office:0,faculty:0,home:0,off:0},m={office:0,faculty:0,home:0,off:0},FC={};
   R.forEach(x=>{m[x.status]++;if(x.date===t)c[x.status]++;plc(x).forEach(p=>FC[p]=(FC[p]||0)+1)});
   $("k-o").textContent=c.office;$("k-f").textContent=c.faculty;$("k-h").textContent=c.home;$("k-t").textContent=c.off;
+  const todayRows=R.filter(x=>x.date===t),isWorkday=new Date(t+"T12:00:00").getDay()<=4;
+  const missingRows=isWorkday?emps.filter(e=>!todayRows.some(x=>x.emp===e.id)):[],missing=$("k-missing");
+  missing.textContent=String(missingRows.length);
+  const bindKpi=(id,title,predicate)=>{const el=$(id);el.onclick=()=>showDashDetails(title,emps.filter(e=>predicate(todayRows.find(x=>x.emp===e.id))).map(e=>({name:e.name,record:todayRows.find(x=>x.emp===e.id)||{}})));el.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();el.click()}}};
+  bindKpi("dashKpiAll","كل الموظفين",()=>true);
+  bindKpi("dashKpiOffice","الموظفون في المكتب اليوم",r=>r?.status==="office");
+  bindKpi("dashKpiFaculty","الموظفون في الكلية اليوم",r=>r?.status==="faculty");
+  bindKpi("dashKpiHome","الموظفون في المنزل اليوم",r=>r?.status==="home");
+  bindKpi("dashKpiLeave","الموظفون في إجازة اليوم",r=>r?.status==="off");
+  $("dashKpiMissing").onclick=()=>showDashDetails("الموظفون الذين لم يسجلوا اليوم",missingRows.map(e=>({name:e.name,record:{}})));
   const tot=m.office+m.faculty+m.off,sb=$("sbar"),lg=$("slg");sb.textContent="";lg.textContent="";
   const L3=[["office","في المكتب","var(--o)"],["faculty","في الكلية","var(--f)"],["home","في المنزل","#0d9488"],["off","إجازة","var(--t)"]];
   if(!tot)sb.append(h("div",{class:"seg",style:"width:100%;background:var(--bd);color:var(--mu)"},["لا توجد بيانات"]));
@@ -969,7 +1012,7 @@ async function loadInsights(){
    const rows=payload.audit||[];
    if(!rows.length)auditList.append(h("div",{class:"analytics-empty"},[en?"No audit events recorded yet.":"لا توجد عمليات مسجلة في سجل التدقيق حتى الآن."]));
    rows.forEach(item=>{
-    const actionLabels={create:en?"Created":"إضافة",update:en?"Updated":"تعديل",delete:en?"Deleted":"حذف",login:en?"Signed in":"تسجيل دخول",logout:en?"Signed out":"تسجيل خروج"};
+    const actionLabels={create:en?"Created":"إضافة",update:en?"Updated":"تعديل",delete:en?"Deleted":"حذف",archive:en?"Archived":"أرشفة",login:en?"Signed in":"تسجيل دخول",logout:en?"Signed out":"تسجيل خروج"};
     const row=h("article",{class:"audit-row"},[
      h("div",{class:"audit-action"},[actionLabels[item.action]||item.action]),
      h("div",{class:"audit-detail"},[h("strong",{},[item.details?.label||item.entity_type||"—"]),h("small",{},[(item.actor_name||item.username||"—")+" · "+activityTime(item.created_at)])])
@@ -1004,11 +1047,14 @@ async function loadAnalytics(){
   const previous=analyticsRows.filter(r=>r.date>=prevStart&&r.date<=prevEnd);
   const days=workingDays(monthStart,today),employeeIds=emps.map(e=>e.id);
   const perEmployee=employeeIds.map(id=>{
-   const dates=new Set(current.filter(r=>r.emp===id).map(r=>r.date));
-   const registered=dates.size,score=days?Math.min(100,Math.round(registered/days*100)):0;
-   return {id,name:empName(id),registered,score};
+   const employeeRows=current.filter(r=>r.emp===id);
+   const dates=new Set(employeeRows.filter(r=>r.status!=="off").map(r=>r.date));
+   const leaveDates=new Set(employeeRows.filter(r=>r.status==="off"&&new Date(r.date+"T12:00:00").getDay()<=4).map(r=>r.date));
+   const expectedDays=Math.max(0,days-leaveDates.size),registered=dates.size;
+   const score=expectedDays?Math.min(100,Math.round(registered/expectedDays*100)):100;
+   return {id,name:empName(id),registered,expectedDays,score};
   }).sort((a,b)=>a.score-b.score||a.name.localeCompare(b.name));
-  const expected=employeeIds.length*days,registered=perEmployee.reduce((sum,e)=>sum+e.registered,0);
+  const expected=perEmployee.reduce((sum,e)=>sum+e.expectedDays,0),registered=perEmployee.reduce((sum,e)=>sum+e.registered,0);
   const overall=expected?Math.min(100,Math.round(registered/expected*100)):0;
   $("complianceOverall").textContent=expected?overall+"%":"—";
   $("complianceCoverage").textContent=expected?(registered+" / "+expected+" "+(document.documentElement.lang==="en"?"entries":"تسجيلًا")):(document.documentElement.lang==="en"?"No employees":"لا يوجد موظفون");
@@ -1019,7 +1065,7 @@ async function loadAnalytics(){
   perEmployee.forEach(item=>{
    const bar=h("div",{class:"compliance-track"},[h("i",{style:"width:"+item.score+"%"})]);
    list.append(h("article",{class:"compliance-row"},[
-    h("div",{class:"compliance-person"},[h("strong",{},[item.name]),h("small",{},[item.registered+" / "+days+" أيام مسجلة"]) ]),
+    h("div",{class:"compliance-person"},[h("strong",{},[item.name]),h("small",{},[item.registered+" / "+item.expectedDays+" أيام عمل مستحقة"]) ]),
     bar,h("b",{class:"compliance-score "+(item.score<70?"is-low":item.score>=90?"is-high":"")},[item.score+"%"])
    ]));
   });
@@ -1089,6 +1135,7 @@ function applyPermissions(){
  $("rxlsx").style.display=hasPermission("reportsExport")?"":"none";
  $("rpdf").style.display=hasPermission("reportsExport")?"":"none";
  $("loginActivityCard").style.display=sessionUser?.role==="admin"?"":"none";
+ $("auditCard").style.display=sessionUser?.role==="admin"?"":"none";
  const first=Object.keys(access).find(k=>access[k]);if(access.Dash)tab("Dash");else if(first)tab(first);else{for(const k of Object.keys(TABS))$(TABS[k][0]).style.display="none";msg("لا توجد صلاحيات مفعّلة لهذا الحساب. تواصل مع مدير النظام.");}
 }
 function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView",Analytics:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash"){loadDash();if(sessionUser?.role==="admin")loadLoginActivity(true);}if(k==="Analytics"){loadAnalytics();loadInsights();}if(k==="Settings")loadUsers();}
@@ -1107,9 +1154,15 @@ $("date").onchange=e=>{day=e.target.value||iso(new Date());watch()};
 $("today").onclick=()=>{day=iso(new Date());$("date").value=day;watch()};
 $("addbtn").onclick=async()=>{
  const v=$("newname").value.trim();if(!v||!db)return;
- try{await db.collection("employees").doc("e"+Date.now()).set({name:v});$("newname").value=""}
- catch(e){msg("مقدرتش أضيف: "+(e.message||e.code||""))}
+ const key=norm(v).replace(/\s+/g," ");
+ if(emps.some(e=>norm(e.name).replace(/\s+/g," ")===key)){msg("يوجد موظف مسجل بهذا الاسم بالفعل.");return}
+ try{await db.collection("employees").doc("e"+Date.now()).set({name:v});$("newname").value="";msg("تمت إضافة الموظف بنجاح.");}
+ catch(e){msg(e.message||("مقدرتش أضيف: "+(e.code||"")))}
 };
+$("dailySearch").addEventListener("input",render);
+$("employeeSearch").addEventListener("input",renderEmps);
+$("dashDetailClose").onclick=()=>$("dashDetailModal").hidden=true;
+$("dashDetailModal").addEventListener("click",ev=>{if(ev.target===$("dashDetailModal"))$("dashDetailModal").hidden=true});
 render();
 (async()=>{
  try{
@@ -1118,7 +1171,7 @@ render();
   applyPermissions();
   db=await claude.use("db");assets=await claude.use("assets");dl=await claude.use("downloads");
   if(!db){msg("سجّل دخول عشان تشوف البيانات وتعدلها.");return}
-  db.collection("employees").onSnapshot(s=>{emps=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();fillUserEmployeeSelect();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
+  db.collection("employees").onSnapshot(s=>{allEmps=s.docs.map(d=>({id:d.id,...d.data()}));emps=allEmps.filter(e=>!e.archivedAt).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();fillUserEmployeeSelect();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
   watch();
   loadInsights();
   if(sessionUser?.role==="admin"){
