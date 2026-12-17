@@ -675,8 +675,8 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
   walk(document.body);
   // Apply main-menu labels explicitly so they always follow the selected language.
   const menuLabels = lang==="en"
-   ? {navBrandTitle:"Team Tracking System",navBrandSub:"Employee Attendance Tracking",navGroup:"Main Menu",tabDash:"🏠 Dashboard",tabDay:"📅 Daily Entry",tabEmp:"👥 Employees & Faculties",tabRep:"📊 Reports & Statistics",tabSettings:"⚙️ Users & Permissions"}
-   : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة التحكم",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات",tabSettings:"⚙️ إدارة المستخدمين والصلاحيات"};
+   ? {navBrandTitle:"Team Tracking System",navBrandSub:"Employee Attendance Tracking",navGroup:"Main Menu",tabDash:"🏠 Dashboard",tabDay:"📅 Daily Entry",tabEmp:"👥 Employees & Faculties",tabRep:"📊 Reports & Statistics",tabAnalytics:"📈 Analytics Center",tabSettings:"⚙️ Users & Permissions"}
+   : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة التحكم",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات",tabAnalytics:"📈 مركز التحليلات",tabSettings:"⚙️ إدارة المستخدمين والصلاحيات"};
   for(const [id,label] of Object.entries(menuLabels)){const el=document.getElementById(id);if(el&&el.textContent!==label)el.textContent=label;}
   if(typeof updateHeaderDate==="function")updateHeaderDate();
   const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"🌐 EN":"🌐 AR";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
