@@ -62,7 +62,7 @@
       authSkinIndex = (authSkinIndex + 1) % authSkins.length;
     };
     rotateAuthPalette();
-    window.setInterval(rotateAuthPalette, 15000);
+    window.setInterval(rotateAuthPalette, 3600000);
     return d;
   }
   const box = "background:#fff;color:#14213d;border-radius:0;padding:0;width:100%;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);gap:0;box-shadow:none";
