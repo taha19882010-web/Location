@@ -654,6 +654,8 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
    out=out.replace(/أيام عمل مستحقة/g, "working days due")
     .replace(/(\d+)\s*زيارة/g, (_, n) => Number(n) === 1 ? n + " visit" : n + " visits")
     .replace(/جهة الزيارة:/g, "Visit location:")
+    .replace(/days عمل مستحقة/g, "working days due")
+    .replace(/(\\d+) تسجيل مطابق · (\\d+) عنصر ظاهر في أقسام الإحصائيات\\./g, "$1 matching records · $2 items visible in analytics sections")
     .replace(/مقابل (\d+) في الفترة المناظرة من الشهر السابق/g, "Compared with $1 in the corresponding period last month");
    for(const [ar,en] of Object.entries(facultyEnglish)) out=out.replaceAll(ar,en);
    return out;
