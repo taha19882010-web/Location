@@ -1225,5 +1225,33 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 
+
+<style id="living-theme-motion">
+:root{--skin-radius:18px;--skin-accent:#22d3ee;--skin-deep:#172554;--skin-bg:#eef2ff;--skin-card:#fff;--skin-glow:rgba(34,211,238,.18)}
+:root[data-skin="ocean"]{--skin-accent:#22d3ee;--skin-deep:#172554;--skin-bg:#eaf4ff;--skin-card:#fff;--skin-glow:rgba(34,211,238,.2)}
+:root[data-skin="emerald"]{--skin-accent:#34d399;--skin-deep:#064e3b;--skin-bg:#ecfdf5;--skin-card:#fff;--skin-glow:rgba(52,211,153,.2)}
+:root[data-skin="sunset"]{--skin-accent:#fb923c;--skin-deep:#7c2d12;--skin-bg:#fff7ed;--skin-card:#fff;--skin-glow:rgba(251,146,60,.2)}
+:root[data-skin="berry"]{--skin-accent:#e879f9;--skin-deep:#581c87;--skin-bg:#fdf4ff;--skin-card:#fff;--skin-glow:rgba(232,121,249,.2)}
+:root[data-skin="ruby"]{--skin-accent:#fb7185;--skin-deep:#881337;--skin-bg:#fff1f2;--skin-card:#fff;--skin-glow:rgba(251,113,133,.2)}
+:root[data-skin="gold"]{--skin-accent:#fbbf24;--skin-deep:#713f12;--skin-bg:#fffbeb;--skin-card:#fff;--skin-glow:rgba(251,191,36,.22)}
+:root[data-skin="ocean"],:root[data-skin="emerald"],:root[data-skin="sunset"],:root[data-skin="berry"],:root[data-skin="ruby"],:root[data-skin="gold"]{--ac:var(--skin-accent);--hd:var(--skin-deep);--gd:var(--skin-accent);--bg:var(--skin-bg);--card:var(--skin-card)}
+:root[data-skin="ocean"]{--skin-radius:18px}:root[data-skin="emerald"]{--skin-radius:28px}:root[data-skin="sunset"]{--skin-radius:12px}:root[data-skin="berry"]{--skin-radius:22px}:root[data-skin="ruby"]{--skin-radius:8px}:root[data-skin="gold"]{--skin-radius:30px}
+body{background:radial-gradient(ellipse at 10% 8%,var(--skin-glow),transparent 35%),radial-gradient(ellipse at 90% 88%,var(--skin-glow),transparent 32%),var(--bg)!important;transition:background 850ms ease,color 850ms ease}
+nav,.hdr,.hero,.k,.c,.card,.row,.analytics-section,.analytics-stat,.compare-card,.login-activity-card{transition:background 850ms ease,border-color 850ms ease,border-radius 850ms ease,box-shadow 850ms ease,color 850ms ease}
+nav{background:linear-gradient(155deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 72%,var(--skin-accent)))!important}
+.hdr,.hero{background:linear-gradient(115deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 62%,var(--skin-accent)))!important;border-color:var(--skin-accent)!important;box-shadow:0 18px 42px var(--skin-glow)!important}
+.k,.c,.card,.row,.analytics-section,.analytics-stat,.compare-card,.login-activity-card{border-radius:var(--skin-radius)!important}
+.k,.c,.card,.row,.analytics-section,.analytics-stat,.compare-card{box-shadow:0 10px 28px var(--skin-glow)!important}
+button.p,.hero button,nav button.p{background:var(--skin-accent)!important;border-color:var(--skin-accent)!important;color:var(--skin-deep)!important;transition:all 850ms ease}
+nav button.p{background:color-mix(in srgb,var(--skin-accent) 20%,transparent)!important;color:#fff!important}
+nav .logo,.hdr .logo{background:var(--skin-accent)!important;color:var(--skin-deep)!important;transition:all 850ms ease}
+.k::after{background:var(--skin-glow)!important;transition:background 850ms ease,border-radius 850ms ease}
+:root[data-shape="soft"]{--skin-radius:28px}:root[data-shape="sharp"]{--skin-radius:8px}:root[data-shape="pill"]{--skin-radius:22px}
+@media(prefers-reduced-motion:reduce){body,.hdr,.hero,nav,.k,.c,.card,.row{transition-duration:250ms!important}}
+</style>
+<script id="living-theme-rotator">
+(()=>{const root=document.documentElement;const skins=["ocean","emerald","sunset","berry","ruby","gold"];const shapes=["soft","sharp","pill"];let i=0;const apply=()=>{root.dataset.skin=skins[i%skins.length];root.dataset.shape=shapes[i%shapes.length];i=(i+1)%skins.length;};apply();window.setInterval(apply,1000);})();
+</script>
+
 </body>
 </html>
