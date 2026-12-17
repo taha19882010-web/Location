@@ -304,7 +304,31 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 
 </style>
 <link rel="stylesheet" href="/refresh-theme.css?v=1">
-</head>
+<style id="employee-and-analytics-search-styles">
+.analytics-search-bar{margin:16px 0 20px;padding:16px 18px;border:1px solid var(--bd);border-radius:18px;background:var(--card);box-shadow:0 8px 24px var(--skin-glow)}
+.analytics-search-bar>label{display:block;font-weight:900;margin-bottom:9px;color:var(--tx)}
+.analytics-search-control{display:flex;align-items:center;gap:9px;min-height:48px;padding:4px 9px 4px 13px;border:1px solid var(--bd);border-radius:13px;background:var(--bg)}
+.analytics-search-control>span{font-size:25px;color:var(--skin-accent)}
+.analytics-search-control input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important}
+.analytics-search-control button{padding:8px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+.analytics-search-bar small{display:block;margin-top:8px;color:var(--mu)}
+.employee-modal[hidden]{display:none!important}
+.employee-modal{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:18px;background:rgba(4,13,27,.66);backdrop-filter:blur(8px);overflow:auto}
+.employee-modal-panel{width:min(620px,100%);max-height:min(90dvh,820px);overflow:auto;padding:clamp(18px,3vw,28px);border:1px solid var(--bd);border-radius:22px;background:var(--card);color:var(--tx);box-shadow:0 28px 90px rgba(0,0,0,.28);animation:employeeModalIn .28s ease both}
+@keyframes employeeModalIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.employee-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px}
+.employee-modal-head h3{margin:0 0 5px;font-size:1.25rem}
+.employee-modal-head p{margin:0;color:var(--mu);font-size:.88rem}
+.employee-modal-head>button{width:38px;height:38px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);font-size:22px}
+.employee-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.employee-form-grid label{display:grid;gap:7px;font-size:.86rem;font-weight:800;color:var(--tx)}
+.employee-form-grid input{width:100%;min-height:46px;padding:10px 12px}
+.employee-form-message{min-height:22px;margin-top:12px;color:#c45b48;font-size:.86rem}
+.employee-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.employee-form-actions button{min-height:44px;padding:9px 17px;border-radius:11px}
+.employee-contact{margin-top:5px;color:var(--mu);font-size:.82rem;line-height:1.8;overflow-wrap:anywhere}
+@media(max-width:620px){.employee-form-grid{grid-template-columns:1fr}.employee-modal{padding:10px}.employee-modal-panel{max-height:94dvh}}
+</style></head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
@@ -327,6 +351,21 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 </section>
 </section>
 <div id="dashDetailModal" class="team-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashDetailTitle"><div class="team-modal-panel"><div class="team-modal-head"><h3 id="dashDetailTitle">تفاصيل الموظفين</h3><button type="button" id="dashDetailClose" aria-label="إغلاق">×</button></div><div id="dashDetailBody"></div></div></div>
+<div id="employeeModal" class="employee-modal" hidden role="dialog" aria-modal="true" aria-labelledby="employeeModalTitle">
+ <div class="employee-modal-panel">
+  <div class="employee-modal-head"><div><h3 id="employeeModalTitle">إضافة موظف جديد</h3><p>أدخل البيانات الأساسية للموظف ثم اضغط حفظ.</p></div><button type="button" id="closeEmployeeModal" aria-label="إغلاق">×</button></div>
+  <form id="employeeForm">
+   <div class="employee-form-grid">
+    <label>اسم الموظف بالكامل<input id="employeeName" required maxlength="150" autocomplete="name" placeholder="الاسم رباعي"></label>
+    <label>الرقم القومي<input id="employeeNationalId" required inputmode="numeric" pattern="[0-9]{14}" minlength="14" maxlength="14" autocomplete="off" placeholder="14 رقمًا"></label>
+    <label>البريد الإلكتروني<input id="employeeEmail" type="email" maxlength="180" autocomplete="email" placeholder="name@example.com"></label>
+    <label>رقم التليفون<input id="employeePhone" type="tel" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+   </div>
+   <div id="employeeFormMessage" class="employee-form-message" aria-live="polite"></div>
+   <div class="employee-form-actions"><button class="p" type="submit" id="saveEmployeeBtn">حفظ بيانات الموظف</button><button type="button" id="cancelEmployeeBtn">إلغاء</button></div>
+  </form>
+ </div>
+</div>
 <div id="dayView">
 <div class="bar"><label>التاريخ: <input type="date" id="date"></label><button id="today">اليوم</button><label class="search-field">بحث باسم الموظف <input type="search" id="dailySearch" placeholder="اكتب اسم الموظف..."></label></div>
 <div class="cnt">
@@ -337,7 +376,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 </div>
 <div id="list"></div>
 </div>
-<section id="empView" style="display:none"><div class="bar"><input id="employeeSearch" type="search" placeholder="ابحث باسم الموظف..." aria-label="البحث عن موظف"></div><div class="add" style="margin:0 0 14px"><input id="newname" placeholder="اسم موظف جديد"><button class="p" id="addbtn">إضافة موظف</button></div><div id="elist"></div></section>
+<section id="empView" style="display:none"><div class="bar"><input id="employeeSearch" type="search" placeholder="ابحث بالاسم أو الرقم القومي أو البريد أو الهاتف..." aria-label="البحث عن موظف"><button class="p" type="button" id="addbtn">＋ إضافة موظف</button></div><div id="elist"></div></section>
 <section id="repView" style="display:none">
 <div class="card" style="margin-bottom:14px">
  <div class="bar">
@@ -356,6 +395,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 </section>
 <section id="analyticsView" style="display:none">
  <div class="hero analytics-hero"><h2>مركز التحليلات الذكية</h2><p>مؤشرات الالتزام، مقارنة الأداء، خريطة الزيارات، وسجل التدقيق الإداري.</p><button type="button" id="refreshAnalytics">تحديث التحليلات</button></div>
+ <div class="analytics-search-bar"><label for="analyticsSearch">بحث شامل في الإحصائيات</label><div class="analytics-search-control"><span aria-hidden="true">⌕</span><input id="analyticsSearch" type="search" placeholder="ابحث باسم الموظف أو الكلية أو الحالة أو التاريخ أو العملية..."><button type="button" id="clearAnalyticsSearch">مسح</button></div><small id="analyticsSearchCount" aria-live="polite">اكتب كلمة للبحث في جميع أقسام الإحصائيات.</small></div>
  <div class="analytics-section">
   <div class="section-heading"><div><h3>مؤشر الالتزام بالتسجيل</h3><p>نسبة الأيام التي تم تسجيل حالة الموظف فيها خلال أيام العمل من الأحد إلى الخميس.</p></div><span class="analytics-period" id="compliancePeriod">هذا الشهر</span></div>
   <div class="analytics-summary">
@@ -642,9 +682,10 @@ function confirmBtn(a,b,fn){let t;const x=h("button",{class:"danger",onclick:()=
 function renderEmps(){
  const L=$("elist");L.textContent="";
  const q=norm($("employeeSearch")?.value||"");
- const visible=emps.filter(e=>!q||norm(e.name).includes(q));
+ const visible=emps.filter(e=>!q||[e.name,e.nationalId,e.email,e.phone].some(v=>norm(String(v||"")).includes(q)));
  visible.forEach(e=>{const fx=e.fixed||[];
-  L.append(h("div",{class:"row"},[h("div",{class:"top"},[h("div",{},[nameBox(e),h("div",{class:"mt"},[e.team||""])]),(hasPermission("employeesDelete")?h("button",{class:"danger",onclick:()=>delEmp(e.id)},["حذف الموظف"]):h("span",{},[]))]),
+  const contact=[e.email?("البريد: "+e.email):"",e.phone?("التليفون: "+e.phone):"",e.nationalId?("الرقم القومي: "+(sessionUser?.role==="admin"?e.nationalId:"••••••••"+String(e.nationalId).slice(-4))):""].filter(Boolean).join(" · ");
+  L.append(h("div",{class:"row"},[h("div",{class:"top"},[h("div",{},[nameBox(e),h("div",{class:"mt"},[e.team||""]),...(contact?[h("div",{class:"employee-contact"},[contact])]:[])]),(hasPermission("employeesDelete")?h("button",{class:"danger",onclick:()=>delEmp(e.id)},["حذف الموظف"]):h("span",{},[]))]),
    h("div",{class:"fac"},[h("div",{class:"mt",style:"flex-basis:100%"},["الكليات التي يتابعها / يزورها:"]),chipList(fx,x=>saveFixed(e.id,fx.filter(y=>y!==x)),!hasPermission("employeesEdit")),...(hasPermission("employeesEdit")?[picker(fx,a=>saveFixed(e.id,a))]:[])])]))});
  if(!visible.length)L.append(h("div",{class:"mt"},[q?"لا توجد نتائج مطابقة.":"مفيش موظفين لسه. ضيف أول موظف من فوق."]));
 }
@@ -1041,7 +1082,39 @@ function workingDays(from,to){
 function monthLabel(date){
  return date.toLocaleDateString(document.documentElement.lang==="en"?"en-US":"ar-EG",{month:"long",year:"numeric"});
 }
-async function loadAnalytics(){
+
+function applyAnalyticsSearch(){
+ const input=$("analyticsSearch");if(!input)return;
+ const q=norm(input.value.trim()),count=$("analyticsSearchCount");
+ const groups=[
+  ["#complianceList",".compliance-row"],
+  ["#compareSummary",".compare-card"],
+  ["#compareTable","tbody tr"],
+  ["#mapList",".map-place-row"],
+  ["#auditList",".audit-row"]
+ ];
+ let shown=0,total=0;
+ groups.forEach(([root,selector])=>{
+  document.querySelectorAll(root+" "+selector).forEach(el=>{
+   total++;const match=!q||norm(el.textContent||"").includes(q);
+   el.style.display=match?"":"none";if(match)shown++;
+  });
+ });
+ const placeSelect=$("mapPlaceSelect");
+ if(placeSelect){
+  let selectedVisible=false,firstVisible="";
+  [...placeSelect.options].forEach((option,index)=>{
+   const match=!q||norm(option.textContent||"").includes(q);
+   option.hidden=!match;
+   if(match&&option.value){if(!firstVisible)firstVisible=option.value;if(option.value===placeSelect.value)selectedVisible=true}
+  });
+  if(q&&!selectedVisible&&firstVisible){placeSelect.value=firstVisible;placeSelect.dispatchEvent(new Event("change"))}
+ }
+ if(count)count.textContent=q?(shown+" نتيجة ظاهرة من "+total+" عنصر مطابق لأقسام الإحصائيات."):"اكتب كلمة للبحث في الموظفين والكليات والمقارنات وسجل التدقيق.";
+}
+$("analyticsSearch").addEventListener("input",applyAnalyticsSearch);
+$("clearAnalyticsSearch").onclick=()=>{$("analyticsSearch").value="";applyAnalyticsSearch();$("analyticsSearch").focus()};
+\nasync function loadAnalytics(){
  if(!db||!hasPermission("reportsView"))return;
  const now=new Date(),today=iso(now),monthStart=iso(new Date(now.getFullYear(),now.getMonth(),1));
  const prevStart=iso(new Date(now.getFullYear(),now.getMonth()-1,1)),prevLastDay=new Date(now.getFullYear(),now.getMonth(),0).getDate(),prevEnd=iso(new Date(now.getFullYear(),now.getMonth()-1,Math.min(now.getDate(),prevLastDay)));
@@ -1172,12 +1245,34 @@ $("rgo").onclick=runReport;$("rxlsx").onclick=exportExcel;$("rpdf").onclick=prin
 $("date").value=day;
 $("date").onchange=e=>{day=e.target.value||iso(new Date());watch()};
 $("today").onclick=()=>{day=iso(new Date());$("date").value=day;watch()};
-$("addbtn").onclick=async()=>{
- const v=$("newname").value.trim();if(!v||!db)return;
- const key=norm(v).replace(/\s+/g," ");
- if(emps.some(e=>norm(e.name).replace(/\s+/g," ")===key)){msg("يوجد موظف مسجل بهذا الاسم بالفعل.");return}
- try{await db.collection("employees").doc("e"+Date.now()).set({name:v});$("newname").value="";msg("تمت إضافة الموظف بنجاح.");}
- catch(e){msg(e.message||("مقدرتش أضيف: "+(e.code||"")))}
+function openEmployeeModal(){
+ $("employeeForm").reset();$("employeeFormMessage").textContent="";
+ $("employeeModal").hidden=false;document.body.style.overflow="hidden";$("employeeName").focus();
+}
+function closeEmployeeModal(){
+ $("employeeModal").hidden=true;document.body.style.overflow="";
+}
+$("addbtn").onclick=openEmployeeModal;
+$("closeEmployeeModal").onclick=closeEmployeeModal;
+$("cancelEmployeeBtn").onclick=closeEmployeeModal;
+$("employeeModal").addEventListener("click",ev=>{if(ev.target===$("employeeModal"))closeEmployeeModal()});
+$("employeeNationalId").addEventListener("input",ev=>{ev.target.value=ev.target.value.replace(/\\D/g,"").slice(0,14)});
+$("employeeForm").onsubmit=async ev=>{
+ ev.preventDefault();if(!db||!hasPermission("employeesEdit"))return;
+ const name=$("employeeName").value.trim(),nationalId=$("employeeNationalId").value.trim(),email=$("employeeEmail").value.trim().toLowerCase(),phone=$("employeePhone").value.trim();
+ const out=$("employeeFormMessage");out.textContent="";
+ if(!name){out.textContent="اكتب اسم الموظف.";return}
+ if(!/^[0-9]{14}$/.test(nationalId)){out.textContent="الرقم القومي يجب أن يتكون من 14 رقمًا.";return}
+ if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){out.textContent="اكتب بريدًا إلكترونيًا صحيحًا.";return}
+ const duplicateId=emps.some(e=>String(e.nationalId||"").trim()===nationalId);
+ if(duplicateId){out.textContent="هذا الرقم القومي مسجل لموظف آخر بالفعل.";return}
+ if(email&&emps.some(e=>String(e.email||"").trim().toLowerCase()===email)){out.textContent="هذا البريد الإلكتروني مسجل بالفعل.";return}
+ try{
+  $("saveEmployeeBtn").disabled=true;$("saveEmployeeBtn").textContent="جارٍ الحفظ...";
+  await db.collection("employees").doc("e"+Date.now()).set({name,nationalId,email,phone});
+  closeEmployeeModal();msg("تمت إضافة الموظف وحفظ بياناته بنجاح.");
+ }catch(error){out.textContent=error.message||"تعذر حفظ بيانات الموظف."}
+ finally{$("saveEmployeeBtn").disabled=false;$("saveEmployeeBtn").textContent="حفظ بيانات الموظف"}
 };
 $("dailySearch").addEventListener("input",render);
 $("employeeSearch").addEventListener("input",renderEmps);
