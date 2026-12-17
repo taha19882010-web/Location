@@ -398,6 +398,12 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  <div class="bar"><button id="rxlsx">تصدير Excel</button><button id="rpdf">طباعة / PDF</button></div>
  <div class="sub">التقرير الشهري يعرض ملخصًا عامًا، وإحصائيات الزيارات، وورقة مستقلة لكل موظف عند تصدير Excel.</div>
 </div>
+<div class="report-search-bar">
+ <label for="reportSearch">بحث داخل التقرير</label>
+ <div class="report-search-control"><span aria-hidden="true">⌕</span><input id="reportSearch" type="search" placeholder="ابحث باسم الموظف أو الكلية أو الحالة أو التاريخ أو المرفق..."><button type="button" id="clearReportSearch">مسح</button></div>
+ <small id="reportSearchCount" aria-live="polite">اعرض التقرير أولًا، ثم اكتب كلمة للبحث داخل نتائجه.</small>
+ <small class="report-search-note">البحث يفلتر العرض فقط ولا يغيّر بيانات التقرير أو ملف Excel.</small>
+</div>
 <div id="rmsg" class="sub"></div><div id="rout"></div>
 </section>
 <section id="analyticsView" style="display:none">
@@ -828,7 +834,26 @@ function drawReport(){
  dates.forEach(d=>ids.forEach(id=>{const x=rep.rows.find(z=>z.date===d&&z.emp===id);if(x)detailRows.push([d,dayNames[new Date(d+"T12:00:00").getDay()],empName(id),statusText(x),plc(x).join("، ")||"—",x.fileName||"—"]);}));
  out.append(h("h2",{},["سجل الحركة التفصيلي"]),tbl(["التاريخ","اليوم","الموظف","الحالة","الكلية / مكان التواجد","الملف"],detailRows));
  if(!rep.rows.length)out.append(h("div",{class:"mt"},["لا توجد سجلات في الفترة المحددة."]));
+ applyReportSearch();
 }
+function applyReportSearch(){
+ const input=$("reportSearch");if(!input)return;
+ const q=norm(input.value.trim()),count=$("reportSearchCount"),out=$("rout");
+ const rows=[...out.querySelectorAll("table tbody tr")];
+ let shown=0;
+ rows.forEach(row=>{
+  const match=!q||norm(row.textContent||"").includes(q);
+  row.style.display=match?"":"none";
+  if(match)shown++;
+ });
+ if(count)count.textContent=q?("عدد النتائج المطابقة: "+shown+" من "+rows.length+" صف داخل التقرير."):(rep?"التقرير جاهز — اكتب للبحث في أسماء الموظفين والكليات والحالات والتواريخ والمرفقات.":"اعرض التقرير أولًا، ثم اكتب كلمة للبحث داخل نتائجه.");
+ let empty=out.querySelector(".report-search-empty");
+ if(q&&rows.length&&shown===0){
+  if(!empty){empty=h("div",{class:"report-search-empty"},["لا توجد نتائج مطابقة لعبارة البحث داخل التقرير."]);out.prepend(empty);}
+ }else if(empty)empty.remove();
+}
+$("reportSearch").addEventListener("input",applyReportSearch);
+$("clearReportSearch").onclick=()=>{$("reportSearch").value="";applyReportSearch();$("reportSearch").focus()};
 function exportExcel(){
  if(!rep){$("rmsg").textContent="اعرض التقرير أولًا.";return}
  if(!window.XLSX){$("rmsg").textContent="مكتبة تصدير Excel لم يتم تحميلها. حدّث الصفحة وحاول مرة أخرى.";return}
@@ -1431,7 +1456,7 @@ td{border-color:var(--skin-border)!important}
 :root[data-shape="soft"]{--skin-radius:26px}:root[data-shape="sharp"]{--skin-radius:12px}:root[data-shape="pill"]{--skin-radius:20px}
 @media(max-width:700px){main{padding:14px 12px 34px}nav{background:linear-gradient(100deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 72%,var(--skin-accent)))!important}nav button.p{box-shadow:inset 0 -3px 0 var(--skin-accent)!important}}
 @media(prefers-reduced-motion:reduce){html,body,nav,.tb,.hero,.k,.c,.card,.row,button,input,select,textarea{transition-duration:.01ms!important}.k:hover,.c:hover{transform:none}}
-.notification-panel-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.notification-panel-actions button{font-size:.78rem;padding:5px 9px;min-height:32px;border-radius:9px}.notification-panel-actions #markAllNotificationsRead{background:color-mix(in srgb,var(--skin-accent) 13%,var(--card));border-color:var(--skin-border);color:var(--tx)}.notification-panel-actions button:disabled{opacity:.55;cursor:wait}@media(max-width:480px){.notification-panel-head{align-items:flex-start;gap:8px}.notification-panel-actions{justify-content:flex-end}}</style>
+.notification-panel-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.notification-panel-actions button{font-size:.78rem;padding:5px 9px;min-height:32px;border-radius:9px}.notification-panel-actions #markAllNotificationsRead{background:color-mix(in srgb,var(--skin-accent) 13%,var(--card));border-color:var(--skin-border);color:var(--tx)}.notification-panel-actions button:disabled{opacity:.55;cursor:wait}@media(max-width:480px){.notification-panel-head{align-items:flex-start;gap:8px}.notification-panel-actions{justify-content:flex-end}}.report-search-bar{margin:0 0 14px;padding:16px 18px;border:1px solid var(--bd);border-radius:15px;background:var(--card);box-shadow:0 4px 14px rgba(22,42,69,.035);display:grid;gap:8px}.report-search-bar>label{font-weight:850;color:var(--tx)}.report-search-control{display:flex;align-items:center;gap:8px;min-width:0}.report-search-control>span{font-size:1.5rem;color:var(--mu)}.report-search-control input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}.report-search-control button{padding:10px 15px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}.report-search-bar small{color:var(--mu)}.report-search-note{font-size:.76rem}.report-search-empty{padding:14px;margin-bottom:12px;border:1px dashed var(--bd);border-radius:11px;color:var(--mu);text-align:center}@media(max-width:520px){.report-search-control{flex-wrap:wrap}.report-search-control input{flex-basis:calc(100% - 35px)}.report-search-control button{margin-inline-start:auto}}</style>
 <script id="living-theme-rotator">
 (()=>{const root=document.documentElement;const skins=["ocean","emerald","sunset","berry","ruby","gold"];const shapes=["soft","sharp","pill"];let i=0;const apply=()=>{const skin=skins[i%skins.length];root.dataset.skin=skin;root.dataset.shape=shapes[i%shapes.length];const meta=document.querySelector('meta[name="theme-color"]');if(meta){const colors={ocean:"#12345b",emerald:"#064e3b",sunset:"#7c2d12",berry:"#581c87",ruby:"#881337",gold:"#713f12"};meta.setAttribute("content",colors[skin]);}i=(i+1)%skins.length;};apply();window.setInterval(apply,3600000);})();
 </script>
