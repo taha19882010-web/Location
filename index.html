@@ -337,14 +337,14 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 @media(max-width:620px){.employee-form-grid{grid-template-columns:1fr}.employee-modal{padding:10px}.employee-modal-panel{max-height:94dvh}}
 </style></head>
 <body>
-<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
+<div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
 <div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
 <div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><div class="notification-wrap"><button id="notificationBtn" class="header-control notification-control" type="button" aria-label="الإشعارات" title="الإشعارات">🔔<i id="notificationCount" style="display:none">0</i></button><div id="notificationPanel" class="notification-panel" hidden><div class="notification-panel-head"><strong>الإشعارات</strong><div class="notification-panel-actions"><button type="button" id="markAllNotificationsRead">جعل الكل مقروء</button><button type="button" id="refreshInsights">تحديث</button></div></div><div id="notificationList"></div></div></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
 <div id="msg"></div>
 
 <section id="dashView">
-<div class="hero"><h2>لوحة القيادة الموحدة</h2><p>متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.</p><button class="p" id="goDay">الدخول للتسجيل اليومي</button></div>
+<div class="hero"><h2>لوحة التحكم الموحدة</h2><p>متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.</p><button class="p" id="goDay">الدخول للتسجيل اليومي</button></div>
 <div class="kpi"><div class="k" id="dashKpiAll" role="button" tabindex="0"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o" id="dashKpiOffice" role="button" tabindex="0"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f" id="dashKpiFaculty" role="button" tabindex="0"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k home" id="dashKpiHome" role="button" tabindex="0"><span>في المنزل اليوم</span><b id="k-h">0</b></div><div class="k t" id="dashKpiLeave" role="button" tabindex="0"><span>إجازة اليوم</span><b id="k-t">0</b></div><div class="k missing-kpi" id="dashKpiMissing" role="button" tabindex="0"><span>لم يسجلوا اليوم</span><b id="k-missing">0</b></div></div>
 <div class="grid2"><div class="card"><h3>توزيع الحالات هذا الشهر</h3><div id="sbar" class="sbar"></div><div id="slg" class="lg"></div></div><div class="card"><h3>الكليات الأكثر زيارة هذا الشهر</h3><div id="topf"></div></div></div>
 <section id="loginActivityCard" class="card login-activity-card" style="display:none">
@@ -448,7 +448,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
     </div>
     <h3 style="margin-top:20px">تحديد الصلاحيات</h3>
     <div class="permission-list">
-     <label><input type="checkbox" data-perm="dashboardView"> عرض لوحة القيادة</label>
+     <label><input type="checkbox" data-perm="dashboardView"> عرض لوحة التحكم</label>
      <label><input type="checkbox" data-perm="dailyView"> عرض التسجيل اليومي</label>
      <label><input type="checkbox" data-perm="dailyEdit"> إضافة وتعديل التسجيل اليومي ورفع الملفات</label>
      <label><input type="checkbox" data-perm="employeesView"> عرض الموظفين والكليات</label>
@@ -471,13 +471,13 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 <script>
 (function(){
  const dict = {
- "إدارة المستخدمين والصلاحيات":"Users & Permissions","إضافة مستخدم جديد":"Add New User","الاسم بالكامل":"Full Name","الموظف المرتبط بالحساب":"Linked Employee","اختر الموظف":"Choose employee","كلمة المرور":"Password","تحديد الصلاحيات":"Set Permissions","عرض لوحة القيادة":"View Dashboard","عرض التسجيل اليومي":"View Daily Entry","إضافة وتعديل التسجيل اليومي ورفع الملفات":"Add/edit daily entries and upload files","عرض الموظفين والكليات":"View Employees & Faculties","إضافة وتعديل بيانات الموظفين":"Add/edit employee details","حذف الموظفين":"Delete Employees","عرض التقارير والإحصائيات":"View Reports & Statistics","تصدير التقارير إلى Excel وPDF":"Export reports to Excel and PDF","حفظ المستخدم":"Save User","مسح الحقول":"Clear Fields","المستخدمون المسجلون":"Registered Users","تحديث":"Refresh","نوع التقرير":"Report Type","شهري":"Monthly","يومي":"Daily","الشهر":"Month","تصدير Excel":"Export Excel","طباعة / PDF":"Print / PDF","التقرير الشهري يعرض ملخصًا عامًا، وإحصائيات الزيارات، وورقة مستقلة لكل موظف عند تصدير Excel.":"The monthly report includes an overview, visit statistics, and a separate worksheet for each employee when exported to Excel.","إجمالي المستخدمين":"Total Users","حسابات نشطة":"Active Accounts","حسابات موقوفة":"Disabled Accounts","المستخدم الحالي":"Current User","تسجيل الخروج":"Log out","إضافة موظف":"Add Employee","إضافة موظفين":"Add Employees","اسم موظف جديد":"New employee name","إدارة ذكية.. رؤية أوضح":"Smart management. Clearer insights.","حالة الحساب":"Account status","نشط":"Active","موقوف":"Disabled","إعادة تعيين كلمة المرور":"Reset Password",
+ "إدارة المستخدمين والصلاحيات":"Users & Permissions","إضافة مستخدم جديد":"Add New User","الاسم بالكامل":"Full Name","الموظف المرتبط بالحساب":"Linked Employee","اختر الموظف":"Choose employee","كلمة المرور":"Password","تحديد الصلاحيات":"Set Permissions","عرض لوحة التحكم":"View Dashboard","عرض التسجيل اليومي":"View Daily Entry","إضافة وتعديل التسجيل اليومي ورفع الملفات":"Add/edit daily entries and upload files","عرض الموظفين والكليات":"View Employees & Faculties","إضافة وتعديل بيانات الموظفين":"Add/edit employee details","حذف الموظفين":"Delete Employees","عرض التقارير والإحصائيات":"View Reports & Statistics","تصدير التقارير إلى Excel وPDF":"Export reports to Excel and PDF","حفظ المستخدم":"Save User","مسح الحقول":"Clear Fields","المستخدمون المسجلون":"Registered Users","تحديث":"Refresh","نوع التقرير":"Report Type","شهري":"Monthly","يومي":"Daily","الشهر":"Month","تصدير Excel":"Export Excel","طباعة / PDF":"Print / PDF","التقرير الشهري يعرض ملخصًا عامًا، وإحصائيات الزيارات، وورقة مستقلة لكل موظف عند تصدير Excel.":"The monthly report includes an overview, visit statistics, and a separate worksheet for each employee when exported to Excel.","إجمالي المستخدمين":"Total Users","حسابات نشطة":"Active Accounts","حسابات موقوفة":"Disabled Accounts","المستخدم الحالي":"Current User","تسجيل الخروج":"Log out","إضافة موظف":"Add Employee","إضافة موظفين":"Add Employees","اسم موظف جديد":"New employee name","إدارة ذكية.. رؤية أوضح":"Smart management. Clearer insights.","حالة الحساب":"Account status","نشط":"Active","موقوف":"Disabled","إعادة تعيين كلمة المرور":"Reset Password",
  "منظومة متابعة الفريق":"Team Tracking System","نظام متابعة تواجد الموظفين":"Employee Attendance Tracking",
- "القائمة الرئيسية":"Main Menu","لوحة القيادة":"Dashboard","التسجيل اليومي":"Daily Entry",
+ "القائمة الرئيسية":"Main Menu","لوحة التحكم":"Dashboard","التسجيل اليومي":"Daily Entry",
  "الموظفون وكلياتهم":"Employees & Faculties","التقارير والإحصائيات":"Reports & Statistics","إدارة المستخدمين والصلاحيات":"Users & Permissions",
  "تبديل المظهر":"Toggle Theme","تغيير اللغة":"Change Language","المستخدم الحالي":"Current User","تسجيل الخروج":"Log out","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose each employee's status. If at a faculty, you can upload a Word file.",
  "نظرة شاملة على تواجد الفريق والكليات.":"Overview of team attendance and faculty visits.",
- "لوحة القيادة الموحدة":"Unified Dashboard","متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.":"Track employee attendance and faculty visits easily.",
+ "لوحة التحكم الموحدة":"Unified Dashboard","متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.":"Track employee attendance and faculty visits easily.",
  "الدخول للتسجيل اليومي":"Open Daily Entry","إجمالي الموظفين":"Total Employees","في المكتب اليوم":"In Office Today",
  "في الكلية اليوم":"At Faculty Today","At home اليوم":"At home Today","في المنزل":"At home","At home":"في المنزل","إجازة اليوم":"On Leave Today","توزيع الحالات هذا الشهر":"Status Distribution This Month",
  "الكليات الأكثر زيارة هذا الشهر":"Most Visited Faculties This Month","التاريخ:":"Date:","اليوم":"Today",
@@ -504,13 +504,13 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  "إضافة موظفين":"Add employees","عدّل أسماءهم وحدد الكليات التي يتابعها كل موظف.":"Edit names and assign faculties to each employee.",
  "أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف.":"Add employees, edit names, and assign faculties to each employee.",
  "إحصائيات حسب الفترة والموظف مع تصدير CSV.":"Statistics by date range and employee, with CSV export.",
- "مقدرتش أحمّل لوحة القيادة":"Could not load dashboard","سجّل دخول عشان تشوف البيانات وتعدلها.":"Sign in to view and edit data.",
+ "مقدرتش أحمّل لوحة التحكم":"Could not load dashboard","سجّل دخول عشان تشوف البيانات وتعدلها.":"Sign in to view and edit data.",
  "مش قادر أتصل بالتخزين.":"Unable to connect to storage.","مقدرتش أضيف:":"Could not add employee:",
  "لازم تسجل دخول عشان تحفظ.":"Please sign in to save.","تم الحفظ":"Saved","تأكيد؟":"Confirm?",
  "— اختار —":"— Select —","كلية":"Faculty","الكليات:":"Faculties:",
  "كليات الموظف فقط":"Assigned faculties only","تحديد الكل (":"Select all (","📌 كليات الموظف":"📌 Employee's faculties","باقي الكليات":"Other faculties","إضافة: ":"Add: ","مفيش نتائج":"No results","ابحث وأضف كلية…":"Search and add a faculty…","استخدم: ":"Use: ",
  "مقدرتش أحفظ الكليات الثابتة: ":"Could not save assigned faculties: ","حذف الموظف":"Delete employee","تأكيد الحذف؟":"Confirm deletion?","الكليات التي يتابعها / يزورها:":"Faculties followed / visited:","مفيش موظفين لسه. ضيف أول موظف من فوق.":"No employees yet. Add the first employee above.","تعديل الاسم":"Edit name","مقدرتش أعدّل الاسم: ":"Could not update name: ","حفظ":"Save","إلغاء":"Cancel","مقدرتش أحذف: ":"Could not delete: ","مقدرتش أنزّل الملف":"Could not download the file","حذف الملف":"Delete file"," (أيام)":" (days)","الكلية":"Faculty","التاريخ":"Date","، ":"; ",
- "كليات الموظف فقط":"Assigned faculties only","تأكيد؟":"Confirm?","يوم":"day"," يوم":" day","مقدرتش أحمّل لوحة القيادة":"Could not load dashboard",
+ "كليات الموظف فقط":"Assigned faculties only","تأكيد؟":"Confirm?","يوم":"day"," يوم":" day","مقدرتش أحمّل لوحة التحكم":"Could not load dashboard",
  "سجّل دخول عشان تشوف البيانات وتعدلها.":"Sign in to view and edit data.","مش قادر أتصل بالتخزين.":"Unable to connect to storage.","مقدرتش أضيف: ":"Could not add employee: ",
  "مقدرتش أحفظ: ":"Could not save: ","مقدرتش أحمّل التقرير: ":"Could not load report: ","فشل الرفع: ":"Upload failed: ",
  "مقدرتش أحفظ الكليات الثابتة: ":"Could not save assigned faculties: ","مقدرتش أعدّل الاسم: ":"Could not update name: ",
@@ -631,7 +631,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
   // Apply main-menu labels explicitly so they always follow the selected language.
   const menuLabels = lang==="en"
    ? {navBrandTitle:"Team Tracking System",navBrandSub:"Employee Attendance Tracking",navGroup:"Main Menu",tabDash:"🏠 Dashboard",tabDay:"📅 Daily Entry",tabEmp:"👥 Employees & Faculties",tabRep:"📊 Reports & Statistics",tabSettings:"⚙️ Users & Permissions"}
-   : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة القيادة",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات",tabSettings:"⚙️ إدارة المستخدمين والصلاحيات"};
+   : {navBrandTitle:"منظومة متابعة الفريق",navBrandSub:"نظام متابعة تواجد الموظفين",navGroup:"القائمة الرئيسية",tabDash:"🏠 لوحة التحكم",tabDay:"📅 التسجيل اليومي",tabEmp:"👥 الموظفون وكلياتهم",tabRep:"📊 التقارير والإحصائيات",tabSettings:"⚙️ إدارة المستخدمين والصلاحيات"};
   for(const [id,label] of Object.entries(menuLabels)){const el=document.getElementById(id);if(el&&el.textContent!==label)el.textContent=label;}
   if(typeof updateHeaderDate==="function")updateHeaderDate();
   const b=document.getElementById("langBtn");if(b){const label=lang==="ar"?"🌐 EN":"🌐 AR";const title=lang==="ar"?"Switch to English":"التبديل إلى العربية";if(b.textContent!==label)b.textContent=label;if(b.title!==title)b.title=title;}
@@ -926,7 +926,7 @@ async function loadDash(){
   const top=Object.entries(FC).sort((a,b)=>b[1]-a[1]).slice(0,8),tf=$("topf");tf.textContent="";
   if(!top.length)tf.append(h("div",{class:"mt"},["لا توجد زيارات مسجلة هذا الشهر."]));
   top.forEach(([k,v])=>tf.append(h("div",{class:"hb"},[h("span",{title:k},[k]),h("div",{class:"bt"},[h("i",{style:"width:"+(v*100/top[0][1])+"%"})]),h("b",{},[String(v)])])));
- }catch(e){msg("مقدرتش أحمّل لوحة القيادة")}
+ }catch(e){msg("مقدرتش أحمّل لوحة التحكم")}
 }
 
 async function loadUsers(){
@@ -1280,7 +1280,7 @@ async function deleteAuditEntry(id,all){
 $("deleteAllAudit").onclick=()=>deleteAuditEntry(null,true);
 $("refreshAnalytics").onclick=loadAnalytics;
 
-const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Analytics:["analyticsView","مركز التحليلات الذكية","مؤشرات الالتزام والمقارنة وخريطة الزيارات وسجل التدقيق."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
+const TABS={Dash:["dashView","لوحة التحكم","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Analytics:["analyticsView","مركز التحليلات الذكية","مؤشرات الالتزام والمقارنة وخريطة الزيارات وسجل التدقيق."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
 const hasPermission=key=>sessionUser?.role==="admin"||sessionUser?.permissions?.[key]===true||(key==="dailyView"&&sessionUser?.permissions?.dailyEdit===true)||(key==="employeesView"&&(sessionUser?.permissions?.employeesEdit===true||sessionUser?.permissions?.employeesDelete===true))||(key==="reportsView"&&sessionUser?.permissions?.reportsExport===true);
 function applyPermissions(){
  const access={Dash:hasPermission("dashboardView"),Day:hasPermission("dailyView"),Emp:hasPermission("employeesView"),Rep:hasPermission("reportsView"),Analytics:hasPermission("reportsView"),Settings:sessionUser?.role==="admin"};
