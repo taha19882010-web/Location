@@ -244,6 +244,7 @@ td{color:var(--tx)}
 }
 
 
+.audit-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.audit-delete-all,.audit-delete-one{background:transparent!important;color:#b42318!important;border:1px solid rgba(180,35,24,.3)!important;border-radius:10px;padding:7px 12px;min-height:36px;font-size:.84rem}.audit-delete-one{margin-inline-start:auto;flex:none}.audit-delete-all:hover,.audit-delete-one:hover{background:rgba(180,35,24,.08)!important}.audit-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.audit-detail{flex:1;min-width:180px}@media(max-width:700px){.audit-toolbar{width:100%}.audit-toolbar button{flex:1}.audit-row{align-items:flex-start}.audit-delete-one{margin-inline-start:0}}
 /* Elegant motion system */
 @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes softFade{from{opacity:0}to{opacity:1}}
@@ -374,7 +375,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
   <div class="map-layout"><div class="map-side"><label for="mapPlaceSelect">الكلية / جهة الزيارة</label><select id="mapPlaceSelect" class="map-place-select"><option value="">لا توجد زيارات مسجلة</option></select><div id="mapList" class="map-list"></div></div><div class="map-frame-wrap"><iframe id="mapFrame" title="خريطة زيارات الكليات" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="about:blank"></iframe></div></div>
  </div>
  <section id="auditCard" class="analytics-section audit-section" style="display:none">
-  <div class="section-heading"><div><h3>سجل التدقيق الإداري</h3><p>تتبع عمليات الإضافة والتعديل والحذف والحسابات.</p></div><button type="button" id="refreshAudit">تحديث السجل</button></div>
+  <div class="section-heading"><div><h3>سجل التدقيق الإداري</h3><p>تتبع عمليات الإضافة والتعديل والحذف والحسابات.</p></div><div class="audit-toolbar"><button type="button" id="refreshAudit">تحديث السجل</button><button type="button" id="deleteAllAudit" class="audit-delete-all">حذف جميع السجلات</button></div></div>
   <div id="auditList" class="audit-list"><div class="analytics-empty">جارٍ تحميل سجل التدقيق...</div></div>
  </section>
 </section>
@@ -1019,8 +1020,10 @@ async function loadInsights(){
     const actionLabels={create:en?"Created":"إضافة",update:en?"Updated":"تعديل",delete:en?"Deleted":"حذف",archive:en?"Archived":"أرشفة",login:en?"Signed in":"تسجيل دخول",logout:en?"Signed out":"تسجيل خروج"};
     const row=h("article",{class:"audit-row"},[
      h("div",{class:"audit-action"},[actionLabels[item.action]||item.action]),
-     h("div",{class:"audit-detail"},[h("strong",{},[item.details?.label||item.entity_type||"—"]),h("small",{},[(item.actor_name||item.username||"—")+" · "+activityTime(item.created_at)])])
+     h("div",{class:"audit-detail"},[h("strong",{},[item.details?.label||item.entity_type||"—"]),h("small",{},[(item.actor_name||item.username||"—")+" · "+activityTime(item.created_at)])]),
+     h("button",{type:"button",class:"audit-delete-one",title:en?"Delete this entry":"حذف هذا السجل"},[en?"Delete":"حذف"])
     ]);
+    row.querySelector(".audit-delete-one").onclick=()=>deleteAuditEntry(item.id,false);
     auditList.append(row);
    });
   }
@@ -1126,6 +1129,19 @@ $("notificationBtn").onclick=async()=>{
 };
 $("refreshInsights").onclick=loadInsights;
 $("refreshAudit").onclick=loadInsights;
+async function deleteAuditEntry(id,all){
+ const en=document.documentElement.lang==="en";
+ const promptText=all?(en?"Delete ALL audit history? This cannot be undone.":"هل أنت متأكد من حذف جميع سجلات التدقيق؟ لا يمكن التراجع عن هذا الإجراء."):(en?"Delete this audit entry?":"هل تريد حذف سجل التدقيق المحدد؟");
+ if(!window.confirm(promptText))return;
+ try{
+  const response=await fetch("/api/data?action=audit-delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(all?{all:true}:{id})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||"تعذر حذف سجل التدقيق.");
+  await loadInsights();
+  msg(en?"Audit history deleted.":"تم حذف سجل التدقيق بنجاح.");
+ }catch(error){msg(error.message||"تعذر حذف سجل التدقيق.");}
+}
+$("deleteAllAudit").onclick=()=>deleteAuditEntry(null,true);
 $("refreshAnalytics").onclick=loadAnalytics;
 
 const TABS={Dash:["dashView","لوحة القيادة","نظرة شاملة على تواجد الفريق والكليات."],Day:["dayView","التسجيل اليومي","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد."],Emp:["empView","الموظفون وكلياتهم","أضف الموظفين وعدّل أسماءهم وحدد الكليات التي يتابعها كل موظف."],Rep:["repView","التقارير والإحصائيات","تقارير يومية وشهرية مع تصدير Excel وPDF."],Analytics:["analyticsView","مركز التحليلات الذكية","مؤشرات الالتزام والمقارنة وخريطة الزيارات وسجل التدقيق."],Settings:["settingsView","إدارة المستخدمين والصلاحيات","إدارة حسابات الفريق وتحديد صلاحيات كل مستخدم."]};
