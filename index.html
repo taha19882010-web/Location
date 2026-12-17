@@ -1071,6 +1071,7 @@ async function loadInsights(){
  }catch(error){
   const list=$("notificationList");if(list&&!list.childElementCount)list.append(h("div",{class:"notification-empty"},[error.message||"تعذر تحميل الإشعارات"]));
  }
+  applyAnalyticsSearch();
 }
 function workingDays(from,to){
  let total=0;
@@ -1223,7 +1224,7 @@ function applyPermissions(){
  const access={Dash:hasPermission("dashboardView"),Day:hasPermission("dailyView"),Emp:hasPermission("employeesView"),Rep:hasPermission("reportsView"),Analytics:hasPermission("reportsView"),Settings:sessionUser?.role==="admin"};
  for(const k of Object.keys(TABS)){const b=$("tab"+k);if(b)b.style.display=access[k]?"":"none";}
  $("addbtn").style.display=hasPermission("employeesEdit")?"":"none";
- $("newname").style.display=hasPermission("employeesEdit")?"":"none";
+
  $("rgo").style.display=access.Rep?"":"none";
  $("rxlsx").style.display=hasPermission("reportsExport")?"":"none";
  $("rpdf").style.display=hasPermission("reportsExport")?"":"none";
@@ -1256,14 +1257,14 @@ $("addbtn").onclick=openEmployeeModal;
 $("closeEmployeeModal").onclick=closeEmployeeModal;
 $("cancelEmployeeBtn").onclick=closeEmployeeModal;
 $("employeeModal").addEventListener("click",ev=>{if(ev.target===$("employeeModal"))closeEmployeeModal()});
-$("employeeNationalId").addEventListener("input",ev=>{ev.target.value=ev.target.value.replace(/\\D/g,"").slice(0,14)});
+$("employeeNationalId").addEventListener("input",ev=>{ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,14)});
 $("employeeForm").onsubmit=async ev=>{
  ev.preventDefault();if(!db||!hasPermission("employeesEdit"))return;
  const name=$("employeeName").value.trim(),nationalId=$("employeeNationalId").value.trim(),email=$("employeeEmail").value.trim().toLowerCase(),phone=$("employeePhone").value.trim();
  const out=$("employeeFormMessage");out.textContent="";
  if(!name){out.textContent="اكتب اسم الموظف.";return}
  if(!/^[0-9]{14}$/.test(nationalId)){out.textContent="الرقم القومي يجب أن يتكون من 14 رقمًا.";return}
- if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){out.textContent="اكتب بريدًا إلكترونيًا صحيحًا.";return}
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){out.textContent="اكتب بريدًا إلكترونيًا صحيحًا.";return}
  const duplicateId=emps.some(e=>String(e.nationalId||"").trim()===nationalId);
  if(duplicateId){out.textContent="هذا الرقم القومي مسجل لموظف آخر بالفعل.";return}
  if(email&&emps.some(e=>String(e.email||"").trim().toLowerCase()===email)){out.textContent="هذا البريد الإلكتروني مسجل بالفعل.";return}
