@@ -821,7 +821,7 @@ function drawReport(){
  const registeredForWork=rep.rows.filter(x=>x.date<=today&&x.status!=="off"&&new Date(x.date+"T12:00:00").getDay()<=4).length;
  const registered=rep.rows.length,missing=Math.max(0,expected-registeredForWork);
  const heading=rep.mode==="daily"?"التقرير اليومي":rep.mode==="custom"?"تقرير الفترة المحددة":"التقرير الشهري";
- out.append(h("div",{class:"hero"},[h("h2",{},[heading]),h("p",{},[rep.mode==="daily"?"التاريخ: "+rep.from:"الفترة: "+rep.from+" إلى "+rep.to]),h("p",{},["الموظفون: "+ids.length])]));
+ out.append(h("div",{class:"hero"},[h("h2",{},[heading]),h("p",{},[rep.mode==="daily"?"التاريخ: "+rep.from:"الفترة: "+rep.from+" إلى "+rep.to]),h("p",{},["إجمالي الموظفون: "+ids.length])]));
  const kpis=[["إجمالي التسجيلات",registered],["زيارات الكليات",totals.f],["في المكتب",totals.o],["في المنزل",totals.h],["إجازات",totals.t],["بدون تسجيل",missing]];
  out.append(h("div",{class:"kpi"},kpis.map(([l,n])=>h("div",{class:"k"},[h("span",{},[l]),h("b",{},[String(n)])]))));
  const summaryTable=tbl(["الموظف","في المكتب","زيارات الكليات","في المنزل","إجازة","ملفات مرفقة","إجمالي الأيام المسجلة"],ids.map(id=>{const a=A[id];return[empName(id),a.o,a.f,a.h,a.t,a.files,a.o+a.f+a.h+a.t]}));
