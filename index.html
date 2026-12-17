@@ -596,7 +596,7 @@ const ST={office:"في المكتب",faculty:"في الكلية",home:"في ال
 const $=id=>document.getElementById(id);
 const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
 let db=null,assets=null,dl=null,emps=[],allEmps=[],recs={},day=iso(new Date()),unsub=null,busy=false,sessionUser=null,userRows=[],insightsCache={notifications:[],audit:[],unread:0},analyticsRows=[];
-const msg=t=>{$("msg").textContent=t||""};
+let msgTimer=null;const msg=t=>{const el=$("msg");el.textContent=t||"";if(msgTimer)clearTimeout(msgTimer);if(t)msgTimer=setTimeout(()=>{el.textContent="";msgTimer=null},4500)};
 function h(tag,props,kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==="class")e.className=v;else if(k.startsWith("on"))e[k]=v;else if(typeof v==="boolean"){if(v)e.setAttribute(k,"");else e.removeAttribute(k)}else if(v!==null&&v!==undefined)e.setAttribute(k,v)}
  (kids||[]).forEach(c=>e.append(c));return e}
 
