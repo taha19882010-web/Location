@@ -752,7 +752,7 @@ async function runReport(){
  }catch(e){rm.textContent="مقدرتش أحمّل التقرير: "+(e.message||e.code||"")}
 }
 function reportEmployees(){
- const ids=rep.only?[rep.only]:emps.map(e=>e.id);
+ const ids=rep.only?[rep.only]:[...new Set([...emps.map(e=>e.id),...rep.rows.map(x=>x.emp)])];
  return ids.map(id=>({id,name:empName(id),rows:rep.rows.filter(x=>x.emp===id).sort((a,b)=>a.date.localeCompare(b.date))}));
 }
 function drawReport(){
@@ -765,7 +765,7 @@ function drawReport(){
  const expected=periodEnd<rep.from?0:ids.reduce((sum,id)=>{const leaveDates=new Set(rep.rows.filter(x=>x.emp===id&&x.status==="off"&&x.date>=rep.from&&x.date<=periodEnd&&new Date(x.date+"T12:00:00").getDay()<=4).map(x=>x.date));return sum+Math.max(0,workingDays(rep.from,periodEnd)-leaveDates.size)},0);
  const registeredForWork=rep.rows.filter(x=>x.date<=today&&x.status!=="off"&&new Date(x.date+"T12:00:00").getDay()<=4).length;
  const registered=rep.rows.length,missing=Math.max(0,expected-registeredForWork);
- const heading=rep.mode==="daily"?"التقرير اليومي":"التقرير الشهري";
+ const heading=rep.mode==="daily"?"التقرير اليومي":rep.mode==="custom"?"تقرير الفترة المحددة":"التقرير الشهري";
  out.append(h("div",{class:"hero"},[h("h2",{},[heading]),h("p",{},[rep.mode==="daily"?"التاريخ: "+rep.from:"الفترة: "+rep.from+" إلى "+rep.to]),h("p",{},["الموظفون المشمولون: "+ids.length])]));
  const kpis=[["إجمالي التسجيلات",registered],["زيارات الكليات",totals.f],["في المكتب",totals.o],["في المنزل",totals.h],["إجازات",totals.t],["بدون تسجيل",missing]];
  out.append(h("div",{class:"kpi"},kpis.map(([l,n])=>h("div",{class:"k"},[h("span",{},[l]),h("b",{},[String(n)])]))));
@@ -784,9 +784,13 @@ function exportExcel(){
  if(!rep){$("rmsg").textContent="اعرض التقرير أولًا.";return}
  if(!window.XLSX){$("rmsg").textContent="مكتبة تصدير Excel لم يتم تحميلها. حدّث الصفحة وحاول مرة أخرى.";return}
  const wb=XLSX.utils.book_new(),employees=reportEmployees();
- const summary=[["تقرير متابعة الفريق"],[rep.mode==="daily"?"التقرير اليومي":"التقرير الشهري"],["من",rep.from,"إلى",rep.to],[],["الموظف","التاريخ","اليوم","الحالة","الكلية / مكان التواجد","اسم الملف"]];
+ const summary=[["تقرير متابعة الفريق"],[rep.mode==="daily"?"التقرير اليومي":rep.mode==="custom"?"تقرير الفترة المحددة":"التقرير الشهري"],["من",rep.from,"إلى",rep.to],[],["الموظف","التاريخ","اليوم","الحالة","الكلية / مكان التواجد","اسم الملف"]];
  rep.rows.slice().sort((a,b)=>a.date.localeCompare(b.date)||empName(a.emp).localeCompare(empName(b.emp))).forEach(x=>summary.push([empName(x.emp),x.date,dayNames[new Date(x.date+"T12:00:00").getDay()],statusText(x),plc(x).join("، "),x.fileName||""]));
  const ws=XLSX.utils.aoa_to_sheet(summary);ws["!cols"]=[{wch:24},{wch:14},{wch:14},{wch:16},{wch:55},{wch:30}];XLSX.utils.book_append_sheet(wb,ws,"ملخص التقرير");
+ const facultyStats={};
+ rep.rows.filter(x=>x.status==="faculty").forEach(x=>plc(x).forEach(place=>{const item=facultyStats[place]||(facultyStats[place]={visits:0,employees:new Set(),last:""});item.visits++;item.employees.add(x.emp);if(x.date>item.last)item.last=x.date;}));
+ const facultySheet=[["الكلية","عدد الزيارات","عدد الموظفين","تاريخ آخر زيارة"],...Object.entries(facultyStats).sort((a,b)=>b[1].visits-a[1].visits).map(([place,v])=>[place,v.visits,v.employees.size,v.last])];
+ const fws=XLSX.utils.aoa_to_sheet(facultySheet);fws["!cols"]=[{wch:55},{wch:16},{wch:18},{wch:20}];XLSX.utils.book_append_sheet(wb,fws,"إحصائيات الكليات");
  employees.forEach(e=>{
   const rows=[["تقرير الموظف",e.name],["من",rep.from,"إلى",rep.to],[],["التاريخ","اليوم","الحالة","الكلية / مكان التواجد","الملف"]];
   const byDate=new Map(e.rows.map(x=>[x.date,x]));
