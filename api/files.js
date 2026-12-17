@@ -43,12 +43,14 @@ module.exports = async function handler(req, res) {
     if (user.role !== "admin" && user.permissions?.dailyEdit !== true) return send(res, 403, { error: "ليس لديك صلاحية رفع أو حذف الملفات." });
     if (req.method === "POST") {
       const file = await readUpload(req);
-      if (!/\.docx$/i.test(file.filename)) return send(res, 400, { error: "يسمح بملفات Word بصيغة DOCX فقط." });
+      const isDocx = /\.docx$/i.test(file.filename);
+      const isPdf = /\.pdf$/i.test(file.filename);
+      if (!isDocx && !isPdf) return send(res, 400, { error: "يسمح بملفات Word بصيغة DOCX أو PDF فقط." });
       const safe = file.filename.replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(-100);
       const blob = await put(`team-documents/${Date.now()}-${safe}`, file.buffer, {
         access: "public",
         addRandomSuffix: true,
-        contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        contentType: isPdf ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       });
       return send(res, 201, { id: blob.url, url: blob.url });
     }
