@@ -139,6 +139,13 @@ module.exports = async function handler(req, res) {
       }
       return send(res, 200, { notifications, audit, unread: notifications.filter(n => !n.read_at).length });
     }
+    if (req.method === "POST" && action === "notification-read-all") {
+      const result = await sql.query(
+        "UPDATE app_notifications SET read_at=COALESCE(read_at,NOW()) WHERE user_id=$1 AND read_at IS NULL",
+        [user.id]
+      );
+      return send(res, 200, { ok: true, updated: result?.count ?? null });
+    }
     if (req.method === "POST" && action === "notification-read") {
       const body = await bodyJson(req);
       const id = String(body.id || "");
