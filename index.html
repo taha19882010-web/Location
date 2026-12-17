@@ -340,7 +340,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة القيادة</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
 <div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
-<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><div class="notification-wrap"><button id="notificationBtn" class="header-control notification-control" type="button" aria-label="الإشعارات" title="الإشعارات">🔔<i id="notificationCount" style="display:none">0</i></button><div id="notificationPanel" class="notification-panel" hidden><div class="notification-panel-head"><strong>الإشعارات</strong><button type="button" id="refreshInsights">تحديث</button></div><div id="notificationList"></div></div></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
+<div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><div class="notification-wrap"><button id="notificationBtn" class="header-control notification-control" type="button" aria-label="الإشعارات" title="الإشعارات">🔔<i id="notificationCount" style="display:none">0</i></button><div id="notificationPanel" class="notification-panel" hidden><div class="notification-panel-head"><strong>الإشعارات</strong><div class="notification-panel-actions"><button type="button" id="markAllNotificationsRead">جعل الكل مقروء</button><button type="button" id="refreshInsights">تحديث</button></div></div><div id="notificationList"></div></div></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
 <div id="msg"></div>
 
 <section id="dashView">
@@ -1226,6 +1226,18 @@ $("notificationBtn").onclick=async()=>{
  const panel=$("notificationPanel");panel.hidden=!panel.hidden;
  if(!panel.hidden)await loadInsights();
 };
+$("markAllNotificationsRead").onclick=async()=>{
+ const button=$("markAllNotificationsRead"),en=document.documentElement.lang==="en";
+ button.disabled=true;
+ try{
+  const response=await fetch("/api/data?action=notification-read-all",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload.error||(en?"Could not mark notifications as read.":"تعذر تحديد الإشعارات كمقروءة."));
+  await loadInsights();
+  msg(en?"All notifications marked as read.":"تم تحديد كل الإشعارات كمقروءة.");
+ }catch(error){msg(error.message||"تعذر تحديث الإشعارات.");}
+ finally{button.disabled=false;}
+};
 $("refreshInsights").onclick=loadInsights;
 $("refreshAudit").onclick=loadInsights;
 async function deleteAuditEntry(id,all){
@@ -1419,7 +1431,7 @@ td{border-color:var(--skin-border)!important}
 :root[data-shape="soft"]{--skin-radius:26px}:root[data-shape="sharp"]{--skin-radius:12px}:root[data-shape="pill"]{--skin-radius:20px}
 @media(max-width:700px){main{padding:14px 12px 34px}nav{background:linear-gradient(100deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 72%,var(--skin-accent)))!important}nav button.p{box-shadow:inset 0 -3px 0 var(--skin-accent)!important}}
 @media(prefers-reduced-motion:reduce){html,body,nav,.tb,.hero,.k,.c,.card,.row,button,input,select,textarea{transition-duration:.01ms!important}.k:hover,.c:hover{transform:none}}
-</style>
+.notification-panel-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.notification-panel-actions button{font-size:.78rem;padding:5px 9px;min-height:32px;border-radius:9px}.notification-panel-actions #markAllNotificationsRead{background:color-mix(in srgb,var(--skin-accent) 13%,var(--card));border-color:var(--skin-border);color:var(--tx)}.notification-panel-actions button:disabled{opacity:.55;cursor:wait}@media(max-width:480px){.notification-panel-head{align-items:flex-start;gap:8px}.notification-panel-actions{justify-content:flex-end}}</style>
 <script id="living-theme-rotator">
 (()=>{const root=document.documentElement;const skins=["ocean","emerald","sunset","berry","ruby","gold"];const shapes=["soft","sharp","pill"];let i=0;const apply=()=>{const skin=skins[i%skins.length];root.dataset.skin=skin;root.dataset.shape=shapes[i%shapes.length];const meta=document.querySelector('meta[name="theme-color"]');if(meta){const colors={ocean:"#12345b",emerald:"#064e3b",sunset:"#7c2d12",berry:"#581c87",ruby:"#881337",gold:"#713f12"};meta.setAttribute("content",colors[skin]);}i=(i+1)%skins.length;};apply();window.setInterval(apply,3600000);})();
 </script>
