@@ -276,6 +276,11 @@ module.exports = async function handler(req, res) {
         if (collection === "employees") {
           const old = await sql.query("SELECT data FROM employees WHERE id=$1 LIMIT 1",[id]);
           label = old[0]?.data?.name || id;
+          const linked = await sql.query("SELECT id FROM app_users WHERE employee_id=$1 LIMIT 1",[id]);
+          if (linked[0]) return send(res,409,{error:"لا يمكن أرشفة الموظف قبل فك ربط جميع حسابات المستخدمين المرتبطة به."});
+          await sql.query("UPDATE employees SET data=jsonb_set(COALESCE(data,'{}'::jsonb),'{archivedAt}',to_jsonb(NOW()::text),true),updated_at=NOW() WHERE id=$1",[id]);
+          await recordAudit(sql,user,"archive","employee",id,{label:"أرشفة الموظف "+label+" مع الاحتفاظ بسجلاته"});
+          return send(res,200,{ok:true,archived:true});
         } else {
           const old = await sql.query("SELECT data FROM records WHERE id=$1 LIMIT 1",[id]);
           label = old[0]?.data?.emp || id;
@@ -290,6 +295,13 @@ module.exports = async function handler(req, res) {
         data = { ...(current[0]?.data || {}), ...(body.patch || {}) };
       }
       if (!data || typeof data !== "object" || Array.isArray(data)) return send(res, 400, { error: "محتوى السجل غير صحيح." });
+      if (collection === "employees" && data.name) {
+        const duplicate = await sql.query(
+          "SELECT id FROM employees WHERE id<>$2 AND COALESCE(data->>'archivedAt','')='' AND regexp_replace(lower(trim(COALESCE(data->>'name',''))),'\\s+',' ','g')=regexp_replace(lower(trim($1)),'\\s+',' ','g') LIMIT 1",
+          [String(data.name).trim(),id]
+        );
+        if (duplicate[0]) return send(res,409,{error:"يوجد موظف مسجل بهذا الاسم بالفعل. راجع قائمة الموظفين قبل الإضافة."});
+      }
       if (collection === "records") {
         if (!isAdmin(user) && String(data.emp || "") !== user.employee_id) return send(res, 403, { error: "لا يمكنك حفظ تسجيل لموظف آخر." });
         const date = String(data.date || "");
