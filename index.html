@@ -1115,7 +1115,8 @@ function applyAnalyticsSearch(){
 }
 $("analyticsSearch").addEventListener("input",applyAnalyticsSearch);
 $("clearAnalyticsSearch").onclick=()=>{$("analyticsSearch").value="";applyAnalyticsSearch();$("analyticsSearch").focus()};
-\nasync function loadAnalytics(){
+
+async function loadAnalytics(){
  if(!db||!hasPermission("reportsView"))return;
  const now=new Date(),today=iso(now),monthStart=iso(new Date(now.getFullYear(),now.getMonth(),1));
  const prevStart=iso(new Date(now.getFullYear(),now.getMonth()-1,1)),prevLastDay=new Date(now.getFullYear(),now.getMonth(),0).getDate(),prevEnd=iso(new Date(now.getFullYear(),now.getMonth()-1,Math.min(now.getDate(),prevLastDay)));
