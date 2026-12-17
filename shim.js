@@ -34,8 +34,9 @@
     const note = first
       ? "أنشئ الحساب الأول لتأمين منظومة متابعة الفريق."
       : "سجّل الدخول للوصول إلى لوحة التحكم ومتابعة حركة الفريق.";
-    const d = overlay('<div class="auth-shell"><section class="auth-art"><div class="auth-orbit orbit-one"></div><div class="auth-orbit orbit-two"></div><div class="auth-brand"><span>◈</span><div><strong>منظومة متابعة الفريق</strong><small>إدارة ذكية.. رؤية أوضح</small></div></div><div class="auth-hero-copy"><div class="auth-gold"></div><div class="auth-kicker">منصة الإدارة والمتابعة اليومية</div><h2>كل تفاصيل فريقك،<br><em>في مكان واحد.</em></h2><p>تابع تواجد الموظفين، ونظّم زيارات الكليات، واطّلع على مؤشرات الأداء من خلال تجربة عمل أكثر سهولة ووضوحاً.</p><div class="auth-highlights"><span><b>✦</b> متابعة لحظية</span><span><b>◈</b> تقارير منظمة</span><span><b>✓</b> دخول آمن</span></div></div><div class="auth-foot"><span class="auth-live-dot"></span> نظام متابعة الفريق <i>•</i> بيئة عمل موحدة وآمنة</div></section><section class="auth-panel"><div class="auth-panel-glow"></div><form id="lf" class="auth-form"><div class="auth-welcome"><span class="auth-welcome-icon">✦</span><span>أهلاً بك من جديد</span></div><h1>' + title + '</h1><div class="auth-note">' + note + '</div><label for="lu">اسم المستخدم</label><div class="auth-input-wrap"><span>♙</span><input id="lu" autocomplete="username" placeholder="أدخل اسم المستخدم" required></div><label for="lp">كلمة المرور</label><div class="auth-input-wrap"><span>▣</span><input id="lp" type="password" autocomplete="' + (first ? "new-password" : "current-password") + '" placeholder="أدخل كلمة المرور" minlength="10" required></div><div id="lm" class="auth-error"></div><button type="submit"><span>' + (first ? "إنشاء الحساب والدخول" : "تسجيل الدخول") + '</span><b>←</b></button><div class="auth-secure"><span>✓</span> بياناتك محمية، وجلسة الدخول آمنة</div></form><div class="auth-panel-footer">منظومة متابعة الفريق <span>© 2026 ATM</span></div></section></div>');
-    d.querySelector("#lf").onsubmit = async ev => {
+    const d = overlay('<div class="auth-shell"><section class="auth-art"><div class="auth-orbit orbit-one"></div><div class="auth-orbit orbit-two"></div><div class="auth-brand"><span>◈</span><div><strong>منظومة متابعة الفريق</strong><small>إدارة ذكية.. رؤية أوضح</small></div></div><div class="auth-hero-copy"><div class="auth-gold"></div><div class="auth-kicker">منصة الإدارة والمتابعة اليومية</div><h2>كل تفاصيل فريقك،<br><em>في مكان واحد.</em></h2><p>تابع تواجد الموظفين، ونظّم زيارات الكليات، واطّلع على مؤشرات الأداء من خلال تجربة عمل أكثر سهولة ووضوحاً.</p><div class="auth-highlights"><span><b>✦</b> متابعة لحظية</span><span><b>◈</b> تقارير منظمة</span><span><b>✓</b> دخول آمن</span></div></div><div class="auth-showcase-slot"></div><div class="auth-foot"><span class="auth-live-dot"></span> نظام متابعة الفريق <i>•</i> بيئة عمل موحدة وآمنة</div></section><section class="auth-panel"><div class="auth-panel-glow"></div><form id="lf" class="auth-form"><div class="auth-welcome"><span class="auth-welcome-icon">✦</span><span>أهلاً بك من جديد</span></div><h1>' + title + '</h1><div class="auth-note">' + note + '</div><label for="lu">اسم المستخدم</label><div class="auth-input-wrap"><span>♙</span><input id="lu" autocomplete="username" placeholder="أدخل اسم المستخدم" required></div><label for="lp">كلمة المرور</label><div class="auth-input-wrap"><span>▣</span><input id="lp" type="password" autocomplete="' + (first ? "new-password" : "current-password") + '" placeholder="أدخل كلمة المرور" minlength="10" required></div><div id="lm" class="auth-error"></div><button type="submit"><span>' + (first ? "إنشاء الحساب والدخول" : "تسجيل الدخول") + '</span><b>←</b></button><div class="auth-secure"><span>✓</span> بياناتك محمية، وجلسة الدخول آمنة</div></form><div class="auth-panel-footer">منظومة متابعة الفريق <span>© 2026 ATM</span></div></section></div>');
+    mountShowcase(d.querySelector(".auth-showcase-slot"), "login");
+     d.querySelector("#lf").onsubmit = async ev => {
       ev.preventDefault();
       const button = d.querySelector("button");
       const username = d.querySelector("#lu").value.trim();
@@ -56,6 +57,76 @@
       }
     };
   }
+  function mountShowcase(host, mode) {
+    if (!host || host.dataset.ready === "1") return;
+    host.dataset.ready = "1";
+    if (!document.getElementById("teamShowcaseStyles")) {
+      const style = document.createElement("style");
+      style.id = "teamShowcaseStyles";
+      style.textContent = `
+        .team-showcase{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(198,160,74,.28);border-radius:19px;background:linear-gradient(135deg,#102b4e,#173b68 72%,#28527b);color:#fff;box-shadow:0 16px 38px rgba(16,43,78,.16)}
+        .team-showcase.login-showcase{width:min(590px,100%);margin:24px 0 18px;background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.16);box-shadow:none;backdrop-filter:blur(10px)}
+        .team-showcase:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.13;background-image:linear-gradient(rgba(255,255,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.25) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(120deg,#000,transparent 82%)}
+        .showcase-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 20px 0}
+        .showcase-head strong{font-size:.9rem;font-weight:900}.showcase-head small{display:block;color:#c8d6e6;font-size:.72rem;margin-top:2px}
+        .showcase-live{display:inline-flex;align-items:center;gap:6px;color:#e8d39c;font-size:.68rem;font-weight:800;white-space:nowrap}
+        .showcase-live:before{content:"";width:7px;height:7px;border-radius:50%;background:#64d6a6;box-shadow:0 0 0 4px rgba(100,214,166,.13)}
+        .showcase-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.86fr);align-items:center;gap:18px;padding:16px 20px 18px}
+        .showcase-copy{min-width:0;animation:showcaseCopyIn .5s both}
+        .showcase-kicker{display:inline-flex;padding:5px 9px;border-radius:30px;background:rgba(214,173,69,.16);color:#f0d48b;font-size:.68rem;font-weight:800;margin-bottom:8px}
+        .showcase-copy h3{margin:0 0 6px;color:#fff;font-size:clamp(1rem,2vw,1.25rem);font-weight:900}
+        .showcase-copy p{margin:0;color:#d5e1ef;font-size:.77rem;line-height:1.9}
+        .showcase-preview{position:relative;min-height:126px;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:0 12px 26px rgba(0,0,0,.12);animation:showcasePreviewIn .65s both}
+        .preview-top{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
+        .preview-brand{display:flex;align-items:center;gap:6px;font-size:.63rem;font-weight:900;color:#fff}
+        .preview-mark{width:17px;height:17px;border-radius:5px;background:linear-gradient(145deg,#f0d58a,#bd8d37);display:grid;place-items:center;color:#102b4e;font-size:.6rem}
+        .preview-dots{display:flex;gap:3px}.preview-dots i{width:4px;height:4px;border-radius:50%;background:#e4c879}
+        .preview-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+        .preview-metric{padding:8px 6px;border:1px solid rgba(255,255,255,.13);border-radius:8px;background:rgba(5,20,40,.22)}
+        .preview-metric b{display:block;font-size:1rem;line-height:1.3;color:#f1d58d}.preview-metric span{display:block;font-size:.53rem;color:#d9e5f0;white-space:nowrap}
+        .preview-lines{display:grid;gap:6px;margin-top:9px}.preview-line{height:6px;border-radius:9px;background:rgba(255,255,255,.17);overflow:hidden}.preview-line i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#d0ad60,#69c9a0)}
+        .showcase-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px 15px}
+        .showcase-dots{display:flex;align-items:center;gap:6px}.showcase-dots button{width:7px;min-width:7px;height:7px;min-height:7px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.35);transition:width .25s,background .25s}.showcase-dots button[aria-current="true"]{width:22px;background:#e0bd6a}
+        .showcase-arrows{display:flex;gap:6px}.showcase-arrows button{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);color:#fff;font-size:1rem}
+        .team-showcase.dashboard-showcase{margin:0 0 20px}.dashboard-showcase .showcase-body{grid-template-columns:minmax(0,1.1fr) minmax(220px,.8fr);padding:18px 22px}.dashboard-showcase .showcase-preview{min-height:145px}
+        @keyframes showcaseCopyIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes showcasePreviewIn{from{opacity:0;transform:translateX(-10px) scale(.98)}to{opacity:1;transform:translateX(0) scale(1)}}
+        @media(max-width:760px){.showcase-body,.dashboard-showcase .showcase-body{grid-template-columns:1fr;gap:12px;padding:13px 14px 15px}.showcase-preview{min-height:112px}.showcase-head{padding:13px 14px 0}.showcase-foot{padding:0 14px 13px}.team-showcase.login-showcase{margin:18px 0 14px}.dashboard-showcase .showcase-preview{min-height:125px}}
+        @media(prefers-reduced-motion:reduce){.team-showcase *{animation:none!important;transition:none!important}}
+      `;
+      document.head.append(style);
+    }
+    const slides = [
+      {tag:"متابعة لحظية",title:"كل فريقك في صورة واحدة",desc:"تابع أعداد الموظفين وحالات التواجد ومؤشرات اليوم من لوحة قيادة موحدة.",a:"24",b:"18",c:"6",labels:["موظف","في المكتب","في الكليات"],bars:[82,64,38]},
+      {tag:"التسجيل اليومي",title:"تسجيل واضح وسريع",desc:"استعراض حالات المكتب والكلية والمنزل والإجازات، مع البحث والوصول السريع للموظف.",a:"12",b:"8",c:"4",labels:["مكتب","كلية","منزل"],bars:[70,54,34]},
+      {tag:"متابعة الزيارات",title:"زيارات الكليات في مكانها",desc:"نظّم جهات الزيارة وسجّل تفاصيل المتابعة واربط الملفات بالسجلات اليومية.",a:"16",b:"9",c:"7",labels:["زيارة","جهة","ملف"],bars:[88,58,42]},
+      {tag:"التقارير والتحليلات",title:"قرارات مبنية على بيانات",desc:"راجع التقارير اليومية والشهرية والفترات المخصصة، وقارن الأداء ومؤشرات الالتزام.",a:"92%",b:"31",c:"4",labels:["التزام","تقرير","مؤشر"],bars:[92,76,48]}
+    ];
+    host.className = "team-showcase " + (mode === "login" ? "login-showcase" : "dashboard-showcase");
+    host.innerHTML = '<div class="showcase-head"><div><strong>استكشف منظومة متابعة الفريق</strong><small>عرض تفاعلي لأهم الشاشات والمميزات</small></div><span class="showcase-live">عرض متحرك</span></div><div class="showcase-body"><div class="showcase-copy"><span class="showcase-kicker"></span><h3></h3><p></p></div><div class="showcase-preview"><div class="preview-top"><div class="preview-brand"><span class="preview-mark">◈</span> TEAM TRACKING</div><div class="preview-dots"><i></i><i></i><i></i></div></div><div class="preview-metrics"></div><div class="preview-lines"><div class="preview-line"><i></i></div><div class="preview-line"><i></i></div><div class="preview-line"><i></i></div></div></div></div><div class="showcase-foot"><div class="showcase-dots"></div><div class="showcase-arrows"><button type="button" data-prev aria-label="الشريحة السابقة">‹</button><button type="button" data-next aria-label="الشريحة التالية">›</button></div></div>';
+    const kicker=host.querySelector(".showcase-kicker"), title=host.querySelector(".showcase-copy h3"), desc=host.querySelector(".showcase-copy p");
+    const metrics=host.querySelector(".preview-metrics"), bars=host.querySelectorAll(".preview-line i"), dots=host.querySelector(".showcase-dots");
+    let current=0,timer=null;
+    slides.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","عرض الشريحة "+(i+1));b.addEventListener("click",()=>{show(i);start()});dots.append(b)});
+    function show(index){
+      current=(index+slides.length)%slides.length;const s=slides[current];
+      kicker.textContent=s.tag;title.textContent=s.title;desc.textContent=s.desc;
+      metrics.innerHTML=s.labels.map((label,i)=>'<div class="preview-metric"><b>'+[s.a,s.b,s.c][i]+'</b><span>'+label+'</span></div>').join("");
+      bars.forEach((bar,i)=>bar.style.width=s.bars[i]+"%");
+      [...dots.children].forEach((dot,i)=>dot.setAttribute("aria-current",i===current?"true":"false"));
+      host.querySelector(".showcase-copy").style.animation="none";host.querySelector(".showcase-preview").style.animation="none";
+      requestAnimationFrame(()=>{host.querySelector(".showcase-copy").style.animation="";host.querySelector(".showcase-preview").style.animation=""});
+    }
+    const stop=()=>{if(timer){clearInterval(timer);timer=null}};
+    const start=()=>{stop();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)timer=setInterval(()=>show(current+1),5600)};
+    host.querySelector("[data-prev]").addEventListener("click",()=>{show(current-1);start()});
+    host.querySelector("[data-next]").addEventListener("click",()=>{show(current+1);start()});
+    host.addEventListener("mouseenter",stop);host.addEventListener("mouseleave",start);
+    host.addEventListener("focusin",stop);host.addEventListener("focusout",start);
+    document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
+    show(0);start();
+  }
+
   function addLogout() {
     const badge = document.getElementById("userBadge");
     const name = document.getElementById("currentUserName");
