@@ -302,6 +302,13 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 .user-perm-count{color:var(--mu);font-size:.8rem}
 @media(max-width:700px){.settings-fields,.permission-list{grid-template-columns:1fr}.settings-fields label:last-child{grid-column:auto}}
 
+
+.analytics-search-results{display:grid;gap:8px;margin-top:12px;max-height:420px;overflow:auto}
+.analytics-search-results[hidden]{display:none!important}
+.analytics-search-result{display:grid;gap:3px;padding:11px 13px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.analytics-search-result strong{color:var(--tx);font-size:.9rem}
+.analytics-search-result span,.analytics-search-result small,.analytics-search-empty{color:var(--mu);font-size:.82rem}
+.analytics-search-empty{padding:12px}
 </style>
 <link rel="stylesheet" href="/refresh-theme.css?v=1">
 <style id="employee-and-analytics-search-styles">
@@ -358,8 +365,8 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
    <div class="employee-form-grid">
     <label>اسم الموظف بالكامل<input id="employeeName" required maxlength="150" autocomplete="name" placeholder="الاسم رباعي"></label>
     <label>الرقم القومي<input id="employeeNationalId" required inputmode="numeric" pattern="[0-9]{14}" minlength="14" maxlength="14" autocomplete="off" placeholder="14 رقمًا"></label>
-    <label>البريد الإلكتروني<input id="employeeEmail" type="email" maxlength="180" autocomplete="email" placeholder="name@example.com"></label>
-    <label>رقم التليفون<input id="employeePhone" type="tel" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+    <label>البريد الإلكتروني<input id="employeeEmail" type="email" required maxlength="180" autocomplete="email" placeholder="name@example.com"></label>
+    <label>رقم التليفون<input id="employeePhone" type="tel" required pattern="[0-9+() -]{8,20}" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
    </div>
    <div id="employeeFormMessage" class="employee-form-message" aria-live="polite"></div>
    <div class="employee-form-actions"><button class="p" type="submit" id="saveEmployeeBtn">حفظ بيانات الموظف</button><button type="button" id="cancelEmployeeBtn">إلغاء</button></div>
@@ -395,7 +402,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 </section>
 <section id="analyticsView" style="display:none">
  <div class="hero analytics-hero"><h2>مركز التحليلات الذكية</h2><p>مؤشرات الالتزام، مقارنة الأداء، خريطة الزيارات، وسجل التدقيق الإداري.</p><button type="button" id="refreshAnalytics">تحديث التحليلات</button></div>
- <div class="analytics-search-bar"><label for="analyticsSearch">بحث شامل في الإحصائيات</label><div class="analytics-search-control"><span aria-hidden="true">⌕</span><input id="analyticsSearch" type="search" placeholder="ابحث باسم الموظف أو الكلية أو الحالة أو التاريخ أو العملية..."><button type="button" id="clearAnalyticsSearch">مسح</button></div><small id="analyticsSearchCount" aria-live="polite">اكتب كلمة للبحث في جميع أقسام الإحصائيات.</small></div>
+ <div class="analytics-search-bar"><label for="analyticsSearch">بحث شامل في الإحصائيات</label><div class="analytics-search-control"><span aria-hidden="true">⌕</span><input id="analyticsSearch" type="search" placeholder="ابحث باسم الموظف أو الكلية أو الحالة أو التاريخ أو العملية..."><button type="button" id="clearAnalyticsSearch">مسح</button></div><small id="analyticsSearchCount" aria-live="polite">اكتب كلمة للبحث في الموظفين والكليات والحالات والتواريخ والعمليات.</small><div id="analyticsSearchResults" class="analytics-search-results" hidden></div></div>
  <div class="analytics-section">
   <div class="section-heading"><div><h3>مؤشر الالتزام بالتسجيل</h3><p>نسبة الأيام التي تم تسجيل حالة الموظف فيها خلال أيام العمل من الأحد إلى الخميس.</p></div><span class="analytics-period" id="compliancePeriod">هذا الشهر</span></div>
   <div class="analytics-summary">
@@ -1086,7 +1093,7 @@ function monthLabel(date){
 
 function applyAnalyticsSearch(){
  const input=$("analyticsSearch");if(!input)return;
- const q=norm(input.value.trim()),count=$("analyticsSearchCount");
+ const q=norm(input.value.trim()),count=$("analyticsSearchCount"),results=$("analyticsSearchResults");
  const groups=[
   ["#complianceList",".compliance-row"],
   ["#compareSummary",".compare-card"],
@@ -1104,14 +1111,31 @@ function applyAnalyticsSearch(){
  const placeSelect=$("mapPlaceSelect");
  if(placeSelect){
   let selectedVisible=false,firstVisible="";
-  [...placeSelect.options].forEach((option,index)=>{
+  [...placeSelect.options].forEach(option=>{
    const match=!q||norm(option.textContent||"").includes(q);
    option.hidden=!match;
    if(match&&option.value){if(!firstVisible)firstVisible=option.value;if(option.value===placeSelect.value)selectedVisible=true}
   });
   if(q&&!selectedVisible&&firstVisible){placeSelect.value=firstVisible;placeSelect.dispatchEvent(new Event("change"))}
  }
- if(count)count.textContent=q?(shown+" نتيجة ظاهرة من "+total+" عنصر مطابق لأقسام الإحصائيات."):"اكتب كلمة للبحث في الموظفين والكليات والمقارنات وسجل التدقيق.";
+ let recordMatches=[];
+ if(q)recordMatches=(analyticsRows||[]).filter(row=>{
+  const searchable=[empName(row.emp),row.date,ST[row.status]||row.status,plc(row).join(" "),row.status].join(" ");
+  return norm(searchable).includes(q);
+ }).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(results){
+  results.replaceChildren();results.hidden=!q;
+  if(q&&!recordMatches.length)results.append(h("div",{class:"analytics-search-empty"},["لا توجد تسجيلات مطابقة في الفترة المتاحة."]));
+  recordMatches.slice(0,40).forEach(row=>{
+   const place=plc(row).join("، ");
+   results.append(h("article",{class:"analytics-search-result"},[
+    h("strong",{},[empName(row.emp)]),
+    h("span",{},[row.date+" · "+(ST[row.status]||row.status||"—")]),
+    ...(place?[h("small",{},["جهة الزيارة: "+place])]:[])
+   ]));
+  });
+ }
+ if(count)count.textContent=q?(recordMatches.length+" تسجيل مطابق · "+shown+" عنصر ظاهر في أقسام الإحصائيات."):"اكتب كلمة للبحث في الموظفين والكليات والحالات والتواريخ والعمليات.";
 }
 $("analyticsSearch").addEventListener("input",applyAnalyticsSearch);
 $("clearAnalyticsSearch").onclick=()=>{$("analyticsSearch").value="";applyAnalyticsSearch();$("analyticsSearch").focus()};
