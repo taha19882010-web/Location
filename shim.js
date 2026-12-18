@@ -128,7 +128,7 @@
       const langButton=d.querySelector("#authLanguageToggle");if(langButton){langButton.textContent=en?"العربية":"EN";langButton.title=en?"Switch to Arabic":"Switch to English";}
       const footer=d.querySelector(".auth-panel-footer");if(footer)footer.firstChild.textContent=tr("منظومة متابعة الفريق")+" ";
     };
-    d.querySelector("#authLanguageToggle").addEventListener("click",()=>{authLang=authLang==="ar"?"en":"ar";localStorage.setItem("appLang",authLang);applyAuthLanguage();});
+    d.querySelector("#authLanguageToggle").addEventListener("click",()=>{authLang=authLang==="ar"?"en":"ar";localStorage.setItem("appLang",authLang);applyAuthLanguage();window.dispatchEvent(new Event("app-language-change"));});
     applyAuthLanguage();
     const passwordInput = d.querySelector("#lp");
     const passwordToggle = d.querySelector("#toggleLoginPassword");
@@ -203,6 +203,9 @@
       `;
       document.head.append(style);
     }
+    const showcaseTranslations = {"استكشف منظومة متابعة الفريق":"Explore the Team Tracking System","عرض تفاعلي لأهم الشاشات والمميزات":"Interactive tour of key screens and features","عرض متحرك":"LIVE DEMO","متابعة لحظية":"Real-time Tracking","كل فريقك في صورة واحدة":"Your Entire Team at a Glance","تابع أعداد الموظفين وحالات التواجد ومؤشرات اليوم من لوحة قيادة موحدة.":"Track employee counts, attendance statuses, and daily indicators from one unified dashboard.","موظف":"Employees","في المكتب":"In Office","في الكليات":"At Faculties","التسجيل اليومي":"Daily Attendance","تسجيل واضح وسريع":"Simple, Fast Check-in","استعراض حالات المكتب والكلية والمنزل والإجازات، مع البحث والوصول السريع للموظف.":"Review office, faculty, home, and leave statuses, with quick employee search and access.","مكتب":"Office","كلية":"Faculty","منزل":"Home","متابعة الزيارات":"Visit Tracking","زيارات الكليات في مكانها":"Faculty Visits, Organized","نظّم جهات الزيارة وسجّل تفاصيل المتابعة واربط الملفات بالسجلات اليومية.":"Organize visit destinations, record follow-up details, and attach files to daily records.","زيارة":"Visits","جهة":"Destinations","ملف":"Files","التقارير والتحليلات":"Reports & Analytics","قرارات مبنية على بيانات":"Data-Driven Decisions","راجع التقارير اليومية والشهرية والفترات المخصصة، وقارن الأداء ومؤشرات الالتزام.":"Review daily, monthly, and custom-period reports, and compare performance and compliance indicators.","التزام":"Compliance","تقرير":"Reports","مؤشر":"Metrics","الشريحة السابقة":"Previous slide","الشريحة التالية":"Next slide"};
+    const showcaseLang = () => localStorage.getItem("appLang")==="en" ? "en" : "ar";
+    const showcaseText = value => showcaseLang()==="en" ? (showcaseTranslations[value]||value) : (Object.entries(showcaseTranslations).find(([,en])=>en===value)?.[0]||value);
     const slides = [
       {tag:"متابعة لحظية",title:"كل فريقك في صورة واحدة",desc:"تابع أعداد الموظفين وحالات التواجد ومؤشرات اليوم من لوحة قيادة موحدة.",a:"24",b:"18",c:"6",labels:["موظف","في المكتب","في الكليات"],bars:[82,64,38]},
       {tag:"التسجيل اليومي",title:"تسجيل واضح وسريع",desc:"استعراض حالات المكتب والكلية والمنزل والإجازات، مع البحث والوصول السريع للموظف.",a:"12",b:"8",c:"4",labels:["مكتب","كلية","منزل"],bars:[70,54,34]},
@@ -210,15 +213,21 @@
       {tag:"التقارير والتحليلات",title:"قرارات مبنية على بيانات",desc:"راجع التقارير اليومية والشهرية والفترات المخصصة، وقارن الأداء ومؤشرات الالتزام.",a:"92%",b:"31",c:"4",labels:["التزام","تقرير","مؤشر"],bars:[92,76,48]}
     ];
     host.className = "team-showcase " + (mode === "login" ? "login-showcase" : "dashboard-showcase");
-    host.innerHTML = '<div class="showcase-head"><div><strong>استكشف منظومة متابعة الفريق</strong><small>عرض تفاعلي لأهم الشاشات والمميزات</small></div><span class="showcase-live">عرض متحرك</span></div><div class="showcase-body"><div class="showcase-copy"><span class="showcase-kicker"></span><h3></h3><p></p></div><div class="showcase-preview"><div class="preview-top"><div class="preview-brand"><span class="preview-mark">◈</span> TEAM TRACKING</div><div class="preview-dots"><i></i><i></i><i></i></div></div><div class="preview-metrics"></div><div class="preview-lines"><div class="preview-line"><i></i></div><div class="preview-line"><i></i></div><div class="preview-line"><i></i></div></div></div></div><div class="showcase-foot"><div class="showcase-dots"></div><div class="showcase-arrows"><button type="button" data-prev aria-label="الشريحة السابقة">‹</button><button type="button" data-next aria-label="الشريحة التالية">›</button></div></div>';
+    host.innerHTML = '<div class="showcase-head"><div><strong data-showcase-heading></strong><small data-showcase-subheading></small></div><span class="showcase-live" data-showcase-live></span></div><div class="showcase-body"><div class="showcase-copy"><span class="showcase-kicker"></span><h3></h3><p></p></div><div class="showcase-preview"><div class="preview-top"><div class="preview-brand"><span class="preview-mark">◈</span> TEAM TRACKING</div><div class="preview-dots"><i></i><i></i><i></i></div></div><div class="preview-metrics"></div><div class="preview-lines"><div class="preview-line"><i></i></div><div class="preview-line"><i></i></div><div class="preview-line"><i></i></div></div></div></div><div class="showcase-foot"><div class="showcase-dots"></div><div class="showcase-arrows"><button type="button" data-prev aria-label="الشريحة السابقة">‹</button><button type="button" data-next aria-label="الشريحة التالية">›</button></div></div>';
+    host.querySelector("[data-showcase-heading]").textContent=showcaseText("استكشف منظومة متابعة الفريق");
+    host.querySelector("[data-showcase-subheading]").textContent=showcaseText("عرض تفاعلي لأهم الشاشات والمميزات");
+    host.querySelector("[data-showcase-live]").textContent=showcaseText("عرض متحرك");
+    host.dir=showcaseLang()==="en"?"ltr":"rtl";
+    host.querySelector("[data-prev]").setAttribute("aria-label",showcaseText("الشريحة السابقة"));
+    host.querySelector("[data-next]").setAttribute("aria-label",showcaseText("الشريحة التالية"));
     const kicker=host.querySelector(".showcase-kicker"), title=host.querySelector(".showcase-copy h3"), desc=host.querySelector(".showcase-copy p");
     const metrics=host.querySelector(".preview-metrics"), bars=host.querySelectorAll(".preview-line i"), dots=host.querySelector(".showcase-dots");
     let current=0,timer=null;
     slides.forEach((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","عرض الشريحة "+(i+1));b.addEventListener("click",()=>{show(i);start()});dots.append(b)});
     function show(index){
       current=(index+slides.length)%slides.length;const s=slides[current];
-      kicker.textContent=s.tag;title.textContent=s.title;desc.textContent=s.desc;
-      metrics.innerHTML=s.labels.map((label,i)=>'<div class="preview-metric"><b>'+[s.a,s.b,s.c][i]+'</b><span>'+label+'</span></div>').join("");
+      kicker.textContent=showcaseText(s.tag);title.textContent=showcaseText(s.title);desc.textContent=showcaseText(s.desc);
+      metrics.innerHTML=s.labels.map((label,i)=>'<div class="preview-metric"><b>'+[s.a,s.b,s.c][i]+'</b><span>'+showcaseText(label)+'</span></div>').join("");
       bars.forEach((bar,i)=>bar.style.width=s.bars[i]+"%");
       [...dots.children].forEach((dot,i)=>dot.setAttribute("aria-current",i===current?"true":"false"));
       host.querySelector(".showcase-copy").style.animation="none";host.querySelector(".showcase-preview").style.animation="none";
@@ -232,6 +241,15 @@
     host.addEventListener("focusin",stop);host.addEventListener("focusout",start);
     document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
     show(0);start();
+    window.addEventListener("app-language-change",()=>{
+      host.dir=showcaseLang()==="en"?"ltr":"rtl";
+      host.querySelector("[data-showcase-heading]").textContent=showcaseText("استكشف منظومة متابعة الفريق");
+      host.querySelector("[data-showcase-subheading]").textContent=showcaseText("عرض تفاعلي لأهم الشاشات والمميزات");
+      host.querySelector("[data-showcase-live]").textContent=showcaseText("عرض متحرك");
+      host.querySelector("[data-prev]").setAttribute("aria-label",showcaseText("الشريحة السابقة"));
+      host.querySelector("[data-next]").setAttribute("aria-label",showcaseText("الشريحة التالية"));
+      show(current);
+    });
   }
 
   function addLogout() {
