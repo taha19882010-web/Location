@@ -397,6 +397,8 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
   <label id="rfromWrap" style="display:none">من تاريخ <input type="date" id="rfrom"></label>
   <label id="rtoWrap" style="display:none">إلى تاريخ <input type="date" id="rto"></label>
   <select id="remp"><option value="">كل الموظفين</option></select>
+  <select id="rstatus"><option value="">كل الحالات</option><option value="office">في المكتب</option><option value="faculty">في الكلية</option><option value="home">في المنزل</option><option value="off">إجازة</option></select>
+  <select id="rfaculty"><option value="">كل الكليات</option></select>
   <button class="p" id="rgo">عرض التقرير</button>
  </div>
  <div class="bar"><button id="rxlsx">تصدير Excel</button><button id="rpdf">طباعة / PDF</button></div>
@@ -916,8 +918,10 @@ function tbl(head,rows){return h("div",{class:"tw"},[h("table",{},[h("thead",{},
 function statusText(x){return ST[x.status]||"—"}
 function dateRange(from,to){const a=[];for(let d=new Date(from+"T12:00:00");d<=new Date(to+"T12:00:00");d.setDate(d.getDate()+1))a.push(iso(d));return a}
 function setReportMode(){const m=$("rmode").value;$("rmonthWrap").style.display=m==="monthly"?"":"none";$("rdateWrap").style.display=m==="daily"?"":"none";$("rfromWrap").style.display=m==="custom"?"":"none";$("rtoWrap").style.display=m==="custom"?"":"none"}
+function fillReportFacultyFilter(){const select=$("rfaculty"),value=select.value;select.replaceChildren(h("option",{value:""},["كل الكليات"]),...FAC.slice().sort((a,b)=>a.localeCompare(b,"ar")).map(name=>h("option",{value:name},[name])));select.value=value}
 async function runReport(){
  const rm=$("rmsg");if(!db){rm.textContent="سجّل دخول عشان تشوف التقرير.";return}
+ fillReportFacultyFilter();
  const mode=$("rmode").value;let from,to;
  if(mode==="daily"){from=to=$("rdate").value}
  else if(mode==="custom"){from=$("rfrom").value;to=$("rto").value;if(from&&to&&from>to){rm.textContent="تاريخ البداية يجب أن يسبق تاريخ النهاية.";return}}
@@ -926,8 +930,8 @@ async function runReport(){
  rm.textContent="جاري تحميل التقرير…";
  try{
   const s=await db.collection("records").purpose("reports").where("date",">=",from).where("date","<=",to).get();
-  const only=$("remp").value;
-  rep={mode,from,to,only,rows:s.docs.map(d=>d.data()).filter(x=>x.status&&(!only||x.emp===only))};
+  const only=$("remp").value,status=$("rstatus").value,faculty=$("rfaculty").value;
+  rep={mode,from,to,only,status,faculty,rows:s.docs.map(d=>d.data()).filter(x=>x.status&&(!only||x.emp===only)&&(!status||x.status===status)&&(!faculty||plc(x).includes(faculty)))};
   rm.textContent="";drawReport()
  }catch(e){rm.textContent="مقدرتش أحمّل التقرير: "+(e.message||e.code||"")}
 }
@@ -949,15 +953,17 @@ function drawReport(){
  out.append(h("div",{class:"hero"},[h("h2",{},[heading]),h("p",{},[rep.mode==="daily"?"التاريخ: "+rep.from:"الفترة: "+rep.from+" إلى "+rep.to]),h("p",{},["إجمالي الموظفون: "+ids.length])]));
  const kpis=[["إجمالي التسجيلات",registered],["زيارات الكليات",totals.f],["في المكتب",totals.o],["في المنزل",totals.h],["إجازات",totals.t],["بدون تسجيل",missing]];
  out.append(h("div",{class:"kpi"},kpis.map(([l,n])=>h("div",{class:"k"},[h("span",{},[l]),h("b",{},[String(n)])]))));
- const summaryTable=tbl(["الموظف","في المكتب","زيارات الكليات","في المنزل","إجازة","ملفات مرفقة","إجمالي الأيام المسجلة"],ids.map(id=>{const a=A[id];return[empName(id),a.o,a.f,a.h,a.t,a.files,a.o+a.f+a.h+a.t]}));
+ const filterLine="الفترة: "+rep.from+" إلى "+rep.to+" · الموظف: "+(rep.only?empName(rep.only):"كل الموظفين")+" · الحالة: "+(rep.status?(ST[rep.status]||rep.status):"كل الحالات")+" · الكلية: "+(rep.faculty||"كل الكليات");
+ const makePrintButton=(section,title)=>h("button",{type:"button",class:"report-print-btn",onclick:()=>printReportSection(section)},["🖨️ طباعة "+title]);
+ const summaryBlock=h("section",{class:"report-block",id:"reportSummaryBlock"},[h("div",{class:"report-block-head"},[h("div",{},[h("h2",{},["ملخص الموظفين"]),h("p",{class:"report-print-meta"},[filterLine])]),makePrintButton("reportSummaryBlock","ملخص الموظفين")]),summaryTable]);
  summaryTable.querySelectorAll("tbody tr").forEach((row,index)=>{row.classList.add("clickable-summary-row");row.title="اضغط لعرض حركة الموظف اليومية";row.onclick=()=>showEmployeeDetail(ids[index]);});
- out.append(h("h2",{},["ملخص الموظفين"]),summaryTable);
+ out.append(summaryBlock);
  const fr=Object.entries(FC).sort((a,b)=>b[1].n-a[1].n);
- if(fr.length)out.append(h("h2",{},["إحصائيات الكليات الأكثر زيارة"]),tbl(["الكلية","عدد الزيارات","عدد الموظفين","تاريخ آخر زيارة"],fr.map(([k,v])=>[k,v.n,v.s.size,v.last])));
+ if(fr.length){const facultyBlock=h("section",{class:"report-block",id:"reportFacultyBlock"},[h("div",{class:"report-block-head"},[h("div",{},[h("h2",{},["إحصائيات الكليات الأكثر زيارة"]),h("p",{class:"report-print-meta"},[filterLine])]),makePrintButton("reportFacultyBlock","إحصائيات الكليات")]),tbl(["الكلية","عدد الزيارات","عدد الموظفين","تاريخ آخر زيارة"],fr.map(([k,v])=>[k,v.n,v.s.size,v.last]))]);out.append(facultyBlock)}
  const dates=rep.mode==="daily"?[rep.from]:dateRange(rep.from,rep.to);
  const detailRows=[];
  dates.forEach(d=>ids.forEach(id=>{const x=rep.rows.find(z=>z.date===d&&z.emp===id);if(x)detailRows.push([d,dayNames[new Date(d+"T12:00:00").getDay()],empName(id),statusText(x),plc(x).join("، ")||"—",x.fileName||"—"]);}));
- out.append(h("h2",{},["سجل الحركة التفصيلي"]),tbl(["التاريخ","اليوم","الموظف","الحالة","الكلية / مكان التواجد","الملف"],detailRows));
+ const detailBlock=h("section",{class:"report-block",id:"reportDetailBlock"},[h("div",{class:"report-block-head"},[h("div",{},[h("h2",{},["سجل الحركة التفصيلي"]),h("p",{class:"report-print-meta"},[filterLine])]),makePrintButton("reportDetailBlock","سجل الحركة")]),tbl(["التاريخ","اليوم","الموظف","الحالة","الكلية / مكان التواجد","الملف"],detailRows)]);out.append(detailBlock);
  if(!rep.rows.length)out.append(h("div",{class:"mt"},["لا توجد سجلات في الفترة المحددة."]));
  applyReportSearch();
 }
@@ -1018,7 +1024,8 @@ function showEmployeeDetail(id){
  });
  modal.hidden=false;
 }
-function printReport(){if(!rep){$("rmsg").textContent="اعرض التقرير أولًا.";return}window.print()}
+function printReport(){if(!rep){$("rmsg").textContent="اعرض التقرير أولًا.";return}document.body.classList.remove("printing-report");window.print()}
+function printReportSection(sectionId){if(!rep){$("rmsg").textContent="اعرض التقرير أولًا.";return}const section=$(sectionId);if(!section)return;document.body.classList.add("printing-report");document.querySelectorAll("#rout .report-block").forEach(el=>el.classList.toggle("print-target",el.id===sectionId));window.print();setTimeout(()=>{document.body.classList.remove("printing-report");document.querySelectorAll("#rout .report-block").forEach(el=>el.classList.remove("print-target"))},500)}
 function showDashDetails(title,rows){
  const modal=$("dashDetailModal"),body=$("dashDetailBody");$("dashDetailTitle").textContent=title;body.replaceChildren();
  if(!rows.length)body.append(h("div",{class:"mt"},["لا توجد أسماء لعرضها."]));
@@ -1604,7 +1611,13 @@ td{border-color:var(--skin-border)!important}
 @media(max-width:700px){main{padding:14px 12px 34px}nav{background:linear-gradient(100deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 72%,var(--skin-accent)))!important}nav button.p{box-shadow:inset 0 -3px 0 var(--skin-accent)!important}}
 @media(prefers-reduced-motion:reduce){html,body,nav,.tb,.hero,.k,.c,.card,.row,button,input,select,textarea{transition-duration:.01ms!important}.k:hover,.c:hover{transform:none}}
 .notification-panel-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.notification-panel-actions button{font-size:.78rem;padding:5px 9px;min-height:32px;border-radius:9px}.notification-panel-actions #markAllNotificationsRead{background:color-mix(in srgb,var(--skin-accent) 13%,var(--card));border-color:var(--skin-border);color:var(--tx)}.notification-panel-actions button:disabled{opacity:.55;cursor:wait}@media(max-width:480px){.notification-panel-head{align-items:flex-start;gap:8px}.notification-panel-actions{justify-content:flex-end}}.faculty-manager{margin:0 0 14px}.faculty-tools{align-items:center}.faculty-tools input{min-width:240px;flex:1}.faculty-upload{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--bd);border-radius:9px;cursor:pointer;background:var(--bg)}.faculty-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:12px}.faculty-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--bg)}.faculty-item span{overflow-wrap:anywhere}.faculty-item button{flex:none}
-.report-search-bar{margin:0 0 14px;padding:16px 18px;border:1px solid var(--bd);border-radius:15px;background:var(--card);box-shadow:0 4px 14px rgba(22,42,69,.035);display:grid;gap:8px}.report-search-bar>label{font-weight:850;color:var(--tx)}.report-search-control{display:flex;align-items:center;gap:8px;min-width:0}.report-search-control>span{font-size:1.5rem;color:var(--mu)}.report-search-control input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}.report-search-control button{padding:10px 15px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}.report-search-bar small{color:var(--mu)}.report-search-note{font-size:.76rem}.report-search-empty{padding:14px;margin-bottom:12px;border:1px dashed var(--bd);border-radius:11px;color:var(--mu);text-align:center}@media(max-width:520px){.report-search-control{flex-wrap:wrap}.report-search-control input{flex-basis:calc(100% - 35px)}.report-search-control button{margin-inline-start:auto}}</style>
+.report-search-bar{margin:0 0 14px;padding:16px 18px;border:1px solid var(--bd);border-radius:15px;background:var(--card);box-shadow:0 4px 14px rgba(22,42,69,.035);display:grid;gap:8px}.report-search-bar>label{font-weight:850;color:var(--tx)}.report-search-control{display:flex;align-items:center;gap:8px;min-width:0}.report-search-control>span{font-size:1.5rem;color:var(--mu)}.report-search-control input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}.report-search-control button{padding:10px 15px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}.report-search-bar small{color:var(--mu)}.report-search-note{font-size:.76rem}.report-search-empty{padding:14px;margin-bottom:12px;border:1px dashed var(--bd);border-radius:11px;color:var(--mu);text-align:center}@media(max-width:520px){.report-search-control{flex-wrap:wrap}.report-search-control input{flex-basis:calc(100% - 35px)}.report-search-control button{margin-inline-start:auto}}/* Independent report filters and section printing */
+.report-block{margin:0 0 22px;padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:0 5px 18px var(--skin-glow,rgba(20,40,70,.05))}
+.report-block-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.report-block-head h2{margin:0 0 4px}.report-print-meta{margin:0;color:var(--mu);font-size:.82rem}
+.report-print-btn{background:color-mix(in srgb,var(--skin-accent,var(--ac)) 13%,var(--card));border:1px solid var(--skin-border,var(--bd));color:var(--tx);white-space:nowrap}
+@media print{body.printing-report #repView>.card,body.printing-report .report-search-bar,body.printing-report #rmsg{display:none!important}body.printing-report #rout>.hero,body.printing-report #rout>.kpi,body.printing-report #rout>.mt{display:none!important}body.printing-report #rout .report-block:not(.print-target){display:none!important}body.printing-report #rout .report-block.print-target{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;break-inside:auto}body.printing-report .report-print-btn{display:none!important}body.printing-report #rout .report-print-meta{display:block!important;color:#333!important}body.printing-report #rout .tw{overflow:visible!important}body.printing-report #rout table{width:100%!important;font-size:10pt!important}body.printing-report #rout th,body.printing-report #rout td{border:1px solid #999!important;color:#111!important;padding:6px!important}}
+@media(max-width:650px){.report-block{padding:12px}.report-block-head{align-items:flex-start}.report-print-btn{width:100%}}</style>
 <script id="living-theme-rotator">
 (()=>{const root=document.documentElement;const skins=["ocean","emerald","sunset","berry","ruby","gold"];const shapes=["soft","sharp","pill"];let i=0;const apply=()=>{const skin=skins[i%skins.length];root.dataset.skin=skin;root.dataset.shape=shapes[i%shapes.length];const meta=document.querySelector('meta[name="theme-color"]');if(meta){const colors={ocean:"#12345b",emerald:"#064e3b",sunset:"#7c2d12",berry:"#581c87",ruby:"#881337",gold:"#713f12"};meta.setAttribute("content",colors[skin]);}i=(i+1)%skins.length;};apply();window.setInterval(apply,3600000);})();
 </script>
