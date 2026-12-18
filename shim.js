@@ -100,29 +100,33 @@
     };
     const applyAuthLanguage=()=>{
       const en=authLang==="en";
+      const reverseAuth=Object.fromEntries(Object.entries(authText).map(([ar,english])=>[english,ar]));
+      const tr=value=>en?(authText[value]||value):(reverseAuth[value]||value);
       d.dir=en?"ltr":"rtl";
       document.documentElement.lang=authLang;
       document.documentElement.dir=d.dir;
-      const nodes=d.querySelectorAll(".auth-brand strong,.auth-brand small,.auth-kicker,.auth-hero-copy h2,.auth-hero-copy p,.auth-highlights span,.auth-foot,.auth-welcome span,.auth-form h1,.auth-note,.auth-form label,.auth-secure,.auth-panel-footer");
-      nodes.forEach(el=>{
-        if(el.matches(".auth-hero-copy h2")){el.innerHTML=en?'Every detail of your team,<br><em>in one place.</em>':'كل تفاصيل فريقك،<br><em>في مكان واحد.</em>';return;}
-        if(el.classList.contains("auth-highlights"))return;
-        const raw=el.textContent.trim();
-        if(authText[raw])el.textContent=en?authText[raw]:({
-          "Team Tracking System":"منظومة متابعة الفريق","Smart management. Clearer insights":"إدارة ذكية.. رؤية أوضح",
-          "Daily Management & Tracking Platform":"منصة الإدارة والمتابعة اليومية","Real-time tracking":"متابعة لحظية","Organized reports":"تقارير منظمة","Secure access":"دخول آمن",
-          "A unified and secure work environment":"بيئة عمل موحدة وآمنة","Welcome back":"أهلاً بك من جديد",
-          "Username":"اسم المستخدم","Password":"كلمة المرور","Your data is protected and your session is secure":"بياناتك محمية، وجلسة الدخول آمنة"
-        })[raw]||raw;
-      });
-      const title=d.querySelector(".auth-form h1");if(title)title.textContent=en?(first?"Create Administrator Account":"Welcome Back"):(first?"إنشاء حساب المدير":"مرحباً بعودتك");
-      const note=d.querySelector(".auth-note");if(note)note.textContent=en?(first?"Create the first account to secure the Team Tracking System.":"Sign in to access the dashboard and monitor team activity."):(first?"أنشئ الحساب الأول لتأمين منظومة متابعة الفريق.":"سجّل الدخول للوصول إلى لوحة التحكم ومتابعة حركة الفريق.");
-      const labels=d.querySelectorAll(".auth-form label");if(labels.length){labels[0].textContent=en?"Username":"اسم المستخدم";labels[1].textContent=en?"Password":"كلمة المرور";}
-      const user=d.querySelector("#lu"),pass=d.querySelector("#lp");if(user)user.placeholder=en?"Enter your username":"أدخل اسم المستخدم";if(pass)pass.placeholder=en?"Enter your password":"أدخل كلمة المرور";
-      const submit=d.querySelector('#lf button[type="submit"]');if(submit&&!submit.disabled)submit.querySelector("span").textContent=en?(first?"Create Account & Sign In":"Sign In"):(first?"إنشاء الحساب والدخول":"تسجيل الدخول");
-      const toggle=d.querySelector("#toggleLoginPassword");if(toggle){const label=pass&&pass.type==="text"?(en?"Hide password":"إخفاء كلمة المرور"):(en?"Show password":"إظهار كلمة المرور");toggle.title=label;toggle.setAttribute("aria-label",label);}
+      d.querySelector(".auth-brand strong").textContent=tr("منظومة متابعة الفريق");
+      d.querySelector(".auth-brand small").textContent=tr("إدارة ذكية.. رؤية أوضح");
+      d.querySelector(".auth-kicker").textContent=tr("منصة الإدارة والمتابعة اليومية");
+      d.querySelector(".auth-hero-copy h2").innerHTML=en?'Every detail of your team,<br><em>in one place.</em>':'كل تفاصيل فريقك،<br><em>في مكان واحد.</em>';
+      d.querySelector(".auth-hero-copy p").textContent=tr("تابع تواجد الموظفين، ونظّم زيارات الكليات، واطّلع على مؤشرات الأداء من خلال تجربة عمل أكثر سهولة ووضوحاً.");
+      const highlights=d.querySelectorAll(".auth-highlights span");
+      ["متابعة لحظية","تقارير منظمة","دخول آمن"].forEach((value,i)=>{if(highlights[i])highlights[i].innerHTML='<b>'+["✦","◈","✓"][i]+'</b> '+tr(value);});
+      d.querySelector(".auth-foot").innerHTML='<span class="auth-live-dot"></span> '+tr("نظام متابعة الفريق")+' <i>•</i> '+tr("بيئة عمل موحدة وآمنة");
+      d.querySelector(".auth-welcome span:last-child").textContent=tr("أهلاً بك من جديد");
+      d.querySelector(".auth-form h1").textContent=first?(en?"Create Administrator Account":"إنشاء حساب المدير"):(en?"Welcome Back":"مرحباً بعودتك");
+      d.querySelector(".auth-note").textContent=tr(first?"أنشئ الحساب الأول لتأمين منظومة متابعة الفريق.":"سجّل الدخول للوصول إلى لوحة التحكم ومتابعة حركة الفريق.");
+      const labels=d.querySelectorAll(".auth-form label");if(labels.length){labels[0].textContent=tr("اسم المستخدم");labels[1].textContent=tr("كلمة المرور");}
+      const user=d.querySelector("#lu"),pass=d.querySelector("#lp");
+      if(user)user.placeholder=tr("أدخل اسم المستخدم");
+      if(pass)pass.placeholder=tr("أدخل كلمة المرور");
+      const submit=d.querySelector('#lf button[type="submit"]');
+      if(submit&&!submit.disabled)submit.querySelector("span").textContent=tr(first?"إنشاء الحساب والدخول":"تسجيل الدخول");
+      const toggle=d.querySelector("#toggleLoginPassword");
+      if(toggle){const label=pass&&pass.type==="text"?(en?"Hide password":"إخفاء كلمة المرور"):(en?"Show password":"إظهار كلمة المرور");toggle.title=label;toggle.setAttribute("aria-label",label);}
+      const secure=d.querySelector(".auth-secure");if(secure)secure.innerHTML='<span>✓</span> '+tr("بياناتك محمية، وجلسة الدخول آمنة");
       const langButton=d.querySelector("#authLanguageToggle");if(langButton){langButton.textContent=en?"العربية":"EN";langButton.title=en?"Switch to Arabic":"Switch to English";}
-      const footer=d.querySelector(".auth-panel-footer");if(footer)footer.firstChild.textContent=en?"Team Tracking System ":"منظومة متابعة الفريق ";
+      const footer=d.querySelector(".auth-panel-footer");if(footer)footer.firstChild.textContent=tr("منظومة متابعة الفريق")+" ";
     };
     d.querySelector("#authLanguageToggle").addEventListener("click",()=>{authLang=authLang==="ar"?"en":"ar";localStorage.setItem("appLang",authLang);applyAuthLanguage();});
     applyAuthLanguage();
