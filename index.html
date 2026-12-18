@@ -953,6 +953,13 @@ function drawReport(){
  out.append(h("div",{class:"hero"},[h("h2",{},[heading]),h("p",{},[rep.mode==="daily"?"التاريخ: "+rep.from:"الفترة: "+rep.from+" إلى "+rep.to]),h("p",{},["إجمالي الموظفون: "+ids.length])]));
  const kpis=[["إجمالي التسجيلات",registered],["زيارات الكليات",totals.f],["في المكتب",totals.o],["في المنزل",totals.h],["إجازات",totals.t],["بدون تسجيل",missing]];
  out.append(h("div",{class:"kpi"},kpis.map(([l,n])=>h("div",{class:"k"},[h("span",{},[l]),h("b",{},[String(n)])]))));
+ const summaryTable=tbl(
+  ["الموظف","زيارات الكليات","في المكتب","في المنزل","إجازات","المرفقات","إجمالي التسجيلات"],
+  ids.map(id=>{
+   const a=A[id]||{o:0,f:0,h:0,t:0,files:0};
+   return [empName(id),a.f,a.o,a.h,a.t,a.files,a.o+a.f+a.h+a.t];
+  })
+ );
  const filterLine="الفترة: "+rep.from+" إلى "+rep.to+" · الموظف: "+(rep.only?empName(rep.only):"كل الموظفين")+" · الحالة: "+(rep.status?(ST[rep.status]||rep.status):"كل الحالات")+" · الكلية: "+(rep.faculty||"كل الكليات");
  const makePrintButton=(section,title)=>h("button",{type:"button",class:"report-print-btn",onclick:()=>printReportSection(section)},["🖨️ طباعة "+title]);
  const summaryBlock=h("section",{class:"report-block",id:"reportSummaryBlock"},[h("div",{class:"report-block-head"},[h("div",{},[h("h2",{},["ملخص الموظفين"]),h("p",{class:"report-print-meta"},[filterLine])]),makePrintButton("reportSummaryBlock","ملخص الموظفين")]),summaryTable]);
