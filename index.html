@@ -348,15 +348,18 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 <div class="hero"><h2>لوحة التحكم الموحدة</h2><p>متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.</p><button class="p" id="goDay">الدخول للتسجيل اليومي</button></div>
 <div class="kpi"><div class="k" id="dashKpiAll" role="button" tabindex="0"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o" id="dashKpiOffice" role="button" tabindex="0"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f" id="dashKpiFaculty" role="button" tabindex="0"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k home" id="dashKpiHome" role="button" tabindex="0"><span>في المنزل اليوم</span><b id="k-h">0</b></div><div class="k t" id="dashKpiLeave" role="button" tabindex="0"><span>إجازة اليوم</span><b id="k-t">0</b></div><div class="k missing-kpi" id="dashKpiMissing" role="button" tabindex="0"><span>لم يسجلوا اليوم</span><b id="k-missing">0</b></div></div>
 <div class="grid2"><div class="card"><h3>توزيع الحالات هذا الشهر</h3><div id="sbar" class="sbar"></div><div id="slg" class="lg"></div></div><div class="card"><h3>الكليات الأكثر زيارة هذا الشهر</h3><div id="topf"></div></div></div>
-<section id="loginActivityCard" class="card login-activity-card" style="display:none">
- <div class="top login-activity-head"><div><h3>مراقبة دخول المستخدمين</h3><div class="sub">متابعة المتصلين الآن وسجل الدخول خلال اليوم</div></div><button type="button" id="refreshLoginActivity">تحديث</button></div>
- <div class="login-activity-summary">
-  <div class="login-summary-tile"><span>متصلون الآن</span><strong id="loginOnlineCount">0</strong></div>
-  <div class="login-summary-tile"><span>دخلوا اليوم</span><strong id="loginTodayCount">0</strong></div>
+<details id="loginActivityCard" class="card login-activity-card login-activity-dropdown" style="display:none">
+ <summary class="login-activity-summary-trigger">
+  <span class="login-activity-trigger-copy"><strong>مراقبة دخول المستخدمين</strong><small>متابعة المتصلين الآن وسجل الدخول خلال اليوم</small></span>
+  <span class="login-activity-trigger-stats"><span>متصلون الآن <b id="loginOnlineCount">0</b></span><span>دخلوا اليوم <b id="loginTodayCount">0</b></span></span>
+  <span class="login-activity-chevron" aria-hidden="true">⌄</span>
+ </summary>
+ <div class="login-activity-dropdown-body">
+  <div class="top login-activity-head"><span class="sub">تفاصيل حالة المستخدمين ونشاط تسجيل الدخول</span><button type="button" id="refreshLoginActivity">تحديث</button></div>
+  <div id="loginActivityList" class="login-activity-list"><div class="sub">جارٍ تحميل سجل الدخول...</div></div>
+  <div class="login-activity-foot" id="loginActivityChecked"></div>
  </div>
- <div id="loginActivityList" class="login-activity-list"><div class="sub">جارٍ تحميل سجل الدخول...</div></div>
- <div class="login-activity-foot" id="loginActivityChecked"></div>
-</section>
+</details>
 </section>
 <div id="dashDetailModal" class="team-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dashDetailTitle"><div class="team-modal-panel"><div class="team-modal-head"><h3 id="dashDetailTitle">تفاصيل الموظفين</h3><button type="button" id="dashDetailClose" aria-label="إغلاق">×</button></div><div id="dashDetailBody"></div></div></div>
 <div id="employeeModal" class="employee-modal" hidden role="dialog" aria-modal="true" aria-labelledby="employeeModalTitle">
@@ -1624,7 +1627,21 @@ td{border-color:var(--skin-border)!important}
 .report-block-head h2{margin:0 0 4px}.report-print-meta{margin:0;color:var(--mu);font-size:.82rem}
 .report-print-btn{background:color-mix(in srgb,var(--skin-accent,var(--ac)) 13%,var(--card));border:1px solid var(--skin-border,var(--bd));color:var(--tx);white-space:nowrap}
 @media print{body.printing-report #repView>.card,body.printing-report .report-search-bar,body.printing-report #rmsg{display:none!important}body.printing-report #rout>.hero,body.printing-report #rout>.kpi,body.printing-report #rout>.mt{display:none!important}body.printing-report #rout .report-block:not(.print-target){display:none!important}body.printing-report #rout .report-block.print-target{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;break-inside:auto}body.printing-report .report-print-btn{display:none!important}body.printing-report #rout .report-print-meta{display:block!important;color:#333!important}body.printing-report #rout .tw{overflow:visible!important}body.printing-report #rout table{width:100%!important;font-size:10pt!important}body.printing-report #rout th,body.printing-report #rout td{border:1px solid #999!important;color:#111!important;padding:6px!important}}
-@media(max-width:650px){.report-block{padding:12px}.report-block-head{align-items:flex-start}.report-print-btn{width:100%}}</style>
+@media(max-width:650px){.report-block{padding:12px}.report-block-head{align-items:flex-start}.report-print-btn{width:100%}}.login-activity-dropdown{padding:0!important;overflow:hidden}
+.login-activity-summary-trigger{list-style:none;display:flex;align-items:center;gap:16px;padding:18px 22px;cursor:pointer;user-select:none}
+.login-activity-summary-trigger::-webkit-details-marker{display:none}
+.login-activity-trigger-copy{display:flex;flex-direction:column;gap:4px;min-width:180px}
+.login-activity-trigger-copy strong{font-size:1rem;color:var(--tx)}
+.login-activity-trigger-copy small{font-size:.82rem;color:var(--muted)}
+.login-activity-trigger-stats{display:flex;gap:9px;flex-wrap:wrap;margin-inline-start:auto}
+.login-activity-trigger-stats>span{display:flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--skin-border);border-radius:12px;background:color-mix(in srgb,var(--card) 85%,var(--skin-accent));font-size:.82rem;color:var(--tx)}
+.login-activity-trigger-stats b{font-size:1rem;color:var(--skin-deep)}
+.login-activity-chevron{font-size:1.5rem;line-height:1;color:var(--skin-deep);transition:transform .2s ease}
+.login-activity-dropdown[open] .login-activity-chevron{transform:rotate(180deg)}
+.login-activity-dropdown-body{padding:0 22px 18px;border-top:1px solid var(--skin-border)}
+.login-activity-dropdown-body .login-activity-head{padding-top:14px}
+@media(max-width:640px){.login-activity-summary-trigger{align-items:flex-start;flex-wrap:wrap;padding:14px}.login-activity-trigger-stats{order:3;width:100%;margin:0}.login-activity-chevron{margin-inline-start:auto}.login-activity-dropdown-body{padding:0 14px 14px}}
+</style>
 <script id="living-theme-rotator">
 (()=>{const root=document.documentElement;const skins=["ocean","emerald","sunset","berry","ruby","gold"];const shapes=["soft","sharp","pill"];let i=0;const apply=()=>{const skin=skins[i%skins.length];root.dataset.skin=skin;root.dataset.shape=shapes[i%shapes.length];const meta=document.querySelector('meta[name="theme-color"]');if(meta){const colors={ocean:"#12345b",emerald:"#064e3b",sunset:"#7c2d12",berry:"#581c87",ruby:"#881337",gold:"#713f12"};meta.setAttribute("content",colors[skin]);}i=(i+1)%skins.length;};apply();window.setInterval(apply,3600000);})();
 </script>
