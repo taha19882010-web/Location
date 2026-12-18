@@ -10,7 +10,7 @@ async function bodyJson(req) {
   return raw ? JSON.parse(raw) : {};
 }
 function passwordHash(password, salt) { return crypto.scryptSync(password, salt, 64).toString("hex"); }
-const DEFAULT_PERMS = { dashboardView:true, dailyView:true, dailyEdit:true, employeesView:true, employeesEdit:true, employeesDelete:true, reportsView:true, reportsExport:true };
+const DEFAULT_PERMS = { dashboardView:true, dailyView:true, dailyEdit:true, employeesView:true, employeesEdit:true, employeesDelete:true, reportsView:true, reportsExport:true, passwordChange:false };
 const allowedPerms = new Set(Object.keys(DEFAULT_PERMS));
 const can = (user, key) => user?.role === "admin" || user?.permissions?.[key] === true || (key === "dailyView" && user?.permissions?.dailyEdit === true) || (key === "employeesView" && (user?.permissions?.employeesEdit === true || user?.permissions?.employeesDelete === true)) || (key === "reportsView" && user?.permissions?.reportsExport === true);
 const isAdmin = user => user?.role === "admin";
@@ -95,6 +95,27 @@ module.exports = async function handler(req, res) {
 
     const user = await requireUser(req);
     if (!user) return send(res, 401, { error: "يرجى تسجيل الدخول أولاً." });
+
+    if (req.method === "POST" && action === "change-password") {
+      const body = await bodyJson(req);
+      if (!isAdmin(user) && user?.permissions?.passwordChange !== true)
+        return send(res, 403, { error: "ليس لديك صلاحية تغيير كلمة المرور." });
+      const currentPassword = String(body.currentPassword || "");
+      const newPassword = String(body.newPassword || "");
+      if (newPassword.length < 10 || newPassword.length > 200)
+        return send(res, 400, { error: "كلمة المرور الجديدة يجب ألا تقل عن 10 أحرف." });
+      const rows = await sql.query("SELECT id,salt,password_hash,username,full_name FROM app_users WHERE id=$1 LIMIT 1", [user.id]);
+      const account = rows[0];
+      if (!account) return send(res, 404, { error: "الحساب غير موجود." });
+      const candidate = Buffer.from(passwordHash(currentPassword, account.salt), "hex");
+      const stored = Buffer.from(account.password_hash, "hex");
+      if (!currentPassword || candidate.length !== stored.length || !crypto.timingSafeEqual(candidate, stored))
+        return send(res, 401, { error: "كلمة المرور الحالية غير صحيحة." });
+      const salt = crypto.randomBytes(16).toString("hex");
+      await sql.query("UPDATE app_users SET salt=$2,password_hash=$3 WHERE id=$1", [user.id, salt, passwordHash(newPassword, salt)]);
+      await recordAudit(sql,user,"password_change","user",user.id,{label:"تغيير كلمة المرور"});
+      return send(res, 200, { ok: true });
+    }
 
     if (req.method === "GET" && action === "activity") {
       if (!isAdmin(user)) return send(res, 403, { error: "ليس لديك صلاحية متابعة دخول المستخدمين." });
