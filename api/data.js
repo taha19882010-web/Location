@@ -270,6 +270,11 @@ module.exports = async function handler(req, res) {
       return send(res, 200, { ok: true, user: rows[0] });
     }
 
+    if (req.method === "GET" && action === "faculties") {
+      if (!can(user,"employeesView")) return send(res,403,{error:"ليس لديك صلاحية عرض قائمة الكليات."});
+      const rows = await sql.query("SELECT id,name FROM app_faculties ORDER BY name");
+      return send(res,200,{faculties:rows});
+    }
     if (req.method === "GET") {
       const collection = req.query?.collection;
       if (!["employees", "records"].includes(collection)) return send(res, 400, { error: "مجموعة بيانات غير صحيحة." });
@@ -295,6 +300,34 @@ module.exports = async function handler(req, res) {
       query += " ORDER BY date DESC";
       const rows = await sql.query(query, params);
       return send(res, 200, { docs: rows.map(r => ({ id: r.id, data: r.data })) });
+    }
+    if (req.method === "POST" && ["faculty-import","faculty-delete"].includes(action)) {
+      if (!can(user,"employeesEdit")) return send(res,403,{error:"ليس لديك صلاحية إدارة الكليات."});
+      const body=await bodyJson(req);
+      let added=0;
+      if(action==="faculty-delete"){
+        const name=String(body.name||"").trim();
+        if(!name)return send(res,400,{error:"اسم الكلية غير صحيح."});
+        const linked=await sql.query("SELECT id FROM employees WHERE COALESCE(data->'fixed','[]'::jsonb) ? $1 LIMIT 1",[name]);
+        if(linked[0])return send(res,409,{error:"لا يمكن حذف الكلية لأنها مرتبطة بموظف. أزل ارتباطها من بيانات الموظف أولًا."});
+        await sql.query("DELETE FROM app_faculties WHERE lower(name)=lower($1)",[name]);
+        await recordAudit(sql,user,"delete","faculty",name,{label:"حذف كلية "+name});
+      } else {
+        const names=Array.isArray(body.names)?body.names:[];
+        if(names.length>5000)return send(res,400,{error:"الملف يحتوي على عدد كبير جدًا من الكليات."});
+        for(const raw of names){
+          const name=String(raw||"").trim().replace(/\\s+/g," ").slice(0,180);
+          if(!name)continue;
+          const existing=await sql.query("SELECT id FROM app_faculties WHERE lower(name)=lower($1) LIMIT 1",[name]);
+          if(existing[0])continue;
+          await sql.query("INSERT INTO app_faculties(id,name) VALUES($1,$2) ON CONFLICT DO NOTHING",[crypto.randomUUID(),name]);
+          const check=await sql.query("SELECT id FROM app_faculties WHERE lower(name)=lower($1) LIMIT 1",[name]);
+          if(check[0])added++;
+        }
+        if(added)await recordAudit(sql,user,"import","faculty",null,{label:"استيراد "+added+" كلية"});
+      }
+      const faculties=await sql.query("SELECT id,name FROM app_faculties ORDER BY name");
+      return send(res,200,{ok:true,added,faculties});
     }
     if (req.method === "POST") {
       const body = await bodyJson(req);
