@@ -384,7 +384,10 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 </div>
 <div id="list"></div>
 </div>
-<section id="empView" style="display:none"><div class="bar"><input id="employeeSearch" type="search" placeholder="ابحث بالاسم أو الرقم القومي أو البريد أو الهاتف..." aria-label="البحث عن موظف"><button class="p" type="button" id="addbtn">＋ إضافة موظف</button></div><div id="elist"></div></section>
+<section id="empView" style="display:none"><div class="bar"><input id="employeeSearch" type="search" placeholder="ابحث بالاسم أو الرقم القومي أو البريد أو الهاتف..." aria-label="البحث عن موظف"><button class="p" type="button" id="addbtn">＋ إضافة موظف</button></div>
+<div id="facultyManager" class="card faculty-manager" style="display:none"><div class="top"><div><h3>إدارة الكليات</h3><div class="sub">إضافة كلية أو حذفها أو استيراد قائمة كاملة من Excel.</div></div><strong id="facultyCount">0 كلية</strong></div>
+<div class="bar faculty-tools"><input id="newFacultyName" type="text" maxlength="180" placeholder="اكتب اسم الكلية الجديدة"><button type="button" class="p" id="addFacultyBtn">＋ إضافة كلية</button><label class="faculty-upload">📥 رفع شيت Excel<input id="facultyExcelFile" type="file" accept=".xlsx,.xls,.csv" hidden></label></div>
+<div class="sub" id="facultyImportStatus" aria-live="polite">ضع أسماء الكليات في العمود الأول من ملف Excel.</div><div id="facultyList" class="faculty-list"></div></div><div id="elist"></div></section>
 <section id="repView" style="display:none">
 <div class="card" style="margin-bottom:14px">
  <div class="bar">
@@ -488,7 +491,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
  "إدارة المستخدمين والصلاحيات":"Users & Permissions","إضافة مستخدم جديد":"Add New User","الاسم بالكامل":"Full Name","الموظف المرتبط بالحساب":"Linked Employee","اختر الموظف":"Choose employee","كلمة المرور":"Password","تحديد الصلاحيات":"Set Permissions","عرض لوحة التحكم":"View Dashboard","عرض التسجيل اليومي":"View Daily Entry","إضافة وتعديل التسجيل اليومي ورفع الملفات":"Add/edit daily entries and upload files","عرض الموظفين والكليات":"View Employees & Faculties","إضافة وتعديل بيانات الموظفين":"Add/edit employee details","حذف الموظفين":"Delete Employees","عرض التقارير والإحصائيات":"View Reports & Statistics","تصدير التقارير إلى Excel وPDF":"Export reports to Excel and PDF","السماح بتغيير كلمة المرور":"Allow Password Change","حفظ المستخدم":"Save User","مسح الحقول":"Clear Fields","المستخدمون المسجلون":"Registered Users","تحديث":"Refresh","نوع التقرير":"Report Type","شهري":"Monthly","يومي":"Daily","الشهر":"Month","تصدير Excel":"Export Excel","طباعة / PDF":"Print / PDF","التقرير الشهري يعرض ملخصًا عامًا، وإحصائيات الزيارات، وورقة مستقلة لكل موظف عند تصدير Excel.":"The monthly report includes an overview, visit statistics, and a separate worksheet for each employee when exported to Excel.","إجمالي المستخدمين":"Total Users","حسابات نشطة":"Active Accounts","حسابات موقوفة":"Disabled Accounts","المستخدم الحالي":"Current User","تسجيل الخروج":"Log out","إضافة موظف":"Add Employee","إضافة موظفين":"Add Employees","اسم موظف جديد":"New employee name","إدارة ذكية.. رؤية أوضح":"Smart management. Clearer insights.","حالة الحساب":"Account status","نشط":"Active","موقوف":"Disabled","إعادة تعيين كلمة المرور":"Reset Password","تغيير كلمة المرور":"Change Password","كلمة المرور الحالية":"Current Password","كلمة المرور الجديدة":"New Password","تأكيد كلمة المرور الجديدة":"Confirm New Password","حفظ كلمة المرور":"Save Password","تم تغيير كلمة المرور بنجاح.":"Password changed successfully.","كلمة المرور الجديدة وتأكيدها غير متطابقين.":"New password and confirmation do not match.",
  "منظومة متابعة الفريق":"Team Tracking System","نظام متابعة تواجد الموظفين":"Employee Attendance Tracking",
  "القائمة الرئيسية":"Main Menu","لوحة التحكم":"Dashboard","التسجيل اليومي":"Daily Entry",
- "الموظفون وكلياتهم":"Employees & Faculties","التقارير والإحصائيات":"Reports & Statistics","إدارة المستخدمين والصلاحيات":"Users & Permissions",
+ "الموظفون وكلياتهم":"Employees & Faculties","إدارة الكليات":"Manage Faculties","إضافة كلية":"Add Faculty","رفع شيت Excel":"Upload Excel Sheet","اكتب اسم الكلية الجديدة":"Enter new faculty name","التقارير والإحصائيات":"Reports & Statistics","إدارة المستخدمين والصلاحيات":"Users & Permissions",
  "تبديل المظهر":"Toggle Theme","تغيير اللغة":"Change Language","المستخدم الحالي":"Current User","تسجيل الخروج":"Log out","اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.":"Choose each employee's status. If at a faculty, you can upload a Word file.",
  "نظرة شاملة على تواجد الفريق والكليات.":"Overview of team attendance and faculty visits.",
  "لوحة التحكم الموحدة":"Unified Dashboard","متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.":"Track employee attendance and faculty visits easily.",
@@ -712,7 +715,7 @@ let msgTimer=null;const msg=t=>{const el=$("msg");el.textContent=t||"";if(msgTim
 function h(tag,props,kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(k==="class")e.className=v;else if(k.startsWith("on"))e[k]=v;else if(typeof v==="boolean"){if(v)e.setAttribute(k,"");else e.removeAttribute(k)}else if(v!==null&&v!==undefined)e.setAttribute(k,v)}
  (kids||[]).forEach(c=>e.append(c));return e}
 
-const FAC=["كلية الهندسة الزراعية بنين القاهرة","كلية الحاسبات والذكاء الاصطناعي بنات القاهرة","كلية الحاسبات والذكاء الاصطناعي بنين","كلية زراعة بنات القاهرة","كلية التمريض بدمياط","كلية التمريض بنات أسيوط","كلية التمريض بنات بني سويف","كلية الزراعة أسيوط بنين","كلية الزراعة بنين بالقاهرة","كلية الصيدلة بنات أسيوط","كلية الصيدلة بنات القاهرة","كلية الصيدلة بنين أسيوط","كلية الصيدلة بنين القاهرة","كلية الطب البيطري أسيوط","كلية الطب البيطري بحوش عيسى","كلية الطب بنين دمياط","كلية العلوم بنات القاهرة","كلية العلوم بنات بأسيوط","كلية العلوم بنين القاهرة","المعهد الفني للتمريض بمستشفى جامعة الأزهر التخصصي الجديدة مدينة نصر","كلية المعهد الفني للتمريض بمستشفى طب الأزهر أسيوط","كلية الهندسة الزراعية","كلية الهندسة الزراعية القاهرة فصول أسيوط بنين","كلية الهندسة بنات قنا","كلية تمريض القاهرة بنات","كلية زراعة القاهرة فصول السادات المنوفية بنين","كلية طب أسنان أسيوط بنين","كلية طب أسنان القاهرة بنات","كلية طب أسنان بالقاهرة بنين","كلية طب بنات أسيوط","كلية طب بنات القاهرة","كلية طب بنات دمياط","كلية طب بنين أسيوط","كلية طب بنين القاهرة","كلية التجارة بنين القاهرة","كلية الاقتصاد المنزلي طنطا","كلية التجارة بالقاهرة بنات","كلية التجارة تفهنا الاشراف دقهلية بنات","كلية الدراسات الانسانية بالقاهرة بنات","كلية الدراسات الانسانية تفهنا الاشراف دقهلية بنات","كلية معهد نظم المعلومات الادارية بكلية التجارة بأسيوط بنات","كلية معهد نظم المعلومات الادارية بكلية التجارة بالقاهرة بنات","كلية معهد نظم المعلومات الادارية بكلية التجارة بالقاهرة بنين","كلية معهد نظم المعلومات الادارية بكلية التجارة بتفهنا الاشراف دقهلية بنين","كلية الاعلام بالقاهرة بنين","كلية التجارة بأسيوط بنات","كلية التربية بأسيوط بنات","كلية التربية الرياضية بالخانكة بنات","كلية التربية الرياضية بالقاهرة بنين","كلية التربية بأسيوط بنين","كلية التربية بالقاهرة بنات","كلية التربية بالقاهرة بنين","كلية التربية تفهنا الاشراف دقهلية بنين","كلية الخدمة الاجتماعية بنين بالخانكة","كلية اللغات والترجمة بالقاهرة","كلية الهندسة بالقاهرة بنات","كلية الهندسة بالقاهرة بنين","كلية الهندسة قنا بنين"];
+let FAC=["كلية الهندسة الزراعية بنين القاهرة","كلية الحاسبات والذكاء الاصطناعي بنات القاهرة","كلية الحاسبات والذكاء الاصطناعي بنين","كلية زراعة بنات القاهرة","كلية التمريض بدمياط","كلية التمريض بنات أسيوط","كلية التمريض بنات بني سويف","كلية الزراعة أسيوط بنين","كلية الزراعة بنين بالقاهرة","كلية الصيدلة بنات أسيوط","كلية الصيدلة بنات القاهرة","كلية الصيدلة بنين أسيوط","كلية الصيدلة بنين القاهرة","كلية الطب البيطري أسيوط","كلية الطب البيطري بحوش عيسى","كلية الطب بنين دمياط","كلية العلوم بنات القاهرة","كلية العلوم بنات بأسيوط","كلية العلوم بنين القاهرة","المعهد الفني للتمريض بمستشفى جامعة الأزهر التخصصي الجديدة مدينة نصر","كلية المعهد الفني للتمريض بمستشفى طب الأزهر أسيوط","كلية الهندسة الزراعية","كلية الهندسة الزراعية القاهرة فصول أسيوط بنين","كلية الهندسة بنات قنا","كلية تمريض القاهرة بنات","كلية زراعة القاهرة فصول السادات المنوفية بنين","كلية طب أسنان أسيوط بنين","كلية طب أسنان القاهرة بنات","كلية طب أسنان بالقاهرة بنين","كلية طب بنات أسيوط","كلية طب بنات القاهرة","كلية طب بنات دمياط","كلية طب بنين أسيوط","كلية طب بنين القاهرة","كلية التجارة بنين القاهرة","كلية الاقتصاد المنزلي طنطا","كلية التجارة بالقاهرة بنات","كلية التجارة تفهنا الاشراف دقهلية بنات","كلية الدراسات الانسانية بالقاهرة بنات","كلية الدراسات الانسانية تفهنا الاشراف دقهلية بنات","كلية معهد نظم المعلومات الادارية بكلية التجارة بأسيوط بنات","كلية معهد نظم المعلومات الادارية بكلية التجارة بالقاهرة بنات","كلية معهد نظم المعلومات الادارية بكلية التجارة بالقاهرة بنين","كلية معهد نظم المعلومات الادارية بكلية التجارة بتفهنا الاشراف دقهلية بنين","كلية الاعلام بالقاهرة بنين","كلية التجارة بأسيوط بنات","كلية التربية بأسيوط بنات","كلية التربية الرياضية بالخانكة بنات","كلية التربية الرياضية بالقاهرة بنين","كلية التربية بأسيوط بنين","كلية التربية بالقاهرة بنات","كلية التربية بالقاهرة بنين","كلية التربية تفهنا الاشراف دقهلية بنين","كلية الخدمة الاجتماعية بنين بالخانكة","كلية اللغات والترجمة بالقاهرة","كلية الهندسة بالقاهرة بنات","كلية الهندسة بالقاهرة بنين","كلية الهندسة قنا بنين"];
 const norm=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase();
 function picker(list,onSet,pin){
  const sel=new Set(list);let fin=false,only=!!(pin&&pin.length);
@@ -751,6 +754,69 @@ const openFx=new Set();
 function chipList(list,onDel,readOnly=false){return h("div",{class:"chips"},list.map(x=>h("span",{class:"chip"},[x,...(readOnly?[]:[h("button",{title:"حذف",onclick:()=>onDel(x)},["×"])])])))}
 async function saveFixed(id,arr){if(!db)return;try{await db.collection("employees").doc(id).update({fixed:arr});msg("")}catch(e){msg("مقدرتش أحفظ الكليات الثابتة: "+(e.message||e.code||""))}}
 function confirmBtn(a,b,fn){let t;const x=h("button",{class:"danger",onclick:()=>{if(x.dataset.c){clearTimeout(t);fn();return}x.dataset.c=1;x.textContent=b;t=setTimeout(()=>{delete x.dataset.c;x.textContent=a},3000)}},[a]);return x}
+
+async function loadFaculties(){
+ const status=$("facultyImportStatus");
+ try{
+  const response=await fetch("/api/data?action=faculties",{credentials:"same-origin"});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"تعذر تحميل الكليات.");
+  if(Array.isArray(result.faculties)&&result.faculties.length)FAC=result.faculties.map(x=>x.name);
+  else if(sessionUser?.role==="admin"||hasPermission("employeesEdit")){
+   const seed=await fetch("/api/data?action=faculty-import",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({names:FAC})});
+   if(seed.ok){const seeded=await seed.json();if(Array.isArray(seeded.faculties)&&seeded.faculties.length)FAC=seeded.faculties.map(x=>x.name);}
+  }
+  renderFacultyList();
+ }catch(error){console.error("Faculties load error:",error);if(status)status.textContent=error.message||"تعذر تحميل قائمة الكليات.";renderFacultyList();}
+}
+function renderFacultyList(){
+ const list=$("facultyList");if(!list)return;list.replaceChildren();$("facultyCount").textContent=FAC.length+" كلية";
+ FAC.slice().sort((a,b)=>a.localeCompare(b,"ar")).forEach(name=>{
+  const row=h("div",{class:"faculty-item"},[h("span",{},[name])]);
+  if(hasPermission("employeesEdit"))row.append(h("button",{class:"danger",type:"button",onclick:()=>deleteFaculty(name)},["حذف"]));
+  list.append(row);
+ });
+}
+async function saveFacultyNames(names){
+ const status=$("facultyImportStatus");
+ const response=await fetch("/api/data?action=faculty-import",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({names})});
+ const result=await response.json();if(!response.ok)throw new Error(result.error||"تعذر استيراد الكليات.");
+ FAC=result.faculties.map(x=>x.name);renderFacultyList();status.textContent="تم استيراد "+(result.added||0)+" كلية جديدة، وإجمالي القائمة "+FAC.length+".";
+}
+$("addFacultyBtn").onclick=async()=>{
+ const input=$("newFacultyName"),name=input.value.trim(),status=$("facultyImportStatus");
+ if(!name){status.textContent="اكتب اسم الكلية أولًا.";return;}
+ if(FAC.some(x=>norm(x)===norm(name))){status.textContent="الكلية موجودة بالفعل.";return;}
+ const button=$("addFacultyBtn");button.disabled=true;
+ try{await saveFacultyNames([name]);input.value="";msg("تمت إضافة الكلية بنجاح.");}
+ catch(error){status.textContent=error.message||"تعذرت إضافة الكلية.";}
+ finally{button.disabled=false;}
+};
+$("newFacultyName").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();$("addFacultyBtn").click();}});
+async function deleteFaculty(name){
+ const status=$("facultyImportStatus");
+ if(!window.confirm("هل تريد حذف الكلية من قائمة الاختيار؟ لن يتم حذف سجلات الزيارات التاريخية."))return;
+ try{
+  const response=await fetch("/api/data?action=faculty-delete",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({name})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||"تعذر حذف الكلية.");
+  FAC=result.faculties.map(x=>x.name);renderFacultyList();msg("تم حذف الكلية من القائمة.");
+ }catch(error){status.textContent=error.message||"تعذر حذف الكلية.";}
+}
+$("facultyExcelFile").addEventListener("change",async ev=>{
+ const file=ev.target.files?.[0];if(!file)return;
+ const status=$("facultyImportStatus");
+ try{
+  if(!window.XLSX)throw new Error("مكتبة Excel غير متاحة. حدّث الصفحة وحاول مرة أخرى.");
+  const workbook=XLSX.read(await file.arrayBuffer(),{type:"array"});
+  const sheet=workbook.Sheets[workbook.SheetNames[0]],rows=XLSX.utils.sheet_to_json(sheet,{header:1,defval:""});
+  const names=[...new Set(rows.map(row=>String(row?.[0]??"").trim()).filter(Boolean))];
+  const cleaned=names.filter((name,index)=>!(index===0&&/^(الكلية|اسم الكلية|الكليات|faculty|faculties|college|colleges)$/i.test(norm(name))));
+  if(!cleaned.length)throw new Error("لم يتم العثور على أسماء كليات في العمود الأول.");
+  if(!window.confirm("تم العثور على "+cleaned.length+" اسم كلية. سيتم دمجها مع القائمة الحالية وتجاهل المكرر. هل تريد المتابعة؟"))return;
+  status.textContent="جارٍ استيراد الكليات...";await saveFacultyNames(cleaned);msg("تم استيراد قائمة الكليات.");
+ }catch(error){status.textContent=error.message||"تعذر قراءة ملف Excel.";}
+ finally{ev.target.value="";}
+});
+
 function renderEmps(){
  const L=$("elist");L.textContent="";
  const q=norm($("employeeSearch")?.value||"");
@@ -1364,6 +1430,7 @@ function applyPermissions(){
  const access={Dash:hasPermission("dashboardView"),Day:hasPermission("dailyView"),Emp:hasPermission("employeesView"),Rep:hasPermission("reportsView"),Analytics:hasPermission("reportsView"),Settings:sessionUser?.role==="admin"};
  for(const k of Object.keys(TABS)){const b=$("tab"+k);if(b)b.style.display=access[k]?"":"none";}
  $("addbtn").style.display=hasPermission("employeesEdit")?"":"none";
+ $("facultyManager").style.display=hasPermission("employeesEdit")?"":"none";
  const passwordBtn=$("openPasswordChange");if(passwordBtn)passwordBtn.style.display=hasPermission("passwordChange")?"inline-flex":"none";
 
  $("rgo").style.display=access.Rep?"":"none";
@@ -1427,6 +1494,7 @@ render();
   sessionUser=await sessionResponse.json();
   applyPermissions();
   db=await claude.use("db");assets=await claude.use("assets");dl=await claude.use("downloads");
+  await loadFaculties();
   if(!db){msg("سجّل دخول عشان تشوف البيانات وتعدلها.");return}
   db.collection("employees").onSnapshot(s=>{allEmps=s.docs.map(d=>({id:d.id,...d.data()}));emps=allEmps.filter(e=>!e.archivedAt).sort((a,b)=>(a.order||0)-(b.order||0));fillSel();fillUserEmployeeSelect();render();renderEmps();if($("dashView").style.display!=="none")loadDash()},e=>{console.error("Employees load error:",e);msg("خطأ تحميل الموظفين: "+(e.message||e.status||e.code||"راجع Console"))});
   watch();
@@ -1535,7 +1603,8 @@ td{border-color:var(--skin-border)!important}
 :root[data-shape="soft"]{--skin-radius:26px}:root[data-shape="sharp"]{--skin-radius:12px}:root[data-shape="pill"]{--skin-radius:20px}
 @media(max-width:700px){main{padding:14px 12px 34px}nav{background:linear-gradient(100deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 72%,var(--skin-accent)))!important}nav button.p{box-shadow:inset 0 -3px 0 var(--skin-accent)!important}}
 @media(prefers-reduced-motion:reduce){html,body,nav,.tb,.hero,.k,.c,.card,.row,button,input,select,textarea{transition-duration:.01ms!important}.k:hover,.c:hover{transform:none}}
-.notification-panel-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.notification-panel-actions button{font-size:.78rem;padding:5px 9px;min-height:32px;border-radius:9px}.notification-panel-actions #markAllNotificationsRead{background:color-mix(in srgb,var(--skin-accent) 13%,var(--card));border-color:var(--skin-border);color:var(--tx)}.notification-panel-actions button:disabled{opacity:.55;cursor:wait}@media(max-width:480px){.notification-panel-head{align-items:flex-start;gap:8px}.notification-panel-actions{justify-content:flex-end}}.report-search-bar{margin:0 0 14px;padding:16px 18px;border:1px solid var(--bd);border-radius:15px;background:var(--card);box-shadow:0 4px 14px rgba(22,42,69,.035);display:grid;gap:8px}.report-search-bar>label{font-weight:850;color:var(--tx)}.report-search-control{display:flex;align-items:center;gap:8px;min-width:0}.report-search-control>span{font-size:1.5rem;color:var(--mu)}.report-search-control input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}.report-search-control button{padding:10px 15px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}.report-search-bar small{color:var(--mu)}.report-search-note{font-size:.76rem}.report-search-empty{padding:14px;margin-bottom:12px;border:1px dashed var(--bd);border-radius:11px;color:var(--mu);text-align:center}@media(max-width:520px){.report-search-control{flex-wrap:wrap}.report-search-control input{flex-basis:calc(100% - 35px)}.report-search-control button{margin-inline-start:auto}}</style>
+.notification-panel-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.notification-panel-actions button{font-size:.78rem;padding:5px 9px;min-height:32px;border-radius:9px}.notification-panel-actions #markAllNotificationsRead{background:color-mix(in srgb,var(--skin-accent) 13%,var(--card));border-color:var(--skin-border);color:var(--tx)}.notification-panel-actions button:disabled{opacity:.55;cursor:wait}@media(max-width:480px){.notification-panel-head{align-items:flex-start;gap:8px}.notification-panel-actions{justify-content:flex-end}}.faculty-manager{margin:0 0 14px}.faculty-tools{align-items:center}.faculty-tools input{min-width:240px;flex:1}.faculty-upload{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--bd);border-radius:9px;cursor:pointer;background:var(--bg)}.faculty-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:12px}.faculty-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--bg)}.faculty-item span{overflow-wrap:anywhere}.faculty-item button{flex:none}
+.report-search-bar{margin:0 0 14px;padding:16px 18px;border:1px solid var(--bd);border-radius:15px;background:var(--card);box-shadow:0 4px 14px rgba(22,42,69,.035);display:grid;gap:8px}.report-search-bar>label{font-weight:850;color:var(--tx)}.report-search-control{display:flex;align-items:center;gap:8px;min-width:0}.report-search-control>span{font-size:1.5rem;color:var(--mu)}.report-search-control input{flex:1;min-width:0;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}.report-search-control button{padding:10px 15px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}.report-search-bar small{color:var(--mu)}.report-search-note{font-size:.76rem}.report-search-empty{padding:14px;margin-bottom:12px;border:1px dashed var(--bd);border-radius:11px;color:var(--mu);text-align:center}@media(max-width:520px){.report-search-control{flex-wrap:wrap}.report-search-control input{flex-basis:calc(100% - 35px)}.report-search-control button{margin-inline-start:auto}}</style>
 <script id="living-theme-rotator">
 (()=>{const root=document.documentElement;const skins=["ocean","emerald","sunset","berry","ruby","gold"];const shapes=["soft","sharp","pill"];let i=0;const apply=()=>{const skin=skins[i%skins.length];root.dataset.skin=skin;root.dataset.shape=shapes[i%shapes.length];const meta=document.querySelector('meta[name="theme-color"]');if(meta){const colors={ocean:"#12345b",emerald:"#064e3b",sunset:"#7c2d12",berry:"#581c87",ruby:"#881337",gold:"#713f12"};meta.setAttribute("content",colors[skin]);}i=(i+1)%skins.length;};apply();window.setInterval(apply,3600000);})();
 </script>
