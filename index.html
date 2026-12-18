@@ -1010,7 +1010,7 @@ async function loadUsers(){
     h("div",{class:"top"},[h("strong",{},[u.full_name||u.username]),status]),
     h("div",{class:"mt"},["اسم المستخدم: "+u.username]),
     h("div",{class:"mt"},["الموظف المرتبط: "+(emps.find(e=>e.id===u.employee_id)?.name||"غير محدد")]),
-    h("div",{class:"user-perm-count"},[u.role==="admin"?"مدير النظام — جميع الصلاحيات":("الصلاحيات الممنوحة: "+count+" من 8")]),
+    h("div",{class:"user-perm-count"},[u.role==="admin"?"مدير النظام — جميع الصلاحيات":("الصلاحيات الممنوحة: "+count+" من 9")]),
     actions
    ]));
   });
