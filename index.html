@@ -336,45 +336,7 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 .employee-form-actions button{min-height:44px;padding:9px 17px;border-radius:11px}
 .employee-contact{margin-top:5px;color:var(--mu);font-size:.82rem;line-height:1.8;overflow-wrap:anywhere}
 @media(max-width:620px){.employee-form-grid{grid-template-columns:1fr}.employee-modal{padding:10px}.employee-modal-panel{max-height:94dvh}}
-</style><style id="dashboard-reference-style">
-.reference-dashboard{display:grid;gap:18px;max-width:1500px;margin:0 auto}
-.dashboard-reference-top{display:grid;grid-template-columns:minmax(220px,.92fr) minmax(360px,1.9fr) minmax(250px,1fr);gap:16px;align-items:stretch}
-.dashboard-reference-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-.dash-chart-card{min-width:0;min-height:300px;padding:20px 22px!important;border-radius:18px!important}
-.dash-chart-card h3{font-size:1rem;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--skin-border,var(--bd));text-align:center}
-.dash-donut-wrap{display:grid;place-items:center;min-height:190px}
-.dash-donut{width:176px;height:176px;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 8px 24px rgba(20,40,70,.08)}
-.dash-donut:before{content:"";position:absolute;inset:27px;border-radius:50%;background:var(--card);box-shadow:inset 0 2px 8px rgba(20,40,70,.06)}
-.dash-donut>span{position:relative;z-index:1;display:grid;text-align:center;line-height:1.4}
-.dash-donut>span b{font-size:1.7rem;color:var(--tx)}.dash-donut>span small{font-size:.75rem;color:var(--mu)}
-.dash-donut-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:8px;font-size:.78rem}
-.dash-donut-legend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
-.dash-donut-legend i{width:9px;height:9px;flex:none;border-radius:50%;margin:0}
-.dash-status-card{display:flex;flex-direction:column}
-.dash-status-chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:clamp(10px,2vw,26px);height:220px;padding:12px 10px 0;border-bottom:1px solid var(--bd);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),var(--bd) 25%)}
-.dash-status-column{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
-.dash-status-column>b{font-size:.85rem;color:var(--tx)}
-.dash-status-track{height:155px;width:min(58px,75%);display:flex;align-items:flex-end;justify-content:center}
-.dash-status-track i{display:block;width:100%;min-height:3px;border-radius:7px 7px 0 0;animation:dashBarRise .8s cubic-bezier(.2,.7,.2,1) both}
-.dash-status-column>span{font-size:.78rem;color:var(--mu);white-space:nowrap}
-.dash-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:stretch}
-.dash-kpi-grid .k{margin:0;min-width:0;min-height:92px;padding:13px 12px;padding-inline-end:58px;border-radius:16px!important;display:flex;flex-direction:column;justify-content:center}
-.dash-kpi-grid .k span{font-size:.78rem;line-height:1.45}.dash-kpi-grid .k b{font-size:1.65rem}
-.dash-kpi-grid .k:after{width:36px;height:36px;inset-inline-end:10px;border-radius:11px;font-size:1rem}
-.dash-faculty-rank,.dash-faculty-columns{min-height:350px}
-.dash-faculty-bar{grid-template-columns:minmax(0,1.5fr) minmax(50px,1fr) 28px;gap:10px;margin:12px 0;font-size:.8rem}
-.dash-faculty-bar .bt{height:12px;border-radius:20px}.dash-faculty-bar .bt i{border-radius:20px;background:linear-gradient(90deg,var(--skin-accent),var(--skin-deep))}
-.dash-column-chart{height:270px;display:flex;align-items:flex-end;gap:clamp(7px,1.4vw,16px);padding:16px 5px 0;border-bottom:1px solid var(--bd);overflow-x:auto}
-.dash-faculty-col{height:100%;min-width:36px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
-.dash-faculty-col>b{font-size:.72rem;color:var(--tx)}
-.dash-faculty-col>i{width:min(28px,75%);min-height:3px;background:linear-gradient(180deg,var(--skin-accent),var(--skin-deep));border-radius:7px 7px 0 0;animation:dashBarRise .8s cubic-bezier(.2,.7,.2,1) both}
-.dash-faculty-col>span{font-size:.68rem;color:var(--mu);writing-mode:vertical-rl;transform:rotate(180deg);height:95px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes dashBarRise{from{transform:scaleY(.05);transform-origin:bottom;opacity:.5}to{transform:scaleY(1);transform-origin:bottom;opacity:1}}
-@media(max-width:1100px){.dashboard-reference-top{grid-template-columns:minmax(200px,.8fr) minmax(280px,1.4fr)}.dash-kpi-grid{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}}
-@media(max-width:700px){.dashboard-reference-top,.dashboard-reference-bottom{grid-template-columns:1fr}.dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-chart-card{min-height:260px;padding:16px!important}.dash-status-chart{height:190px}.dash-column-chart{height:245px}.dash-donut-wrap{min-height:170px}}
-@media(prefers-reduced-motion:reduce){.dash-status-track i,.dash-faculty-col>i{animation:none}}
-</style>
-</head>
+</style></head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
@@ -382,30 +344,10 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 <div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><button id="openPasswordChange" class="header-control" type="button" style="display:none">🔐 تغيير كلمة المرور</button><div class="notification-wrap"><button id="notificationBtn" class="header-control notification-control" type="button" aria-label="الإشعارات" title="الإشعارات">🔔<i id="notificationCount" style="display:none">0</i></button><div id="notificationPanel" class="notification-panel" hidden><div class="notification-panel-head"><strong>الإشعارات</strong><div class="notification-panel-actions"><button type="button" id="markAllNotificationsRead">جعل الكل مقروء</button><button type="button" id="refreshInsights">تحديث</button></div></div><div id="notificationList"></div></div></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
 <div id="msg"></div>
 
-<section id="dashView" class="reference-dashboard">
-<div class="dashboard-reference-top">
- <article class="card dash-chart-card dash-donut-card">
-  <h3>توزيع الحالات خلال الشهر</h3>
-  <div class="dash-donut-wrap"><div id="sbar" class="dash-donut"><span><b id="donutTotal">0</b><small>تسجيل</small></span></div></div>
-  <div id="slg" class="lg dash-donut-legend"></div>
- </article>
- <article class="card dash-chart-card dash-status-card">
-  <h3>مقارنة حالات التسجيل خلال الشهر</h3>
-  <div id="dashStatusChart" class="dash-status-chart"></div>
- </article>
- <div class="dash-kpi-grid">
-  <div class="k" id="dashKpiAll" role="button" tabindex="0"><span>إجمالي الموظفين</span><b id="k-e">0</b></div>
-  <div class="k o" id="dashKpiOffice" role="button" tabindex="0"><span>في المكتب اليوم</span><b id="k-o">0</b></div>
-  <div class="k f" id="dashKpiFaculty" role="button" tabindex="0"><span>في الكلية اليوم</span><b id="k-f">0</b></div>
-  <div class="k home" id="dashKpiHome" role="button" tabindex="0"><span>في المنزل اليوم</span><b id="k-h">0</b></div>
-  <div class="k t" id="dashKpiLeave" role="button" tabindex="0"><span>إجازة اليوم</span><b id="k-t">0</b></div>
-  <div class="k missing-kpi" id="dashKpiMissing" role="button" tabindex="0"><span>لم يسجلوا اليوم</span><b id="k-missing">0</b></div>
- </div>
-</div>
-<div class="dashboard-reference-bottom">
- <article class="card dash-chart-card dash-faculty-rank"><h3>معدل زيارات الكليات خلال الشهر</h3><div id="topf"></div></article>
- <article class="card dash-chart-card dash-faculty-columns"><h3>الكليات الأكثر زيارة</h3><div id="dashFacultyColumns" class="dash-column-chart"></div></article>
-</div>
+<section id="dashView">
+<div class="hero"><h2>لوحة التحكم الموحدة</h2><p>متابعة تواجد الموظفين وزياراتهم للكليات بسهولة وسرعة.</p><button class="p" id="goDay">الدخول للتسجيل اليومي</button></div>
+<div class="kpi"><div class="k" id="dashKpiAll" role="button" tabindex="0"><span>إجمالي الموظفين</span><b id="k-e">0</b></div><div class="k o" id="dashKpiOffice" role="button" tabindex="0"><span>في المكتب اليوم</span><b id="k-o">0</b></div><div class="k f" id="dashKpiFaculty" role="button" tabindex="0"><span>في الكلية اليوم</span><b id="k-f">0</b></div><div class="k home" id="dashKpiHome" role="button" tabindex="0"><span>في المنزل اليوم</span><b id="k-h">0</b></div><div class="k t" id="dashKpiLeave" role="button" tabindex="0"><span>إجازة اليوم</span><b id="k-t">0</b></div><div class="k missing-kpi" id="dashKpiMissing" role="button" tabindex="0"><span>لم يسجلوا اليوم</span><b id="k-missing">0</b></div></div>
+<div class="grid2"><div class="card"><h3>توزيع الحالات هذا الشهر</h3><div id="sbar" class="sbar"></div><div id="slg" class="lg"></div></div><div class="card"><h3>الكليات الأكثر زيارة هذا الشهر</h3><div id="topf"></div></div></div>
 <details id="loginActivityCard" class="card login-activity-card login-activity-dropdown" style="display:none">
  <summary class="login-activity-summary-trigger">
   <span class="login-activity-trigger-copy"><strong>مراقبة دخول المستخدمين</strong><small>متابعة المتصلين الآن وسجل الدخول خلال اليوم</small></span>
@@ -1104,9 +1046,8 @@ async function loadDash(){
  $("k-e").textContent=emps.length;
  if(!db)return;
  const n=new Date(),t=iso(n),f=iso(new Date(n.getFullYear(),n.getMonth(),1));
- try{
-  const snap=await db.collection("records").purpose("dashboard").where("date",">=",f).where("date","<=",t).get();
-  const R=snap.docs.map(d=>d.data()).filter(x=>ST[x.status]);
+ try{const s=await db.collection("records").purpose("dashboard").where("date",">=",f).where("date","<=",t).get();
+  const R=s.docs.map(d=>d.data()).filter(x=>ST[x.status]);
   const c={office:0,faculty:0,home:0,off:0},m={office:0,faculty:0,home:0,off:0},FC={};
   R.forEach(x=>{m[x.status]++;if(x.date===t)c[x.status]++;plc(x).forEach(p=>FC[p]=(FC[p]||0)+1)});
   $("k-o").textContent=c.office;$("k-f").textContent=c.faculty;$("k-h").textContent=c.home;$("k-t").textContent=c.off;
@@ -1120,28 +1061,14 @@ async function loadDash(){
   bindKpi("dashKpiHome","الموظفون في المنزل اليوم",r=>r?.status==="home");
   bindKpi("dashKpiLeave","الموظفون في إجازة اليوم",r=>r?.status==="off");
   $("dashKpiMissing").onclick=()=>showDashDetails("الموظفون الذين لم يسجلوا اليوم",missingRows.map(e=>({name:e.name,record:{}})));
-  const keys=[["office","في المكتب","var(--o)"],["faculty","في الكلية","var(--f)"],["home","في المنزل","#0d9488"],["off","إجازة","var(--t)"]];
-  const total=keys.reduce((sum,[key])=>sum+m[key],0),donut=$("sbar"),legend=$("slg");
-  $("donutTotal").textContent=String(total);legend.textContent="";
-  let cursor=0;const stops=[];
-  keys.forEach(([key,label,color])=>{const value=m[key],start=cursor;cursor+=total?value/total*100:0;if(value)stops.push(color+" "+start+"% "+cursor+"%");legend.append(h("span",{},[h("i",{style:"background:"+color}),label+": "+value]));});
-  donut.style.background=total?"conic-gradient("+stops.join(",")+")":"conic-gradient(var(--bd) 0 100%)";
-  const statusChart=$("dashStatusChart");statusChart.textContent="";
-  const maxStatus=Math.max(1,...keys.map(([key])=>m[key]));
-  keys.forEach(([key,label,color])=>{const value=m[key],col=h("div",{class:"dash-status-column"},[
-    h("b",{},[String(value)]),h("div",{class:"dash-status-track"},[h("i",{style:"height:"+Math.max(value?4:0,value/maxStatus*100)+"%;background:"+color})]),h("span",{},[label])
-  ]);statusChart.append(col)});
-  const top=Object.entries(FC).sort((a,b)=>b[1]-a[1]).slice(0,10),tf=$("topf"),columns=$("dashFacultyColumns");
-  tf.textContent="";columns.textContent="";
-  if(!top.length){tf.append(h("div",{class:"mt"},["لا توجد زيارات مسجلة هذا الشهر."]));columns.append(h("div",{class:"mt"},["لا توجد بيانات للعرض."]));}
-  else{
-   const max=top[0][1];
-   top.forEach(([name,value],index)=>{
-    tf.append(h("div",{class:"hb dash-faculty-bar"},[h("span",{title:name},[name]),h("div",{class:"bt"},[h("i",{style:"width:"+(value*100/max)+"%"})]),h("b",{},[String(value)])]));
-    columns.append(h("div",{class:"dash-faculty-col"},[h("b",{},[String(value)]),h("i",{style:"height:"+Math.max(4,value/max*100)+"%"}),h("span",{title:name},[name])]));
-   });
-  }
- }catch(e){console.error("Dashboard load error:",e);msg("مقدرتش أحمّل لوحة التحكم")}
+  const tot=m.office+m.faculty+m.off,sb=$("sbar"),lg=$("slg");sb.textContent="";lg.textContent="";
+  const L3=[["office","في المكتب","var(--o)"],["faculty","في الكلية","var(--f)"],["home","في المنزل","#0d9488"],["off","إجازة","var(--t)"]];
+  if(!tot)sb.append(h("div",{class:"seg",style:"width:100%;background:var(--bd);color:var(--mu)"},["لا توجد بيانات"]));
+  L3.forEach(([k,l,col])=>{const p=tot?Math.round(m[k]*100/tot):0;if(tot&&m[k])sb.append(h("div",{class:"seg",style:"width:"+(m[k]*100/tot)+"%;background:"+col},[p>8?p+"%":""]));lg.append(h("span",{},[h("i",{style:"background:"+col}),l+": "+m[k]+" يوم"]))});
+  const top=Object.entries(FC).sort((a,b)=>b[1]-a[1]).slice(0,8),tf=$("topf");tf.textContent="";
+  if(!top.length)tf.append(h("div",{class:"mt"},["لا توجد زيارات مسجلة هذا الشهر."]));
+  top.forEach(([k,v])=>tf.append(h("div",{class:"hb"},[h("span",{title:k},[k]),h("div",{class:"bt"},[h("i",{style:"width:"+(v*100/top[0][1])+"%"})]),h("b",{},[String(v)])])));
+ }catch(e){msg("مقدرتش أحمّل لوحة التحكم")}
 }
 
 async function loadUsers(){
