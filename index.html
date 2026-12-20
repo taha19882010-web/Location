@@ -380,6 +380,12 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 .dash-donut-legend{margin-top:16px!important}
 .dash-donut-legend span{white-space:nowrap}
 </style>
+<style id="dashboard-donut-svg-fix">
+#sbar.dash-donut{width:190px!important;height:190px!important;min-width:190px!important;min-height:190px!important;margin:8px auto!important;padding:0!important;display:grid!important;place-items:center!important;overflow:visible!important;border-radius:0!important;box-shadow:none!important;-webkit-mask:none!important;mask:none!important;background:transparent!important}
+#sbar.dash-donut:before,#sbar.dash-donut:after{display:none!important;content:none!important}
+#sbar.dash-donut>svg{width:180px!important;height:180px!important;display:block!important}
+.dash-donut-legend{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px 12px!important;margin-top:12px!important}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
@@ -1115,10 +1121,20 @@ async function loadDash(){
   const facultyNames=[...new Set([...FAC,...Object.keys(FC)])];const top=facultyNames.map(name=>[name,FC[name]||0]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ar")),tf=$("topf");tf.textContent="";
   if(!top.length)tf.append(h("div",{class:"mt"},["لا توجد زيارات مسجلة هذا الشهر."]));
   top.forEach(([k,v])=>tf.append(h("div",{class:"hb"},[h("span",{title:k},[k]),h("div",{class:"bt"},[h("i",{style:"width:"+(v*100/top[0][1])+"%"})]),h("b",{},[String(v)])])));
-  const total=m.office+m.faculty+m.home+m.off,donut=$("sbar");$("donutTotal").textContent=String(total);
-  const donutParts=[["office","var(--o)"],["faculty","var(--f)"],["home","#0d9488"],["off","var(--t)"]];let donutCursor=0;const donutStops=[];
-  donutParts.forEach(([key,color])=>{const start=donutCursor;donutCursor+=total?m[key]*100/total:0;if(m[key])donutStops.push(color+" "+start+"% "+donutCursor+"%")});
-  donut.style.background=total?"conic-gradient("+donutStops.join(",")+")":"conic-gradient(var(--bd) 0 100%)";
+  const total=m.office+m.faculty+m.home+m.off,donut=$("sbar");
+  const donutParts=[["office","var(--o)"],["faculty","var(--f)"],["home","#0d9488"],["off","var(--t)"]];
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox","0 0 180 180");svg.setAttribute("role","img");svg.setAttribute("aria-label","توزيع حالات التسجيل");
+  svg.style.cssText="width:180px;height:180px;display:block;overflow:visible";
+  const radius=68,circ=2*Math.PI*radius;
+  const base=document.createElementNS(ns,"circle");base.setAttribute("cx","90");base.setAttribute("cy","90");base.setAttribute("r",String(radius));base.setAttribute("fill","none");base.setAttribute("stroke","var(--bd)");base.setAttribute("stroke-width","24");svg.appendChild(base);
+  let offset=0;
+  donutParts.forEach(([key,color])=>{const value=Number(m[key])||0;if(!value||!total)return;const length=circ*value/total;const circle=document.createElementNS(ns,"circle");circle.setAttribute("cx","90");circle.setAttribute("cy","90");circle.setAttribute("r",String(radius));circle.setAttribute("fill","none");circle.setAttribute("stroke",color);circle.setAttribute("stroke-width","24");circle.setAttribute("stroke-linecap","butt");circle.setAttribute("stroke-dasharray",length+" "+(circ-length));circle.setAttribute("stroke-dashoffset",String(-offset));circle.setAttribute("transform","rotate(-90 90 90)");circle.style.transition="stroke-dasharray .6s ease,stroke-dashoffset .6s ease";svg.appendChild(circle);offset+=length;});
+  const center=document.createElementNS(ns,"circle");center.setAttribute("cx","90");center.setAttribute("cy","90");center.setAttribute("r","54");center.setAttribute("fill","var(--card)");svg.appendChild(center);
+  const totalText=document.createElementNS(ns,"text");totalText.setAttribute("x","90");totalText.setAttribute("y","86");totalText.setAttribute("text-anchor","middle");totalText.setAttribute("fill","var(--tx)");totalText.setAttribute("font-size","25");totalText.setAttribute("font-weight","700");totalText.textContent=String(total);svg.appendChild(totalText);
+  const caption=document.createElementNS(ns,"text");caption.setAttribute("x","90");caption.setAttribute("y","108");caption.setAttribute("text-anchor","middle");caption.setAttribute("fill","var(--mu)");caption.setAttribute("font-size","11");caption.textContent="تسجيل";svg.appendChild(caption);
+  donut.replaceChildren(svg);donut.style.background="transparent";donut.style.webkitMask="none";donut.style.mask="none";
+  const legend=$("slg");legend.replaceChildren();donutParts.forEach(([key,color])=>{const item=h("span",{},[h("i",{style:"background:"+color}),ST[key]+": "+(Number(m[key])||0)+" يوم"]);legend.appendChild(item)});
   const statusChart=$("dashStatusChart");statusChart.textContent="";const statusItems=[["office","المكتب","var(--o)"],["faculty","الكلية","var(--f)"],["home","المنزل","#0d9488"],["off","إجازة","var(--t)"]];const statusMax=Math.max(1,...statusItems.map(x=>m[x[0]]));
   statusItems.forEach(([key,label,color])=>statusChart.append(h("div",{class:"dash-status-column"},[h("b",{},[String(m[key])]),h("div",{class:"dash-status-track"},[h("i",{style:"height:"+Math.max(m[key]?4:0,m[key]*100/statusMax)+"%;background:"+color})]),h("span",{},[label])])));
   const facultyColumns=$("dashFacultyColumns");facultyColumns.textContent="";top.forEach(([name,value])=>facultyColumns.append(h("div",{class:"dash-faculty-col"},[h("b",{},[String(value)]),h("i",{style:"height:"+Math.max(4,value*100/top[0][1])+"%"}),h("span",{title:name},[name])])));
