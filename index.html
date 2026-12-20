@@ -356,6 +356,30 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 .dash-faculty-col>i{flex:0 0 auto}
 @media(max-width:680px){.dash-faculty-bars{max-height:620px}.dash-column-chart{min-height:390px}.dash-faculty-col{min-height:370px;flex-basis:30px}}
 </style>
+<style id="dashboard-donut-render-fix">
+/* Keep the chart as a true donut: the center must never cover the colored segments. */
+#sbar.dash-donut{
+ position:relative!important;
+ isolation:isolate!important;
+ width:170px!important;
+ height:170px!important;
+ min-width:170px!important;
+ min-height:170px!important;
+ border-radius:50%!important;
+ overflow:hidden!important;
+ display:grid!important;
+ place-items:center!important;
+ background-clip:padding-box!important;
+ -webkit-mask:radial-gradient(circle,transparent 0 57%,#000 58% 100%)!important;
+ mask:radial-gradient(circle,transparent 0 57%,#000 58% 100%)!important;
+ box-shadow:none!important;
+}
+#sbar.dash-donut:before,
+#sbar.dash-donut:after{content:none!important;display:none!important}
+#sbar.dash-donut>span{display:none!important}
+.dash-donut-legend{margin-top:16px!important}
+.dash-donut-legend span{white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
