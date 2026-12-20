@@ -348,6 +348,14 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 .dash-quick-action{margin-top:2px}@keyframes dashRise{from{transform:scaleY(.05);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
 @media(max-width:1050px){.dashboard-reference-top{grid-template-columns:1fr 1.5fr}.dash-kpi-grid{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}}@media(max-width:680px){.dashboard-reference-top,.dashboard-reference-bottom{grid-template-columns:1fr}.dash-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-chart-card{padding:16px!important;min-height:250px}.dash-status-chart{height:190px}.dash-column-chart{height:245px}}@media(prefers-reduced-motion:reduce){.dash-status-track i,.dash-faculty-col>i{animation:none}}
 </style>
+<style id="all-faculties-dashboard-style">
+.dash-faculty-bars{max-height:760px;overflow-y:auto;overflow-x:hidden;padding-inline:4px;scrollbar-width:thin}
+.dash-faculty-bars .hb{min-height:28px}
+.dash-column-chart{min-height:270px;height:auto;min-height:420px;align-items:stretch;overflow-x:auto;overflow-y:hidden;padding-bottom:8px}
+.dash-faculty-col{min-height:400px;flex:0 0 34px}
+.dash-faculty-col>i{flex:0 0 auto}
+@media(max-width:680px){.dash-faculty-bars{max-height:620px}.dash-column-chart{min-height:390px}.dash-faculty-col{min-height:370px;flex-basis:30px}}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
@@ -1080,7 +1088,7 @@ async function loadDash(){
   const L3=[["office","في المكتب","var(--o)"],["faculty","في الكلية","var(--f)"],["home","في المنزل","#0d9488"],["off","إجازة","var(--t)"]];
   if(!tot)sb.append(h("div",{class:"seg",style:"width:100%;background:var(--bd);color:var(--mu)"},["لا توجد بيانات"]));
   L3.forEach(([k,l,col])=>{const p=tot?Math.round(m[k]*100/tot):0;if(tot&&m[k])sb.append(h("div",{class:"seg",style:"width:"+(m[k]*100/tot)+"%;background:"+col},[p>8?p+"%":""]));lg.append(h("span",{},[h("i",{style:"background:"+col}),l+": "+m[k]+" يوم"]))});
-  const top=Object.entries(FC).sort((a,b)=>b[1]-a[1]).slice(0,8),tf=$("topf");tf.textContent="";
+  const facultyNames=[...new Set([...FAC,...Object.keys(FC)])];const top=facultyNames.map(name=>[name,FC[name]||0]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"ar")),tf=$("topf");tf.textContent="";
   if(!top.length)tf.append(h("div",{class:"mt"},["لا توجد زيارات مسجلة هذا الشهر."]));
   top.forEach(([k,v])=>tf.append(h("div",{class:"hb"},[h("span",{title:k},[k]),h("div",{class:"bt"},[h("i",{style:"width:"+(v*100/top[0][1])+"%"})]),h("b",{},[String(v)])])));
   const total=m.office+m.faculty+m.home+m.off,donut=$("sbar");$("donutTotal").textContent=String(total);
@@ -1089,7 +1097,7 @@ async function loadDash(){
   donut.style.background=total?"conic-gradient("+donutStops.join(",")+")":"conic-gradient(var(--bd) 0 100%)";
   const statusChart=$("dashStatusChart");statusChart.textContent="";const statusItems=[["office","المكتب","var(--o)"],["faculty","الكلية","var(--f)"],["home","المنزل","#0d9488"],["off","إجازة","var(--t)"]];const statusMax=Math.max(1,...statusItems.map(x=>m[x[0]]));
   statusItems.forEach(([key,label,color])=>statusChart.append(h("div",{class:"dash-status-column"},[h("b",{},[String(m[key])]),h("div",{class:"dash-status-track"},[h("i",{style:"height:"+Math.max(m[key]?4:0,m[key]*100/statusMax)+"%;background:"+color})]),h("span",{},[label])])));
-  const facultyColumns=$("dashFacultyColumns");facultyColumns.textContent="";top.slice(0,12).forEach(([name,value])=>facultyColumns.append(h("div",{class:"dash-faculty-col"},[h("b",{},[String(value)]),h("i",{style:"height:"+Math.max(4,value*100/top[0][1])+"%"}),h("span",{title:name},[name])])));
+  const facultyColumns=$("dashFacultyColumns");facultyColumns.textContent="";top.forEach(([name,value])=>facultyColumns.append(h("div",{class:"dash-faculty-col"},[h("b",{},[String(value)]),h("i",{style:"height:"+Math.max(4,value*100/top[0][1])+"%"}),h("span",{title:name},[name])])));
 
  }catch(e){msg("مقدرتش أحمّل لوحة التحكم")}
 }
