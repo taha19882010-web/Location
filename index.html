@@ -428,6 +428,55 @@ th{background:color-mix(in srgb,var(--skin-accent) 20%,var(--card))!important}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--skin-glow)!important}
 #navToggle{border-color:var(--skin-accent)!important;background:color-mix(in srgb,var(--skin-accent) 12%,var(--card))!important}
 </style>
+
+<style id="manara-inspired-dashboard">
+/* Manara-inspired institutional dashboard: presentation-only layer */
+#dashView.reference-dashboard{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+#dashView .dashboard-reference-top,#dashView .dashboard-reference-bottom{display:contents!important}
+#dashView .dash-quick-action{grid-column:1/-1;grid-row:1;min-height:178px;margin:0 0 2px;padding:34px 38px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:8px 24px;border-radius:22px;border:0;border-bottom:5px solid #d7b45e;background:radial-gradient(ellipse at 8% 10%,rgba(255,255,255,.16),transparent 34%),linear-gradient(112deg,#102b4e 0%,#174675 58%,#26719a 100%);box-shadow:0 18px 42px rgba(16,43,78,.16);position:relative;overflow:hidden}
+#dashView .dash-quick-action:before{content:"";position:absolute;width:250px;height:250px;border:1px solid rgba(255,255,255,.13);border-radius:50%;inset-inline-end:12%;top:-145px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);pointer-events:none}
+#dashView .dash-quick-action h2{grid-column:1;margin:0 0 5px;font-size:clamp(1.45rem,2.4vw,2rem);color:#fff;position:relative}
+#dashView .dash-quick-action p{grid-column:1;margin:0;color:#e3edf7;font-size:1rem;position:relative}
+#dashView .dash-quick-action button{grid-column:2;grid-row:1/3;position:relative;min-height:48px;padding:12px 22px;border:0;border-radius:13px;background:linear-gradient(135deg,#f0d58c,#c9a34e);color:#172b45;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+#dashView .dash-kpi-grid{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:0}
+#dashView .dash-kpi-grid>.k{min-width:0;min-height:122px;padding:18px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px;border:1px solid var(--bd);border-top:4px solid #d1ad5d;border-radius:17px;background:linear-gradient(155deg,var(--card),color-mix(in srgb,var(--card) 88%,#dce9f7));box-shadow:0 7px 22px rgba(16,43,78,.055);cursor:pointer}
+#dashView .dash-kpi-grid>.k.o{border-top-color:#279a75}#dashView .dash-kpi-grid>.k.f{border-top-color:#e0a23d}#dashView .dash-kpi-grid>.k.home{border-top-color:#2999bd}#dashView .dash-kpi-grid>.k.t{border-top-color:#8b78c8}#dashView .dash-kpi-grid>.k.missing-kpi{border-top-color:#e16b70}
+#dashView .dash-kpi-grid>.k span{font-size:.88rem;font-weight:700;color:var(--mu)}#dashView .dash-kpi-grid>.k b{font-size:2.15rem;line-height:1.2;color:var(--tx)}
+#dashView .dash-chart-card{min-width:0;min-height:260px;padding:21px 22px;border-radius:18px;border:1px solid var(--bd);background:var(--card);box-shadow:0 7px 24px rgba(16,43,78,.045)}
+#dashView .dash-chart-card h3{font-size:1rem;font-weight:800;padding-bottom:12px;margin-bottom:15px;border-bottom:1px solid var(--bd)}
+#dashView .dash-donut-card{grid-column:1;grid-row:3}#dashView .dash-status-card{grid-column:2;grid-row:3}
+#dashView .dashboard-reference-bottom>.dash-chart-card:first-child{grid-column:1;grid-row:4}
+#dashView .dashboard-reference-bottom>.dash-chart-card:last-child{grid-column:2;grid-row:4}
+#dashView .login-activity-card{grid-column:1/-1;grid-row:5;margin:0;border-radius:17px}
+.tb{min-height:82px;padding:14px 18px;margin-bottom:20px;border:1px solid var(--bd);border-radius:17px;background:var(--card);box-shadow:0 6px 22px rgba(16,43,78,.045);align-items:center}
+.tb h1{font-size:1.35rem;font-weight:800}.tb .sub{font-size:.88rem}
+#navToggle{border-radius:12px;min-width:44px;min-height:44px;background:var(--bg);border:1px solid var(--bd);font-size:1.15rem}
+.header-date,.user-badge,.header-control{border-radius:12px!important}
+#dashView .dash-donut{margin-inline:auto}#dashView .dash-faculty-bars,#dashView .dash-column-chart{min-height:170px}
+@media(max-width:1100px){#dashView .dash-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+#dashView.reference-dashboard{grid-template-columns:minmax(0,1fr);gap:12px}
+#dashView .dash-quick-action{grid-column:1;grid-row:1;min-height:0;padding:24px 20px;grid-template-columns:1fr;gap:10px}
+#dashView .dash-quick-action h2,#dashView .dash-quick-action p,#dashView .dash-quick-action button{grid-column:1;grid-row:auto}
+#dashView .dash-quick-action button{justify-self:start;margin-top:7px}
+#dashView .dash-kpi-grid{grid-column:1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#dashView .dash-kpi-grid>.k{min-height:105px;padding:14px 12px}#dashView .dash-kpi-grid>.k b{font-size:1.8rem}
+#dashView .dash-donut-card{grid-column:1;grid-row:3}#dashView .dash-status-card{grid-column:1;grid-row:4}
+#dashView .dashboard-reference-bottom>.dash-chart-card:first-child{grid-column:1;grid-row:5}
+#dashView .dashboard-reference-bottom>.dash-chart-card:last-child{grid-column:1;grid-row:6}
+#dashView .login-activity-card{grid-column:1;grid-row:7}
+.tb{padding:11px 12px;gap:9px}.tb .tbr{gap:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+#dashView .dash-quick-action{animation:riseIn .5s cubic-bezier(.2,.7,.2,1) both}
+#dashView .dash-kpi-grid>.k{animation:riseIn .42s ease both}
+#dashView .dash-kpi-grid>.k:nth-child(2){animation-delay:.04s}#dashView .dash-kpi-grid>.k:nth-child(3){animation-delay:.08s}
+#dashView .dash-kpi-grid>.k:nth-child(4){animation-delay:.12s}#dashView .dash-kpi-grid>.k:nth-child(5){animation-delay:.16s}#dashView .dash-kpi-grid>.k:nth-child(6){animation-delay:.2s}
+}
+:root[data-theme="dark"] #dashView .dash-kpi-grid>.k{background:linear-gradient(155deg,var(--card),#1b304a)}
+:root[data-theme="dark"] .tb{box-shadow:0 8px 24px rgba(0,0,0,.13)}
+</style>
+
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
