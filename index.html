@@ -505,6 +505,34 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--skin-glow)!im
 @media(max-width:1100px){#dashView .dash-kpi-grid>.k{padding-inline-end:68px!important}#dashView .dash-kpi-grid>.k::after{width:36px;height:36px;inset-inline-end:10px}}
 @media(max-width:700px){#dashView .dash-kpi-grid>.k{padding-inline-end:62px!important;min-height:100px}#dashView .dash-kpi-grid>.k::after{width:34px;height:34px;inset-inline-end:9px;font-size:1rem}#dashView .dash-kpi-grid>.k span{font-size:.76rem}}
 </style>
+
+<style id="dashboard-kpi-hover-motion">
+/* Subtle premium lift and icon motion when pointing at dashboard KPI cards */
+#dashView .dash-kpi-grid>.k{
+  transform:translateY(0) scale(1);
+  transform-origin:center;
+  transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,border-color .24s ease,filter .24s ease;
+  will-change:transform;
+}
+#dashView .dash-kpi-grid>.k::after{
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,background-color .28s ease;
+}
+#dashView .dash-kpi-grid>.k:hover,
+#dashView .dash-kpi-grid>.k:focus-visible{
+  transform:translateY(-7px) scale(1.025);
+  box-shadow:0 16px 32px rgba(20,55,95,.16),0 5px 12px rgba(20,55,95,.08);
+  filter:saturate(1.08);
+  z-index:3;
+}
+#dashView .dash-kpi-grid>.k:hover::after,
+#dashView .dash-kpi-grid>.k:focus-visible::after{
+  transform:translateY(-3px) rotate(-8deg) scale(1.1);
+  box-shadow:0 7px 16px rgba(20,55,95,.12);
+}
+#dashView .dash-kpi-grid>.k:active{transform:translateY(-2px) scale(.99)}
+@media(hover:none){#dashView .dash-kpi-grid>.k:hover{transform:none;box-shadow:0 7px 22px rgba(16,43,78,.055)}}
+@media(prefers-reduced-motion:reduce){#dashView .dash-kpi-grid>.k,#dashView .dash-kpi-grid>.k::after{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
