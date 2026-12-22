@@ -311,6 +311,37 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 .analytics-search-result span,.analytics-search-result small,.analytics-search-empty{color:var(--mu);font-size:.82rem}
 .analytics-search-empty{padding:12px}
 </style>
+<style id="atm-animated-tech-background">
+
+/* ATM animated technology atmosphere — decorative layer only */
+body{position:relative;isolation:isolate;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
+body::before{
+  background:
+    radial-gradient(ellipse at 12% 18%,color-mix(in srgb,var(--skin-accent) 17%,transparent),transparent 34%),
+    radial-gradient(ellipse at 88% 76%,rgba(198,160,74,.13),transparent 32%),
+    radial-gradient(ellipse at 58% 5%,rgba(45,112,170,.10),transparent 38%);
+  background-size:140% 140%;
+  animation:atmAuraDrift 24s ease-in-out infinite alternate;
+  opacity:.9
+}
+body::after{
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--skin-accent) 5%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--skin-accent) 5%,transparent) 1px,transparent 1px),
+    radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--skin-accent) 18%,transparent) 1.2px,transparent 1.8px);
+  background-size:46px 46px,46px 46px,46px 46px;
+  -webkit-mask-image:linear-gradient(135deg,rgba(0,0,0,.55),transparent 72%);
+  mask-image:linear-gradient(135deg,rgba(0,0,0,.55),transparent 72%);
+  opacity:.42;
+  animation:atmGridFloat 42s linear infinite
+}
+.app{position:relative;z-index:1}
+@keyframes atmAuraDrift{0%{background-position:0% 0%,100% 100%,50% 0%;transform:scale(1)}100%{background-position:35% 22%,72% 60%,20% 45%;transform:scale(1.035)}}
+@keyframes atmGridFloat{from{background-position:0 0,0 0,0 0}to{background-position:92px 46px,92px 46px,92px 46px}}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important;transform:none!important}}
+
+</style>
 <link rel="stylesheet" href="/refresh-theme.css?v=1">
 <style id="employee-and-analytics-search-styles">
 .analytics-search-bar{margin:16px 0 20px;padding:16px 18px;border:1px solid var(--bd);border-radius:18px;background:var(--card);box-shadow:0 8px 24px var(--skin-glow)}
