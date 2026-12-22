@@ -533,6 +533,37 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--skin-glow)!im
 @media(hover:none){#dashView .dash-kpi-grid>.k:hover{transform:none;box-shadow:0 7px 22px rgba(16,43,78,.055)}}
 @media(prefers-reduced-motion:reduce){#dashView .dash-kpi-grid>.k,#dashView .dash-kpi-grid>.k::after{transition:none!important}}
 </style>
+
+<style id="quick-action-text-motion">
+/* Animated headline and supporting line in the dashboard hero */
+#dashView .dash-quick-action h2{
+  display:inline-block;
+  width:fit-content;
+  max-width:100%;
+  background:linear-gradient(100deg,#fff 0%,#fff 34%,#f5d98f 49%,#fff 63%,#fff 100%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:quickTitleShine 5s ease-in-out infinite,quickTitleFloat 3.2s ease-in-out infinite;
+}
+#dashView .dash-quick-action p{
+  animation:quickSubtitleFloat 3.8s ease-in-out infinite;
+  transform-origin:right center;
+}
+#dashView .dash-quick-action button{
+  transition:transform .25s ease,box-shadow .25s ease;
+  animation:quickButtonPulse 3s ease-in-out infinite;
+}
+#dashView .dash-quick-action button:hover{transform:translateY(-4px);box-shadow:0 13px 26px rgba(0,0,0,.22)}
+@keyframes quickTitleShine{0%,15%{background-position:100% 50%}65%,100%{background-position:0% 50%}}
+@keyframes quickTitleFloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes quickSubtitleFloat{0%,100%{opacity:.88;translate:0 0}50%{opacity:1;translate:5px -2px}}
+@keyframes quickButtonPulse{0%,100%{box-shadow:0 8px 20px rgba(0,0,0,.15)}50%{box-shadow:0 11px 26px rgba(240,213,140,.25)}}
+@media(prefers-reduced-motion:reduce){
+#dashView .dash-quick-action h2,#dashView .dash-quick-action p,#dashView .dash-quick-action button{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
