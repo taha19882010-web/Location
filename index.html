@@ -386,11 +386,20 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 #sbar.dash-donut>svg{width:180px!important;height:180px!important;display:block!important}
 .dash-donut-legend{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px 12px!important;margin-top:12px!important}
 </style>
+
+<style id="collapsible-main-navigation">
+.app{transition:gap .32s ease}
+#nav{transition:width .32s ease,min-width .32s ease,flex-basis .32s ease,padding .32s ease,opacity .22s ease,transform .32s ease;overflow:hidden}
+#navToggle{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font-weight:800;cursor:pointer;transition:all .2s ease}
+#navToggle:hover{transform:translateY(-1px);border-color:var(--ac);box-shadow:0 5px 14px rgba(16,43,78,.12)}
+.app.nav-collapsed #nav{width:0!important;min-width:0!important;flex-basis:0!important;padding-left:0!important;padding-right:0!important;border:0!important;opacity:0;transform:translateX(12px);pointer-events:none}
+@media(max-width:700px){.app.nav-collapsed #nav{display:none!important}.app:not(.nav-collapsed) #nav{display:flex!important}}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
 <main>
-<div class="tb"><div><h1 id="ttl">التسجيل اليومي</h1>
+<div class="tb"><button id="navToggle" type="button" aria-controls="nav" aria-expanded="true" title="إظهار أو إخفاء القائمة" aria-label="إظهار أو إخفاء القائمة">☰</button><div><h1 id="ttl">التسجيل اليومي</h1>
 <div class="sub" id="stt">اختار حالة كل موظف. لو في الكلية تقدر ترفع ملف وورد.</div></div><div class="tbr"><div class="chip2 header-date" id="hdate"></div><div class="user-badge" id="userBadge" style="display:none"><span class="user-avatar">👤</span><span class="user-meta"><small>المستخدم الحالي</small><strong id="currentUserName">—</strong></span></div><button id="openPasswordChange" class="header-control" type="button" style="display:none">🔐 تغيير كلمة المرور</button><div class="notification-wrap"><button id="notificationBtn" class="header-control notification-control" type="button" aria-label="الإشعارات" title="الإشعارات">🔔<i id="notificationCount" style="display:none">0</i></button><div id="notificationPanel" class="notification-panel" hidden><div class="notification-panel-head"><strong>الإشعارات</strong><div class="notification-panel-actions"><button type="button" id="markAllNotificationsRead">جعل الكل مقروء</button><button type="button" id="refreshInsights">تحديث</button></div></div><div id="notificationList"></div></div></div><button id="langBtn" class="header-control lang-control" type="button" title="تغيير اللغة">🌐 <span>EN</span></button><button id="themeBtn" class="header-control theme-control" type="button" title="تبديل المظهر" aria-label="تبديل المظهر">☀️</button><button id="appLogout" class="header-control logout-control" type="button" style="display:none">↪ <span>تسجيل الخروج</span></button></div></div>
 <div id="msg"></div>
 
@@ -1531,6 +1540,20 @@ function applyPermissions(){
 function tab(k){if(!TABS[k])return;if(k!=="Settings"&&!hasPermission(({Dash:"dashboardView",Day:"dailyView",Emp:"employeesView",Rep:"reportsView",Analytics:"reportsView"})[k]))return;if(k==="Settings"&&sessionUser?.role!=="admin")return;for(const x in TABS){$(TABS[x][0]).style.display=x===k?"":"none";$("tab"+x).className=x===k?"p":""}$("ttl").textContent=TABS[k][1];$("stt").textContent=TABS[k][2];if(k==="Dash"){loadDash();if(sessionUser?.role==="admin")loadLoginActivity(true);}if(k==="Analytics"){loadAnalytics();loadInsights();}if(k==="Settings")loadUsers();}
 for(const x in TABS)$("tab"+x).onclick=()=>tab(x);
 $("goDay").onclick=()=>tab("Day");
+
+ // Collapsible main navigation
+ const navToggle=$("navToggle");
+ function syncNavToggle(){
+  const hidden=document.querySelector(".app").classList.contains("nav-collapsed");
+  const lang=document.documentElement.lang||"ar";
+  navToggle.setAttribute("aria-expanded",String(!hidden));
+  navToggle.title=lang==="en"?(hidden?"Show navigation":"Hide navigation"):(hidden?"إظهار القائمة":"إخفاء القائمة");
+  navToggle.setAttribute("aria-label",navToggle.title);
+  navToggle.innerHTML=hidden?"☰":"✕";
+ }
+ navToggle.onclick=()=>{document.querySelector(".app").classList.toggle("nav-collapsed");syncNavToggle();};
+ syncNavToggle();
+
 function updateHeaderDate(){const currentLang=document.documentElement.lang||"ar";const value=new Date().toLocaleDateString(currentLang==="en"?"en-US":"ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});const el=$("hdate");if(el.textContent!==value)el.textContent=value;}
 updateHeaderDate();
 tab("Dash");
