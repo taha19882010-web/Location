@@ -564,6 +564,36 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--skin-glow)!im
 #dashView .dash-quick-action h2,#dashView .dash-quick-action p,#dashView .dash-quick-action button{animation:none!important}
 }
 </style>
+
+<style id="whole-kpi-card-hover-motion">
+/* Move the complete KPI tile, not just its icon or text */
+@media(hover:hover) and (pointer:fine){
+  #dashView .dash-kpi-grid>.k{
+    position:relative;
+    cursor:pointer;
+    transform:translate3d(0,0,0) scale(1)!important;
+    transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,filter .28s ease!important;
+    will-change:transform;
+  }
+  #dashView .dash-kpi-grid>.k:hover,
+  #dashView .dash-kpi-grid>.k:focus-visible{
+    transform:translate3d(0,-10px,0) scale(1.035)!important;
+    box-shadow:0 20px 38px rgba(16,43,78,.22),0 7px 15px rgba(16,43,78,.10)!important;
+    filter:saturate(1.12);
+    z-index:8;
+    outline:none;
+  }
+  #dashView .dash-kpi-grid>.k:active{
+    transform:translate3d(0,-3px,0) scale(1.005)!important;
+  }
+}
+@media(hover:none){
+  #dashView .dash-kpi-grid>.k{transform:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #dashView .dash-kpi-grid>.k{transition:none!important}
+}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
