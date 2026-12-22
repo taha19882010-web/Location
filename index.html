@@ -477,6 +477,24 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--skin-glow)!im
 :root[data-theme="dark"] .tb{box-shadow:0 8px 24px rgba(0,0,0,.13)}
 </style>
 
+
+<style id="top-header-typography-fix">
+/* Clear, balanced top header typography and responsive alignment */
+.tb{display:grid;grid-template-columns:46px minmax(220px,1fr) auto;align-items:center;column-gap:14px;row-gap:10px;min-width:0}
+.tb>div:first-of-type{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.tb h1#ttl{margin:0!important;font-size:clamp(1.18rem,1.65vw,1.55rem)!important;line-height:1.35!important;font-weight:850;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
+.tb .sub#stt{display:block;margin:0!important;font-size:clamp(.8rem,.95vw,.91rem)!important;line-height:1.65!important;color:var(--mu);white-space:normal;overflow-wrap:anywhere;max-width:760px}
+.tb .tbr{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+.tb .tbr>*{flex:0 0 auto;max-width:100%}
+.tb .user-badge{display:inline-flex;align-items:center;gap:9px;min-width:0;padding:7px 11px}
+.tb .user-meta{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.35}
+.tb .user-meta small{font-size:.72rem;line-height:1.4;white-space:normal}
+.tb .user-meta strong{font-size:.86rem;line-height:1.4;overflow-wrap:anywhere}
+.tb .header-control,.tb #themeBtn,.tb .chip2{min-height:40px;line-height:1.35;white-space:normal}
+.tb #navToggle{align-self:center;line-height:1}
+@media(max-width:1100px){.tb{grid-template-columns:44px minmax(0,1fr)}.tb .tbr{grid-column:1/-1;justify-content:flex-start;padding-inline-start:52px}}
+@media(max-width:700px){.tb{grid-template-columns:42px minmax(0,1fr);padding:12px!important;column-gap:9px;row-gap:10px}.tb h1#ttl{font-size:1.12rem!important}.tb .sub#stt{font-size:.8rem!important;line-height:1.55!important}.tb .tbr{grid-column:1/-1;padding-inline-start:0;justify-content:flex-start;gap:6px}.tb .tbr>*{max-width:100%}.tb .user-badge{flex:1 1 170px}.tb .header-control{padding:8px 10px;font-size:.86rem}}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
