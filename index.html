@@ -395,6 +395,39 @@ input:focus,select:focus{outline:none;border-color:var(--gd);box-shadow:0 0 0 3p
 .app.nav-collapsed #nav{width:0!important;min-width:0!important;flex-basis:0!important;padding-left:0!important;padding-right:0!important;border:0!important;opacity:0;transform:translateX(12px);pointer-events:none}
 @media(max-width:700px){.app.nav-collapsed #nav{display:none!important}.app:not(.nav-collapsed) #nav{display:flex!important}}
 </style>
+
+<style id="vibrant-color-refresh">
+/* Brighter, richer institutional palette */
+:root{
+ --skin-accent:#18b8d8;--skin-deep:#173b78;--skin-bg:#f1f7ff;
+ --skin-card:#ffffff;--skin-glow:rgba(24,184,216,.23);
+ --skin-border:rgba(37,99,235,.20);--skin-muted:#536b8a;
+ --ac:#2563eb;--gd:#f5b82e;--hd:#173b78;--o:#0eaa83;--f:#f08a24;--t:#8957e5;
+}
+:root[data-skin="ocean"]{--skin-accent:#16c7e8;--skin-deep:#164b91;--skin-bg:#edf8ff;--skin-glow:rgba(22,199,232,.25);--skin-border:rgba(14,116,190,.22);--skin-muted:#486b8b}
+:root[data-skin="emerald"]{--skin-accent:#20d69a;--skin-deep:#087653;--skin-bg:#effdf7;--skin-glow:rgba(32,214,154,.24);--skin-border:rgba(5,150,105,.2);--skin-muted:#477866}
+:root[data-skin="sunset"]{--skin-accent:#ff9b38;--skin-deep:#a33b16;--skin-bg:#fff7ed;--skin-glow:rgba(255,155,56,.25);--skin-border:rgba(234,88,12,.2);--skin-muted:#8a6049}
+:root[data-skin="berry"]{--skin-accent:#d946ef;--skin-deep:#7132a8;--skin-bg:#fdf4ff;--skin-glow:rgba(217,70,239,.23);--skin-border:rgba(147,51,234,.2);--skin-muted:#76518b}
+:root[data-skin="ruby"]{--skin-accent:#fb587b;--skin-deep:#a51d49;--skin-bg:#fff3f6;--skin-glow:rgba(251,88,123,.23);--skin-border:rgba(225,29,72,.2);--skin-muted:#875267}
+:root[data-skin="gold"]{--skin-accent:#f5b91b;--skin-deep:#80500c;--skin-bg:#fffdf0;--skin-glow:rgba(245,185,27,.25);--skin-border:rgba(202,138,4,.22);--skin-muted:#78643d}
+:root[data-theme="dark"]{--skin-bg:#101b31;--skin-card:#192b45;--skin-muted:#b6c9e2;--skin-border:rgba(125,190,255,.25);--skin-glow:rgba(56,189,248,.16);--tx:#f4f8ff;--mu:var(--skin-muted);--bd:var(--skin-border);color-scheme:dark}
+:root[data-theme="dark"][data-skin="emerald"]{--skin-bg:#092b25;--skin-card:#123c34;--skin-glow:rgba(32,214,154,.18)}
+:root[data-theme="dark"][data-skin="sunset"]{--skin-bg:#301b13;--skin-card:#48291c;--skin-glow:rgba(255,155,56,.18)}
+:root[data-theme="dark"][data-skin="berry"]{--skin-bg:#251334;--skin-card:#3a2050;--skin-glow:rgba(217,70,239,.18)}
+:root[data-theme="dark"][data-skin="ruby"]{--skin-bg:#321321;--skin-card:#4a2032;--skin-glow:rgba(251,88,123,.18)}
+:root[data-theme="dark"][data-skin="gold"]{--skin-bg:#2b230f;--skin-card:#453719;--skin-glow:rgba(245,185,27,.18)}
+nav{background:linear-gradient(155deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 58%,var(--skin-accent)))!important}
+nav .logo{box-shadow:0 8px 26px var(--skin-glow)!important}
+nav button.p{background:linear-gradient(110deg,color-mix(in srgb,var(--skin-accent) 40%,transparent),rgba(255,255,255,.15))!important;border-color:var(--skin-accent)!important;box-shadow:inset -4px 0 0 var(--skin-accent),0 8px 24px var(--skin-glow)!important}
+.hero{background:radial-gradient(circle at 10% 90%,rgba(255,255,255,.2),transparent 34%),linear-gradient(115deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 45%,var(--skin-accent)))!important}
+.k,.c,.card,.row,.analytics-section,.analytics-stat,.compare-card,.login-activity-card,.team-modal-panel{background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 86%,var(--skin-accent)))!important;box-shadow:0 12px 32px var(--skin-glow)!important}
+.k{border-top:4px solid var(--skin-accent)!important}
+.k.o{border-top-color:#12b886!important}.k.f{border-top-color:#f59e0b!important}.k.t{border-top-color:#a855f7!important}
+button.p{background:linear-gradient(110deg,var(--skin-deep),color-mix(in srgb,var(--skin-deep) 48%,var(--skin-accent)))!important}
+th{background:color-mix(in srgb,var(--skin-accent) 20%,var(--card))!important}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--skin-glow)!important}
+#navToggle{border-color:var(--skin-accent)!important;background:color-mix(in srgb,var(--skin-accent) 12%,var(--card))!important}
+</style>
 </head>
 <body>
 <div class="app"><nav id="nav"><div class="brand"><div class="logo">🗂️</div><div><b id="navBrandTitle">منظومة متابعة الفريق</b><small id="navBrandSub">نظام متابعة تواجد الموظفين</small></div></div><div class="grp" id="navGroup">القائمة الرئيسية</div><button id="tabDash" class="p">🏠 لوحة التحكم</button><button id="tabDay">📅 التسجيل اليومي</button><button id="tabEmp">👥 الموظفون وكلياتهم</button><button id="tabRep">📊 التقارير والإحصائيات</button><button id="tabAnalytics" style="display:none">📈 مركز التحليلات</button><button id="tabSettings" style="display:none">⚙️ إدارة المستخدمين والصلاحيات</button></nav>
