@@ -126,7 +126,7 @@
     campusPhoto.loading = "eager";
     campusPhoto.src = "https://upload.wikimedia.org/wikipedia/commons/d/d6/Al-Azhar_University_downtown_campus.jpg";
     campusArt.appendChild(campusPhoto);
-    const photoCredit = d.createElement("a");
+    const photoCredit = document.createElement("a");
     photoCredit.href = "https://commons.wikimedia.org/wiki/File:Al-Azhar_University_downtown_campus.jpg";
     photoCredit.target = "_blank";
     photoCredit.rel = "noopener noreferrer";
