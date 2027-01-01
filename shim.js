@@ -72,11 +72,40 @@
   let auth = null;
 
   async function authenticate() {
+    // Keep database/session failures separate from login-screen rendering failures.
     auth = await api("/api/data?action=session");
     if (auth.authenticated) { addLogout(); return true; }
-    if (auth.setupRequired) showAuth(true);
-    else showAuth(false);
+    const first = !!auth.setupRequired;
+    try {
+      showAuth(first);
+    } catch (error) {
+      console.error("auth_ui_render_error", error);
+      showAuthFallback(first);
+    }
     return false;
+  }
+
+  function showAuthFallback(first) {
+    const previous = document.getElementById("authScreen");
+    if (previous) previous.remove();
+    const d = overlay('<main style="width:100%;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f3f6fa"><form id="authFallbackForm" style="width:min(420px,100%);display:grid;gap:14px;padding:30px;background:#fff;border:1px solid #e1e8f0;border-radius:18px;box-shadow:0 14px 40px rgba(20,45,75,.12);font-family:Cairo,Segoe UI,sans-serif;color:#17324f"><h2 style="margin:0">'+(first?"إنشاء حساب المدير":"مرحباً بعودتك")+'</h2><p style="margin:0;color:#64748b">منظومة متابعة الفريق</p><label for="authFallbackUser">اسم المستخدم</label><input id="authFallbackUser" autocomplete="username" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><label for="authFallbackPass">كلمة المرور</label><input id="authFallbackPass" type="password" autocomplete="'+(first?"new-password":"current-password")+'" minlength="10" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><div id="authFallbackError" role="alert" style="color:#b42318;min-height:20px"></div><button type="submit" style="height:48px;border:0;border-radius:10px;background:#173d69;color:#fff;font-weight:700;cursor:pointer">'+(first?"إنشاء الحساب والدخول":"تسجيل الدخول")+'</button></form></main>');
+    const form=d.querySelector("#authFallbackForm");
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const button=form.querySelector("button");
+      const error=d.querySelector("#authFallbackError");
+      button.disabled=true;
+      try {
+        await api("/api/data?action="+(first?"setup":"login"),{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({username:d.querySelector("#authFallbackUser").value.trim(),password:d.querySelector("#authFallbackPass").value})
+        });
+        location.reload();
+      } catch (e) {
+        error.textContent=e.message||"تعذر تسجيل الدخول.";
+        button.disabled=false;
+      }
+    });
   }
   function showAuth(first) {
     const title = first ? "إنشاء حساب المدير" : "مرحباً بعودتك";
@@ -188,11 +217,12 @@
       const langButton=d.querySelector("#authLanguageToggle");if(langButton){langButton.textContent=en?"العربية":"EN";langButton.title=en?"Switch to Arabic":"Switch to English";}
       const footer=d.querySelector(".auth-panel-footer");if(footer)footer.firstChild.textContent=tr("منظومة متابعة الفريق")+" ";
     };
-    d.querySelector("#authLanguageToggle").addEventListener("click",()=>{authLang=authLang==="ar"?"en":"ar";localStorage.setItem("appLang",authLang);applyAuthLanguage();window.dispatchEvent(new Event("app-language-change"));});
+    const languageToggle=d.querySelector("#authLanguageToggle");
+    if(languageToggle) languageToggle.addEventListener("click",()=>{authLang=authLang==="ar"?"en":"ar";localStorage.setItem("appLang",authLang);applyAuthLanguage();window.dispatchEvent(new Event("app-language-change"));});
     applyAuthLanguage();
     const passwordInput = d.querySelector("#lp");
     const passwordToggle = d.querySelector("#toggleLoginPassword");
-    passwordToggle.addEventListener("click", () => {
+    if(passwordToggle && passwordInput) passwordToggle.addEventListener("click", () => {
       const visible = passwordInput.type === "password";
       passwordInput.type = visible ? "text" : "password";
       passwordToggle.setAttribute("aria-pressed", String(visible));
