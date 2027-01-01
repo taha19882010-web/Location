@@ -91,13 +91,13 @@
     campusPhoto.alt = "جامعة الأزهر";
     campusPhoto.decoding = "async";
     campusPhoto.loading = "eager";
-    campusPhoto.src = "https://upload.wikimedia.org/wikipedia/commons/2/28/The_Al-Azhar_Mosque_in_Cairo_2026_02.jpg";
+    campusPhoto.src = "https://upload.wikimedia.org/wikipedia/commons/d/d6/Al-Azhar_University_downtown_campus.jpg";
     campusArt.appendChild(campusPhoto);
     const photoCredit = d.createElement("a");
-    photoCredit.href = "https://commons.wikimedia.org/wiki/File:The_Al-Azhar_Mosque_in_Cairo_2026_02.jpg";
+    photoCredit.href = "https://commons.wikimedia.org/wiki/File:Al-Azhar_University_downtown_campus.jpg";
     photoCredit.target = "_blank";
     photoCredit.rel = "noopener noreferrer";
-    photoCredit.textContent = "Photo: CumaliOnal · Wikimedia Commons · CC BY-SA 4.0";
+    photoCredit.textContent = "Photo: Ashashyou · Wikimedia Commons · CC BY-SA 4.0";
     photoCredit.style.cssText = "position:absolute;left:10px;bottom:8px;z-index:3;padding:4px 7px;border-radius:5px;background:rgba(0,0,0,.42);color:#fff;font:10px/1.3 Arial,sans-serif;text-decoration:none;opacity:.78";
     campusArt.appendChild(photoCredit);
     campusArt.querySelectorAll(":scope > :not(.auth-campus-photo)").forEach(el => {
