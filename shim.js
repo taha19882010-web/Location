@@ -70,6 +70,7 @@
   }
   const box = "background:#fff;color:#14213d;border-radius:0;padding:0;width:100%;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,.95fr);gap:0;box-shadow:none";
   let auth = null;
+  let authUiStage = "initial";
 
   async function authenticate() {
     // Keep database/session failures separate from login-screen rendering failures.
@@ -79,16 +80,17 @@
     try {
       showAuth(first);
     } catch (error) {
-      console.error("auth_ui_render_error", error);
-      showAuthFallback(first);
+      console.error("auth_ui_render_error", { stage: authUiStage, error });
+      showAuthFallback(first, authUiStage);
     }
     return false;
   }
 
-  function showAuthFallback(first) {
+  function showAuthFallback(first, failedStage) {
     const previous = document.getElementById("authScreen");
     if (previous) previous.remove();
-    const d = overlay('<main style="width:100%;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f3f6fa"><form id="authFallbackForm" style="width:min(420px,100%);display:grid;gap:14px;padding:30px;background:#fff;border:1px solid #e1e8f0;border-radius:18px;box-shadow:0 14px 40px rgba(20,45,75,.12);font-family:Cairo,Segoe UI,sans-serif;color:#17324f"><h2 style="margin:0">'+(first?"إنشاء حساب المدير":"مرحباً بعودتك")+'</h2><p style="margin:0;color:#64748b">منظومة متابعة الفريق</p><label for="authFallbackUser">اسم المستخدم</label><input id="authFallbackUser" autocomplete="username" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><label for="authFallbackPass">كلمة المرور</label><input id="authFallbackPass" type="password" autocomplete="'+(first?"new-password":"current-password")+'" minlength="10" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><div id="authFallbackError" role="alert" style="color:#b42318;min-height:20px"></div><button type="submit" style="height:48px;border:0;border-radius:10px;background:#173d69;color:#fff;font-weight:700;cursor:pointer">'+(first?"إنشاء الحساب والدخول":"تسجيل الدخول")+'</button></form></main>');
+    authUiStage = "create-login-overlay";
+    const d = overlay('<main style="width:100%;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f3f6fa"><form id="authFallbackForm" style="width:min(420px,100%);display:grid;gap:14px;padding:30px;background:#fff;border:1px solid #e1e8f0;border-radius:18px;box-shadow:0 14px 40px rgba(20,45,75,.12);font-family:Cairo,Segoe UI,sans-serif;color:#17324f"><h2 style="margin:0">'+(first?"إنشاء حساب المدير":"مرحباً بعودتك")+'</h2><p style="margin:0;color:#64748b">منظومة متابعة الفريق</p><small style="color:#8a6470">رمز تشخيص الواجهة: '+(failedStage||"غير محدد")+'</small><label for="authFallbackUser">اسم المستخدم</label><input id="authFallbackUser" autocomplete="username" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><label for="authFallbackPass">كلمة المرور</label><input id="authFallbackPass" type="password" autocomplete="'+(first?"new-password":"current-password")+'" minlength="10" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><div id="authFallbackError" role="alert" style="color:#b42318;min-height:20px"></div><button type="submit" style="height:48px;border:0;border-radius:10px;background:#173d69;color:#fff;font-weight:700;cursor:pointer">'+(first?"إنشاء الحساب والدخول":"تسجيل الدخول")+'</button></form></main>');
     const form=d.querySelector("#authFallbackForm");
     form.addEventListener("submit",async event=>{
       event.preventDefault();
@@ -108,11 +110,13 @@
     });
   }
   function showAuth(first) {
+    authUiStage = "prepare-login";
     const title = first ? "إنشاء حساب المدير" : "مرحباً بعودتك";
     const note = first
       ? "أنشئ الحساب الأول لتأمين منظومة متابعة الفريق."
       : "سجّل الدخول للوصول إلى لوحة التحكم ومتابعة حركة الفريق.";
     const d = overlay('<div class="auth-shell"><section class="auth-art"><div class="auth-orbit orbit-one"></div><div class="auth-orbit orbit-two"></div><div class="auth-brand"><span>◈</span><div><strong>منظومة متابعة الفريق</strong><small>إدارة ذكية.. رؤية أوضح</small></div></div><div class="auth-hero-copy"><div class="auth-gold"></div><div class="auth-kicker">منصة الإدارة والمتابعة اليومية</div><h2>كل تفاصيل فريقك،<br><em>في مكان واحد.</em></h2><p>تابع تواجد الموظفين، ونظّم زيارات الكليات، واطّلع على مؤشرات الأداء من خلال تجربة عمل أكثر سهولة ووضوحاً.</p><div class="auth-highlights"><span><b>✦</b> متابعة لحظية</span><span><b>◈</b> تقارير منظمة</span><span><b>✓</b> دخول آمن</span></div></div><div class="auth-showcase-slot"></div><div class="auth-foot"><span class="auth-live-dot"></span> نظام متابعة الفريق <i>•</i> بيئة عمل موحدة وآمنة</div></section><section class="auth-panel"><button type="button" class="auth-language-toggle" id="authLanguageToggle">EN</button><div class="auth-panel-glow"></div><form id="lf" class="auth-form"><div class="auth-welcome"><span class="auth-welcome-icon">✦</span><span>أهلاً بك من جديد</span></div><h1>' + title + '</h1><div class="auth-note">' + note + '</div><label for="lu">اسم المستخدم</label><div class="auth-input-wrap"><span>♙</span><input id="lu" autocomplete="username" placeholder="أدخل اسم المستخدم" required></div><label for="lp">كلمة المرور</label><div class="auth-input-wrap"><span>▣</span><input id="lp" type="password" autocomplete="' + (first ? "new-password" : "current-password") + '" placeholder="أدخل كلمة المرور" minlength="10" required><button type="button" class="auth-password-toggle" id="toggleLoginPassword" aria-label="إظهار كلمة المرور" aria-pressed="false" title="إظهار كلمة المرور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div id="lm" class="auth-error"></div><button type="submit"><span>' + (first ? "إنشاء الحساب والدخول" : "تسجيل الدخول") + '</span><b>←</b></button><div class="auth-secure"><span>✓</span> بياناتك محمية، وجلسة الدخول آمنة</div></form><div class="auth-panel-footer">منظومة متابعة الفريق <span>© 2026 ATM</span></div></section></div>');
+    authUiStage = "prepare-campus-image";
     const campusArt = d.querySelector(".auth-art");
     const authShell = d.querySelector(".auth-shell");
     const campusPhoto = document.createElement("img");
@@ -170,7 +174,9 @@
     };
     fitLoginLayout();
     window.addEventListener("resize",fitLoginLayout,{passive:true});
+    authUiStage = "mount-login-showcase";
     mountShowcase(d.querySelector(".auth-showcase-slot"), "login");
+    authUiStage = "prepare-login-language";
     let authLang=localStorage.getItem("appLang")==="en"?"en":"ar";
     const authText={
       "منظومة متابعة الفريق":"Team Tracking System","إدارة ذكية.. رؤية أوضح":"Smart management. Clearer insights",
@@ -219,7 +225,9 @@
     };
     const languageToggle=d.querySelector("#authLanguageToggle");
     if(languageToggle) languageToggle.addEventListener("click",()=>{authLang=authLang==="ar"?"en":"ar";localStorage.setItem("appLang",authLang);applyAuthLanguage();window.dispatchEvent(new Event("app-language-change"));});
+    authUiStage = "apply-login-language";
     applyAuthLanguage();
+    authUiStage = "bind-login-controls";
     const passwordInput = d.querySelector("#lp");
     const passwordToggle = d.querySelector("#toggleLoginPassword");
     if(passwordToggle && passwordInput) passwordToggle.addEventListener("click", () => {
@@ -233,6 +241,7 @@
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
     });
+     authUiStage = "bind-login-submit";
      d.querySelector("#lf").onsubmit = async ev => {
       ev.preventDefault();
       const button = d.querySelector("#lf button[type=\"submit\"]");
@@ -253,6 +262,7 @@
         button.querySelector("span").textContent = authLang==="en"?(first?"Create Account & Sign In":"Sign In"):(first?"إنشاء الحساب والدخول":"تسجيل الدخول");
       }
     };
+    authUiStage = "login-screen-ready";
   }
   function mountShowcase(host, mode) {
     if (!host || host.dataset.ready === "1") return;
