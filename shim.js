@@ -81,16 +81,16 @@
       showAuth(first);
     } catch (error) {
       console.error("auth_ui_render_error", { stage: authUiStage, error });
-      showAuthFallback(first, authUiStage);
+      showAuthFallback(first, authUiStage, error);
     }
     return false;
   }
 
-  function showAuthFallback(first, failedStage) {
+  function showAuthFallback(first, failedStage, renderError) {
     const previous = document.getElementById("authScreen");
     if (previous) previous.remove();
     authUiStage = "create-login-overlay";
-    const d = overlay('<main style="width:100%;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f3f6fa"><form id="authFallbackForm" style="width:min(420px,100%);display:grid;gap:14px;padding:30px;background:#fff;border:1px solid #e1e8f0;border-radius:18px;box-shadow:0 14px 40px rgba(20,45,75,.12);font-family:Cairo,Segoe UI,sans-serif;color:#17324f"><h2 style="margin:0">'+(first?"إنشاء حساب المدير":"مرحباً بعودتك")+'</h2><p style="margin:0;color:#64748b">منظومة متابعة الفريق</p><small style="color:#8a6470">رمز تشخيص الواجهة: '+(failedStage||"غير محدد")+'</small><label for="authFallbackUser">اسم المستخدم</label><input id="authFallbackUser" autocomplete="username" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><label for="authFallbackPass">كلمة المرور</label><input id="authFallbackPass" type="password" autocomplete="'+(first?"new-password":"current-password")+'" minlength="10" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><div id="authFallbackError" role="alert" style="color:#b42318;min-height:20px"></div><button type="submit" style="height:48px;border:0;border-radius:10px;background:#173d69;color:#fff;font-weight:700;cursor:pointer">'+(first?"إنشاء الحساب والدخول":"تسجيل الدخول")+'</button></form></main>');
+    const d = overlay('<main style="width:100%;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f3f6fa"><form id="authFallbackForm" style="width:min(420px,100%);display:grid;gap:14px;padding:30px;background:#fff;border:1px solid #e1e8f0;border-radius:18px;box-shadow:0 14px 40px rgba(20,45,75,.12);font-family:Cairo,Segoe UI,sans-serif;color:#17324f"><h2 style="margin:0">'+(first?"إنشاء حساب المدير":"مرحباً بعودتك")+'</h2><p style="margin:0;color:#64748b">منظومة متابعة الفريق</p><div id="authDiagnostic" style="display:block;padding:13px 15px;border:2px solid #b45309;border-radius:10px;background:#fff7ed;color:#7c2d12;font-size:14px;font-weight:800;line-height:1.8;direction:rtl;text-align:right"><div style="font-size:15px">رمز تشخيص الواجهة</div><code style="display:block;margin-top:4px;padding:7px;background:#ffedd5;border-radius:6px;color:#7c2d12;font-size:13px;white-space:normal;overflow-wrap:anywhere">'+(failedStage||"غير محدد")+'</code><div style="margin-top:6px;font-size:12px;font-weight:500">تفاصيل الخطأ: '+String(renderError&&renderError.message||"غير متاحة").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div></div><label for="authFallbackUser">اسم المستخدم</label><input id="authFallbackUser" autocomplete="username" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><label for="authFallbackPass">كلمة المرور</label><input id="authFallbackPass" type="password" autocomplete="'+(first?"new-password":"current-password")+'" minlength="10" required style="height:46px;padding:8px 12px;border:1px solid #ccd7e3;border-radius:9px"><div id="authFallbackError" role="alert" style="color:#b42318;min-height:20px"></div><button type="submit" style="height:48px;border:0;border-radius:10px;background:#173d69;color:#fff;font-weight:700;cursor:pointer">'+(first?"إنشاء الحساب والدخول":"تسجيل الدخول")+'</button></form></main>');
     const form=d.querySelector("#authFallbackForm");
     form.addEventListener("submit",async event=>{
       event.preventDefault();
